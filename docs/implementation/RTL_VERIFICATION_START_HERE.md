@@ -2,7 +2,7 @@
 
 Status: **plan-only companion; implementation and acceptance NOT_RUN**.
 
-Read [Studio002 README](../../specs/002-hardware-verification-workbench/README.md), then the [canonical platform024 design](../../../xverse-platform/specs/024-rtl-verification-studio/design_draft.md) and its reviewed contracts, file allowlist, source inventory and Codex handoff. The portable package expects sibling `xverse-platform/` and `xverse-studio/` repository directories; for differently named local checkouts resolve the same repository-relative paths from the package manifest.
+Read [Studio002 README](../../specs/002-hardware-verification-workbench/README.md), then the [canonical platform024 design](https://github.com/The-Xverse/xverse-platform/blob/e1d5e77e00614b332c0e488be00c1c697233c968/specs/024-rtl-verification-studio/design_draft.md) and its reviewed contracts, file allowlist, source inventory and Codex handoff. The portable package expects sibling `xverse-platform/` and `xverse-studio/` repository directories; for differently named local checkouts resolve the same repository-relative paths from the package manifest.
 
 The selected source pair is Studio `00569aaef5bf5a52de5199cd6ffa947656af7989` with platform SDK `7e6f91e385f836f0f0e944b8c830aee930f5c771`. Platform024 owns shared requirements/architecture/M0. Studio002 allocates STV-T001–STV-T010; it does not replace [the existing Studio entry point](START_HERE.md), regenerate001 or close T001–T100.
 
