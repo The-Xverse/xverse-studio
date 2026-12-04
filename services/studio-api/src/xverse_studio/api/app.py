@@ -86,6 +86,15 @@ def page(items, cursor, limit):
     }
 
 
+DEFAULT_CSP = (
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+)
+# STV-T007 (review T7-05): the closed set of route policies stricter than DEFAULT_CSP. A verified hardware
+# artifact attachment may run no script, load nothing, be framed by nothing and render sandboxed.
+ATTACHMENT_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox"
+STRICTER_ROUTE_CSP = frozenset({ATTACHMENT_CSP})
+
+
 def create_app(
     data_dir: Path,
     *,
@@ -174,9 +183,10 @@ def create_app(
         result.headers["X-Content-Type-Options"] = "nosniff"
         result.headers["Referrer-Policy"] = "no-referrer"
         result.headers["X-Frame-Options"] = "DENY"
-        result.headers["Content-Security-Policy"] = (
-            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
-        )
+        # Only an explicitly allowlisted stricter policy (STRICTER_ROUTE_CSP) survives; anything else a
+        # route sets, or nothing, is replaced by the default policy.
+        if result.headers.get("Content-Security-Policy") not in STRICTER_ROUTE_CSP:
+            result.headers["Content-Security-Policy"] = DEFAULT_CSP
         result.headers["X-Request-ID"] = request.state.requestId
         if request.url.path.startswith("/api/"):
             result.headers["Cache-Control"] = "no-store"
@@ -854,6 +864,12 @@ def create_app(
     from xverse_studio.api.evidence_exchange import install_evidence_exchange
 
     install_evidence_exchange(app, store, projects, runs)
+    from xverse_studio.api.hardware_verification import install_hardware_verification
+
+    install_hardware_verification(app, runs)
+    from xverse_studio.api.hardware_verification import install_hardware_exchange
+
+    install_hardware_exchange(app, runs)  # STV-T008 external import and typed comparison
 
     # Later feature facades are installed only when their implementations exist.
     from xverse_studio.api.advanced import install_advanced

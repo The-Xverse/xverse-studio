@@ -1,0 +1,566 @@
+{
+ "schemaVersion": "1.0",
+ "title": "STV-T007 repair r1: successor verification after independent review round 1 (0/4/4)",
+ "status": "Task-local evidence for the exact Studio revision below; no acceptance case is closed and no user acceptance is implied. Supersedes ../stv-t007/.",
+ "review": {
+  "report": "${VSDX_ROOT}/evidence/reviews/stv-t007-review-round1.md",
+  "counts": {
+   "blocker": 0,
+   "major": 4,
+   "nit": 4
+  },
+  "dispositions": {
+   "T7-01": "repaired by orchestrator b077a208; verified from git archive of bf6a0b1a (24/24 OK)",
+   "T7-02": "repaired 6fd6a51c",
+   "T7-03": "repaired 436cc9b7",
+   "T7-04": "recorded in README (deviation table); implementation-files.json not edited, amendment A-006 pending",
+   "T7-05": "repaired 6fd6a51c",
+   "T7-06": "repaired 6fd6a51c",
+   "T7-07": "repaired 436cc9b7",
+   "T7-08": "verified existing Start readiness recheck; FRESH NATIVE test added 6fd6a51c"
+  }
+ },
+ "repositories": {
+  "xverse-studio": {
+   "branch": "feature/002-hardware-verification-workbench",
+   "base": "bf6a0b1a",
+   "revision": "436cc9b71ff0f6f31f424cdc5397496ee92610c7",
+   "repairCommits": [
+    "6fd6a51c",
+    "436cc9b7"
+   ],
+   "dirtyDiffDigest": null,
+   "cleanTreeChecks": {
+    "before": true,
+    "after": true
+   }
+  },
+  "xverse-platform": {
+   "installedSdkPin": "ba3439a7fe110c818aa370f5477dd4f07aeae45c",
+   "bundles": {
+    "m2r1-vcd": {
+     "qualificationId": "20261128T153234Z-0c06d6f8",
+     "bundleManifestSha256": "sha256:c1857abb16f6540ffa3402fb7f47158f906efcde0fcb3deaf464d131366a97e2",
+     "trustCandidateSha256": "sha256:9e89d565f8b6c4e8f16821cb0ee93ae7ca83950f97044b0d83330b313d0eca8a"
+    },
+    "m2r1-none": {
+     "qualificationId": "20261128T153039Z-82bbca34",
+     "bundleManifestSha256": "sha256:c399019fd1126daf013033edd48960edc3cd57bbaf5473878143925b54bc66f3",
+     "trustCandidateSha256": "sha256:2c1f8fbfd44fb48b28c2e9455a39b8f88512853c686dbff3b731bc85efb5063f"
+    },
+    "m0-final": {
+     "role": "default env.sh bundle for existing suites b/c/i"
+    }
+   },
+   "untouched": [
+    "m0-final",
+    "m2-none",
+    "m2-vcd",
+    "m2r1-none",
+    "m2r1-vcd"
+   ]
+  }
+ },
+ "requirements": [
+  "RV-FR-012",
+  "RV-FR-017"
+ ],
+ "tasks": [
+  "STV-T007 (repair r1)"
+ ],
+ "acceptanceContributions": [
+  "RV-AC16 (Studio read/display/download portion)",
+  "RV-AC17",
+  "RV-AC18 (historical readback portion; rerun clauses are STV-T009)",
+  "RV-AC05 (per-build trace selection refusal)",
+  "RV-AC09 (claims not rotated by retention/restore)"
+ ],
+ "environment": {
+  "host": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "release": "6.8.0-149-generic"
+  },
+  "environmentFile": "${VSDX_ROOT}/env.sh sourced (pinned PATH/Node 24, PYTHONPATH unset, TMPDIR on the build disk, PYTEST_DISABLE_PLUGIN_AUTOLOAD=1)",
+  "identity": {
+   "RENODE_ROOT": "${RENODE_ROOT}",
+   "RTL_BUNDLE": "${PLATFORM_WT}/build/rtl-verification/bundles/m0-final (default)",
+   "PLATFORM_WT": "${PLATFORM_WT}",
+   "STUDIO_WT": "${STUDIO_WT}",
+   "PLAYWRIGHT_BROWSERS_PATH": "${PLAYWRIGHT_BROWSERS_PATH}",
+   "TMPDIR": "${TMP}"
+  },
+  "tools": [
+   {
+    "name": "python",
+    "version": "Python 3.13.13",
+    "executableSha256": "sha256:9907c621375bc585b55087a939f30310d5bc6e3b6b15a986f734dc24077cf968"
+   },
+   {
+    "name": "pytest",
+    "version": "pytest 9.0.2"
+   },
+   {
+    "name": "node",
+    "version": "v24.22.1",
+    "executableSha256": "sha256:e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb"
+   },
+   {
+    "name": "npm",
+    "version": "11.19.1"
+   },
+   {
+    "name": "playwright",
+    "version": "Version 1.64.1"
+   },
+   {
+    "name": "chromium-headless-shell",
+    "revision": "1248"
+   },
+   {
+    "name": "renode",
+    "version": "1.17.0",
+    "executableSha256": "sha256:822209a27168e2ce2e5e679ed481686b555c8e154745431b25d8b4104c34138f"
+   },
+   {
+    "name": "verilator",
+    "version": "5.032 (toolchain on PATH; not invoked by Studio)"
+   },
+   {
+    "name": "git",
+    "version": "git version 2.34.1"
+   }
+  ]
+ },
+ "commands": [
+  {
+   "id": "a",
+   "description": "STV-T007 new integration tests (FRESH NATIVE m2r1-vcd/m2r1-none)",
+   "argv": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/integration/test_hardware_artifacts.py",
+    "tests/integration/test_hardware_retention.py"
+   ],
+   "environmentAdditions": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+   },
+   "startedAt": "2026-11-29T01:25:36.016Z",
+   "finishedAt": "2026-11-29T01:26:43.056Z",
+   "elapsedSeconds": 67.04,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/a.stdout.log",
+    "originalSizeBytes": 776,
+    "originalSha256": "sha256:c7af10ec748faa1ce47662c22414e6780aaa32a083c663f0e677663525970efd",
+    "retainedSizeBytes": 671,
+    "retainedSha256": "sha256:8b3f29bbbaf035e5462ee264dbac747a29fa958554dc42e7a0beda02768d3bfe"
+   },
+   "stderr": {
+    "retained": "commands/a.stderr.log",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "workingDirectoryRole": "studio repo root (${STUDIO_WT})",
+   "resultSummary": [
+    "79 passed, 1 warning in 66.38s (0:01:06)"
+   ],
+   "note": "STV-T007 integration files incl. the r1 repair tests (T7-02 consistent rewrite and changed record -> 409, T7-03 real STV-T008 comparison protects the run, T7-05 CSP, T7-06, T7-07 strict parser, T7-08 Start refusal); FRESH NATIVE m2r1-vcd/m2r1-none runs."
+  },
+  {
+   "id": "b",
+   "description": "Existing hardware provider/evidence suites, default env (m0-final)",
+   "argv": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_renode_verilator_admission.py",
+    "tests/contract/test_renode_verilator_preparation.py",
+    "tests/contract/test_renode_verilator_owner.py",
+    "tests/integration/test_renode_verilator_execution.py",
+    "tests/integration/test_hardware_verification_evidence.py"
+   ],
+   "environmentAdditions": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+   },
+   "startedAt": "2026-11-29T01:26:43.056Z",
+   "finishedAt": "2026-11-29T01:30:54.182Z",
+   "elapsedSeconds": 251.13,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/b.stdout.log",
+    "originalSizeBytes": 938,
+    "originalSha256": "sha256:6319f65982b38a29fee9ad8e355dd4efb25732165314036588a8d3f659224113",
+    "retainedSizeBytes": 833,
+    "retainedSha256": "sha256:9dbef96e0bc76b63027ec557e864cfa12664a2aab7f73681e392f2796deaa387"
+   },
+   "stderr": {
+    "retained": "commands/b.stderr.log",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "workingDirectoryRole": "studio repo root (${STUDIO_WT})",
+   "resultSummary": [
+    "274 passed, 1 warning in 250.54s (0:04:10)"
+   ]
+  },
+  {
+   "id": "c",
+   "description": "Existing retention/backup/recovery/advanced API suites",
+   "argv": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/platform/test_full_recovery.py",
+    "tests/platform/test_recovery_safe_io.py",
+    "tests/platform/test_root_ownership.py",
+    "tests/platform/test_metadata_migration.py",
+    "tests/platform/test_lab_lease_recovery.py",
+    "tests/platform/test_local_binding_movement.py",
+    "tests/integration/test_exchange_and_retention.py",
+    "tests/integration/test_retention_failures.py",
+    "tests/integration/test_advanced_api.py"
+   ],
+   "environmentAdditions": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+   },
+   "startedAt": "2026-11-29T01:30:54.182Z",
+   "finishedAt": "2026-11-29T01:32:24.035Z",
+   "elapsedSeconds": 89.85,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 1,
+   "stdout": {
+    "retained": "commands/c.stdout.log",
+    "originalSizeBytes": 14189,
+    "originalSha256": "sha256:9aaffce8f3fa05d82a3d7cc54a4bfa068f8b2c41cd9b2c831f029a1a0f577418",
+    "retainedSizeBytes": 13874,
+    "retainedSha256": "sha256:54290971faad10fbfc4d7462e013174c73a24047efcdac04ce2008523ac78060"
+   },
+   "stderr": {
+    "retained": "commands/c.stderr.log",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "workingDirectoryRole": "studio repo root (${STUDIO_WT})",
+   "resultSummary": [
+    "2 failed, 143 passed, 1 warning in 89.27s (0:01:29)"
+   ],
+   "note": "Exit 1 from exactly the two pre-existing A-002 A2-E6 failures (test_root_ownership launcher 4-argument call, STV-T002 cause C3); untouched by STV-T007."
+  },
+  {
+   "id": "j",
+   "description": "STV-T008 import/comparison suites (share build_hardware_result with the repaired reader)",
+   "argv": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/integration/test_hardware_external_import.py",
+    "tests/integration/test_hardware_comparison.py"
+   ],
+   "environmentAdditions": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+   },
+   "startedAt": "2026-11-29T01:32:24.035Z",
+   "finishedAt": "2026-11-29T01:33:16.386Z",
+   "elapsedSeconds": 52.35,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/j.stdout.log",
+    "originalSizeBytes": 766,
+    "originalSha256": "sha256:65cb26cd503f58de47bdfacc0a324264b92752238acfebef4ae9daaffa71c042",
+    "retainedSizeBytes": 661,
+    "retainedSha256": "sha256:44ae821198846c70381f578ca3627ef4904f1b528c5d007e1c329f6ba7ce27a5"
+   },
+   "stderr": {
+    "retained": "commands/j.stderr.log",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "workingDirectoryRole": "studio repo root (${STUDIO_WT})",
+   "resultSummary": [
+    "81 passed, 1 warning in 51.65s"
+   ],
+   "note": "STV-T008 import/comparison suites; they share build_hardware_result with the repaired reader."
+  },
+  {
+   "id": "d",
+   "description": "Existing hardware provider/evidence suites against the m2r1-none bundle",
+   "argv": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_renode_verilator_admission.py",
+    "tests/contract/test_renode_verilator_preparation.py",
+    "tests/contract/test_renode_verilator_owner.py",
+    "tests/integration/test_renode_verilator_execution.py",
+    "tests/integration/test_hardware_verification_evidence.py"
+   ],
+   "environmentAdditions": {
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "RTL_BUNDLE": "${PLATFORM_WT}/build/rtl-verification/bundles/m2r1-none",
+    "RTL_TRUST_CANDIDATE": "${PLATFORM_WT}/build/rtl-verification/bundles/m2r1-none.trust-candidate.json",
+    "RTL_QUALIFICATION_DIR": "${PLATFORM_WT}/build/rtl-verification/evidence/20261128T153039Z-82bbca34"
+   },
+   "startedAt": "2026-11-29T01:33:16.386Z",
+   "finishedAt": "2026-11-29T01:37:25.101Z",
+   "elapsedSeconds": 248.72,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/d.stdout.log",
+    "originalSizeBytes": 938,
+    "originalSha256": "sha256:048cc30d18b1b49852634c5f122bfcd8c7d0229c79adab0753f91f718949a87f",
+    "retainedSizeBytes": 833,
+    "retainedSha256": "sha256:354d03cbc0f110e9382924b9e7a3f66e04d52d7aaa6779014d917d404b1b80cd"
+   },
+   "stderr": {
+    "retained": "commands/d.stderr.log",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "workingDirectoryRole": "studio repo root (${STUDIO_WT})",
+   "resultSummary": [
+    "274 passed, 1 warning in 247.78s (0:04:07)"
+   ],
+   "note": "Same five provider/evidence files as b against the m2r1-none qualified bundle (20261128T153039Z-82bbca34)."
+  },
+  {
+   "id": "e",
+   "description": "Frontend typecheck",
+   "argv": [
+    "npm",
+    "run",
+    "typecheck"
+   ],
+   "environmentAdditions": {},
+   "startedAt": "2026-11-29T01:37:25.102Z",
+   "finishedAt": "2026-11-29T01:37:28.926Z",
+   "elapsedSeconds": 3.82,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/e.stdout.log",
+    "originalSizeBytes": 149,
+    "originalSha256": "sha256:88a3b0b327fca4b8a5b64bb735b50ecfa42c132c9bb083af41025e1b5808488d",
+    "retainedSizeBytes": 149,
+    "retainedSha256": "sha256:88a3b0b327fca4b8a5b64bb735b50ecfa42c132c9bb083af41025e1b5808488d"
+   },
+   "stderr": {
+    "retained": "commands/e.stderr.log",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "workingDirectoryRole": "studio repo root (${STUDIO_WT})",
+   "resultSummary": []
+  },
+  {
+   "id": "f",
+   "description": "Frontend build",
+   "argv": [
+    "npm",
+    "run",
+    "build"
+   ],
+   "environmentAdditions": {},
+   "startedAt": "2026-11-29T01:37:28.926Z",
+   "finishedAt": "2026-11-29T01:37:34.854Z",
+   "elapsedSeconds": 5.93,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/f.stdout.log",
+    "originalSizeBytes": 688,
+    "originalSha256": "sha256:f48ae4a6edf4c3a861dafd69870a74d16ce85f77c0dbb5b5ddb9358879df646f",
+    "retainedSizeBytes": 688,
+    "retainedSha256": "sha256:f48ae4a6edf4c3a861dafd69870a74d16ce85f77c0dbb5b5ddb9358879df646f"
+   },
+   "stderr": {
+    "retained": "commands/f.stderr.log",
+    "originalSizeBytes": 558,
+    "originalSha256": "sha256:9c91afaf8b3910af4f27c3aee7a4f1dca8eef04cfc0239555f520ac1f7b547fa",
+    "retainedSizeBytes": 558,
+    "retainedSha256": "sha256:9c91afaf8b3910af4f27c3aee7a4f1dca8eef04cfc0239555f520ac1f7b547fa"
+   },
+   "workingDirectoryRole": "studio repo root (${STUDIO_WT})",
+   "resultSummary": []
+  },
+  {
+   "id": "g",
+   "description": "Contract regeneration is byte-stable",
+   "argv": [
+    "bash",
+    "-c",
+    ".venv/bin/python scripts/generate_contracts.py && git diff --exit-code -- packages/contracts"
+   ],
+   "environmentAdditions": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+   },
+   "startedAt": "2026-11-29T01:37:34.855Z",
+   "finishedAt": "2026-11-29T01:37:35.821Z",
+   "elapsedSeconds": 0.97,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/g.stdout.log",
+    "originalSizeBytes": 72,
+    "originalSha256": "sha256:f41872fa42c27e1d784bb11e7b11831866e9c838d0445546ac0f27b5788b7787",
+    "retainedSizeBytes": 72,
+    "retainedSha256": "sha256:f41872fa42c27e1d784bb11e7b11831866e9c838d0445546ac0f27b5788b7787"
+   },
+   "stderr": {
+    "retained": "commands/g.stderr.log",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "workingDirectoryRole": "studio repo root (${STUDIO_WT})",
+   "resultSummary": []
+  },
+  {
+   "id": "h",
+   "description": "Browser: STV-T007 hardware-artifacts.spec.ts (real launcher, m2r1-vcd)",
+   "argv": [
+    "npx",
+    "playwright",
+    "test",
+    "-c",
+    "tests/e2e/playwright.config.ts",
+    "hardware-artifacts.spec.ts"
+   ],
+   "environmentAdditions": {
+    "STUDIO_BROWSER_REPORT": "${TMP}/stv-t007-r1-ev/h.browser-report.json",
+    "STUDIO_BROWSER_OUTPUT": "${TMP}/stv-t007-r1-ev/h-out"
+   },
+   "startedAt": "2026-11-29T01:37:35.821Z",
+   "finishedAt": "2026-11-29T01:38:17.752Z",
+   "elapsedSeconds": 41.93,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/h.stdout.log",
+    "originalSizeBytes": 495,
+    "originalSha256": "sha256:4edb4abf5512f910209689ada33859bec906cfb33cca31ad0ee146cfde2e6234",
+    "retainedSizeBytes": 495,
+    "retainedSha256": "sha256:4edb4abf5512f910209689ada33859bec906cfb33cca31ad0ee146cfde2e6234"
+   },
+   "stderr": {
+    "retained": "commands/h.stderr.log",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "workingDirectoryRole": "studio repo root (${STUDIO_WT})",
+   "resultSummary": [
+    "3 passed (41.2s)"
+   ],
+   "browserReport": {
+    "retained": "h.browser-report.json",
+    "originalSha256": "sha256:05a6b306526fe7123ddf94786385910ad4cea98219dee59b4fb8c5eb9bb1e93e",
+    "retainedSha256": "sha256:b948acc15ca512a741fd17b79ae3f128458f72d30677f569e95fa2fec4ca6440"
+   },
+   "note": "Real launcher + Chromium headless shell, m2r1-vcd, 3 native runs; exercises the client artifact-ID binding."
+  },
+  {
+   "id": "i",
+   "description": "Browser: existing STV-T005 hardware-verification.spec.ts (m0-final)",
+   "argv": [
+    "npx",
+    "playwright",
+    "test",
+    "-c",
+    "tests/e2e/playwright.config.ts",
+    "hardware-verification.spec.ts"
+   ],
+   "environmentAdditions": {
+    "STUDIO_BROWSER_REPORT": "${TMP}/stv-t007-r1-ev/i.browser-report.json",
+    "STUDIO_BROWSER_OUTPUT": "${TMP}/stv-t007-r1-ev/i-out"
+   },
+   "startedAt": "2026-11-29T01:38:17.754Z",
+   "finishedAt": "2026-11-29T01:41:03.850Z",
+   "elapsedSeconds": 166.1,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/i.stdout.log",
+    "originalSizeBytes": 2190,
+    "originalSha256": "sha256:54fe78ff09b36cf5ed2006e7a003f9df333780faca75c0dfffcf6d20948c6cc8",
+    "retainedSizeBytes": 2190,
+    "retainedSha256": "sha256:54fe78ff09b36cf5ed2006e7a003f9df333780faca75c0dfffcf6d20948c6cc8"
+   },
+   "stderr": {
+    "retained": "commands/i.stderr.log",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "workingDirectoryRole": "studio repo root (${STUDIO_WT})",
+   "resultSummary": [
+    "13 passed (2.8m)"
+   ],
+   "browserReport": {
+    "retained": "i.browser-report.json",
+    "originalSha256": "sha256:5dbd7b30c44b1d172063ef10f2e44cd16725aecba70228bfc701eee359f1ae02",
+    "retainedSha256": "sha256:a7c7bc6d18d2e85cc33c19adc349528545d125643f38520a4db281cb3a4d7461"
+   },
+   "note": "Existing STV-T005 browser spec (m0-final), regression of the results panel."
+  }
+ ],
+ "sanitization": "Host prefixes replaced by ${STUDIO_WT}, ${PLATFORM_WT}, ${TMP}, ${RENODE_ROOT}, ${PLAYWRIGHT_BROWSERS_PATH}, ${VSDX_ROOT}, ${HOME}, ${SCRATCH}; the account name by <user>; logs bounded to 256 KiB. Original and retained sizes/SHA-256 are listed per stream.",
+ "reviewFindings": [],
+ "notRun": [
+  "Windows (ADR-0069 hold).",
+  "Native cancel-before-trace-close through Studio (not reachable deterministically at the reference timing; covered natively by RV-T005 case trace-cancel-before-close and in Studio by component/synthetic tests).",
+  "Full tests/ selection of contracts/linux-regression-selection.md (STV-T010 scope).",
+  "Records updates (validation/review/tasks/traceability) \u2014 orchestrator scope.",
+  "Independent review of this successor (orchestrator scope)."
+ ]
+}

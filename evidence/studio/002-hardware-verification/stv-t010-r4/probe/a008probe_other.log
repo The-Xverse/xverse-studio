@@ -1,0 +1,71 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_native_direct_renode_run_retains_actual_two_phase_capture[irq-disconnected] _
+
+tmp_path = PosixPath('<scratch>-r4/tmp-probe/pytest-of-<user>/pytest-0/test_native_direct_renode_run_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x745e99748640>
+case_id = 'irq-disconnected'
+record_testsuite_property = <bound method LogXML.add_global_property of <_pytest.junitxml.LogXML object at 0x745e9b540590>>
+
+    @pytest.mark.parametrize("case_id", ["poll-and-irq", "irq-disconnected"])
+    def test_native_direct_renode_run_retains_actual_two_phase_capture(tmp_path, monkeypatch, case_id,
+                                                                       record_testsuite_property):
+        attempts = []
+        try:
+            for attempt in range(1, SAMPLING_ATTEMPTS + 1):
+                directory = tmp_path / f"attempt-{attempt}"
+                directory.mkdir()
+                load1 = os.getloadavg()[0]
+                observed = {}
+                try:
+>                   max_gap = _assert_native_capture_attempt(directory, monkeypatch, case_id, observed)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_renode_verilator_execution.py:515: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('<scratch>-r4/tmp-probe/pytest-of-<user>/pytest-0/test_native_direct_renode_run_0/attempt-1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x745e99748640>
+case_id = 'irq-disconnected'
+observed = {'reasonCodes': [], 'state': 'stopped', 'stopReason': 'completed'}
+
+    def _assert_native_capture_attempt(tmp_path, monkeypatch, case_id, observed=None):
+        """One native run with every product and inspection assertion; returns the sampler's largest gap.
+    
+        `observed` receives the run's state, stop reason and reason codes before any assertion (A-008 record).
+        """
+        final, root, inspection, child_env = _native_run(tmp_path, monkeypatch, case_id, inspect=True)
+        facts = final["runtimeStatus"]["execution"]
+        if observed is not None:
+            observed.update(state=final.get("state"), stopReason=facts.get("stopReason"),
+                            reasonCodes=list(facts.get("reasonCodes") or ()))
+        assert final["state"] == "stopped" and final["cleanup"] == "complete", facts
+        assert facts["stopReason"] == "completed" and facts["exitObserved"] == "after-stop-marker"
+        assert facts["signalledByPublicStop"] is False and facts["processExitCode"] is None
+        assert facts["exitCodeAvailability"] == "unsupported-by-public-handle" and facts["reasonCodes"] == []
+        data = (root / "hardware-capture.json").read_bytes()
+        capture = json.loads(data)
+        assert facts["capture"]["byteDigest"] == H(data) and facts["capture"]["status"] == "verified"
+        # Actual memory/IP reads, both phases; the oracle comparison itself belongs to the result reducer.
+        assert [s["phase"] for s in capture["snapshots"]] == ["after-run", "after-settle"]
+>       assert all(s["raw"] == ORACLE[case_id] for s in capture["snapshots"])
+E       assert False
+E        +  where False = all(<generator object _assert_native_capture_attempt.<locals>.<genexpr> at 0x745e99030820>)
+
+tests/integration/test_renode_verilator_execution.py:555: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:8765
+One-use sign-in token: read <scratch>-r4/tmp-probe/pytest-of-<user>/pytest-0/test_native_direct_renode_run_0/attempt-1/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+A-008 sampling attempt 1: load1=2.65 failed (AssertionError)
+----------------------------- Captured stderr call -----------------------------
+renode.verilator enrolled: installationDigest sha256:c0fd32538be34f3a37bc4be1a514a16b2ccaee8be75c93e7641d5b5bb1f02acc
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <venv>/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_renode_verilator_execution.py::test_native_direct_renode_run_retains_actual_two_phase_capture[irq-disconnected]
+1 failed, 1 warning in 6.50s

@@ -1,0 +1,496 @@
+
+> xverse-studio-workspace@0.1.0 test:e2e
+> playwright test -c tests/e2e/playwright.config.ts tests/e2e/recorded-comparison.spec.ts
+
+
+Running 18 tests using 1 worker
+
+  ✘   1 tests/e2e/recorded-comparison.spec.ts:105:7 › recorded comparison: immutable provenance, unequal windows and playback admission at 1024 (143ms)
+  ✘   2 tests/e2e/recorded-comparison.spec.ts:105:7 › recorded comparison: immutable provenance, unequal windows and playback admission at 1440 (144ms)
+  ✘   3 tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves newer baseline at 1024 (157ms)
+  ✘   4 tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves Home at 1024 (178ms)
+  ✘   5 tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves deliberate focus at 1024 (151ms)
+  ✘   6 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: wrong identity fixture is rejected and actual retry succeeds at 1024 (137ms)
+  ✘   7 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: unknown version fixture is rejected and actual retry succeeds at 1024 (145ms)
+  ✘   8 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: deep metadata fixture is rejected and actual retry succeeds at 1024 (141ms)
+  ✘   9 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: contradictory summary fixture is rejected and actual retry succeeds at 1024 (127ms)
+  ✘  10 tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves newer baseline at 1440 (164ms)
+  ✘  11 tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves Home at 1440 (142ms)
+  ✘  12 tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves deliberate focus at 1440 (134ms)
+  ✘  13 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: wrong identity fixture is rejected and actual retry succeeds at 1440 (116ms)
+  ✘  14 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: unknown version fixture is rejected and actual retry succeeds at 1440 (165ms)
+  ✘  15 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: deep metadata fixture is rejected and actual retry succeeds at 1440 (133ms)
+  ✘  16 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: contradictory summary fixture is rejected and actual retry succeeds at 1440 (134ms)
+  ✘  17 tests/e2e/recorded-comparison.spec.ts:404:7 › comparison history: bounded paging, empty and unavailable transport fixtures at 1024 (131ms)
+  ✘  18 tests/e2e/recorded-comparison.spec.ts:404:7 › comparison history: bounded paging, empty and unavailable transport fixtures at 1440 (147ms)
+
+
+  1) tests/e2e/recorded-comparison.spec.ts:105:7 › recorded comparison: immutable provenance, unequal windows and playback admission at 1024 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/
+    Call log:
+      - navigating to "http://127.0.0.1:44765/", waiting until "load"
+
+
+       at connect-studio.ts:13
+
+      11 |     await page.context().addCookies(state.cookies);
+      12 |   }
+    > 13 |   await page.goto("/");
+         |              ^
+      14 |   if (!existsSync(session)) {
+      15 |     await expect(
+      16 |       page.getByRole("heading", { name: "Connect to Studio", exact: true }),
+        at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:109:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-record-10ff9--playback-admission-at-1024/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-record-10ff9--playback-admission-at-1024/error-context.md
+
+  2) tests/e2e/recorded-comparison.spec.ts:105:7 › recorded comparison: immutable provenance, unequal windows and playback admission at 1440 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/
+    Call log:
+      - navigating to "http://127.0.0.1:44765/", waiting until "load"
+
+
+       at connect-studio.ts:13
+
+      11 |     await page.context().addCookies(state.cookies);
+      12 |   }
+    > 13 |   await page.goto("/");
+         |              ^
+      14 |   if (!existsSync(session)) {
+      15 |     await expect(
+      16 |       page.getByRole("heading", { name: "Connect to Studio", exact: true }),
+        at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:109:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-record-6f94d--playback-admission-at-1440/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-record-6f94d--playback-admission-at-1440/error-context.md
+
+  3) tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves newer baseline at 1024 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/
+    Call log:
+      - navigating to "http://127.0.0.1:44765/", waiting until "load"
+
+
+       at connect-studio.ts:13
+
+      11 |     await page.context().addCookies(state.cookies);
+      12 |   }
+    > 13 |   await page.goto("/");
+         |              ^
+      14 |   if (!existsSync(session)) {
+      15 |     await expect(
+      16 |       page.getByRole("heading", { name: "Connect to Studio", exact: true }),
+        at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:233:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-b25bf-rves-newer-baseline-at-1024/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-b25bf-rves-newer-baseline-at-1024/error-context.md
+
+  4) tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves Home at 1024 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/
+    Call log:
+      - navigating to "http://127.0.0.1:44765/", waiting until "load"
+
+
+       at connect-studio.ts:13
+
+      11 |     await page.context().addCookies(state.cookies);
+      12 |   }
+    > 13 |   await page.goto("/");
+         |              ^
+      14 |   if (!existsSync(session)) {
+      15 |     await expect(
+      16 |       page.getByRole("heading", { name: "Connect to Studio", exact: true }),
+        at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:233:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-0ad9b-port-preserves-Home-at-1024/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-0ad9b-port-preserves-Home-at-1024/error-context.md
+
+  5) tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves deliberate focus at 1024 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/
+    Call log:
+      - navigating to "http://127.0.0.1:44765/", waiting until "load"
+
+
+       at connect-studio.ts:13
+
+      11 |     await page.context().addCookies(state.cookies);
+      12 |   }
+    > 13 |   await page.goto("/");
+         |              ^
+      14 |   if (!existsSync(session)) {
+      15 |     await expect(
+      16 |       page.getByRole("heading", { name: "Connect to Studio", exact: true }),
+        at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:233:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-f5c40-es-deliberate-focus-at-1024/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-f5c40-es-deliberate-focus-at-1024/error-context.md
+
+  6) tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: wrong identity fixture is rejected and actual retry succeeds at 1024 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/
+    Call log:
+      - navigating to "http://127.0.0.1:44765/", waiting until "load"
+
+
+       at connect-studio.ts:13
+
+      11 |     await page.context().addCookies(state.cookies);
+      12 |   }
+    > 13 |   await page.goto("/");
+         |              ^
+      14 |   if (!existsSync(session)) {
+      15 |     await expect(
+      16 |       page.getByRole("heading", { name: "Connect to Studio", exact: true }),
+        at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-1ff4d-tual-retry-succeeds-at-1024/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-1ff4d-tual-retry-succeeds-at-1024/error-context.md
+
+  7) tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: unknown version fixture is rejected and actual retry succeeds at 1024 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/
+    Call log:
+      - navigating to "http://127.0.0.1:44765/", waiting until "load"
+
+
+       at connect-studio.ts:13
+
+      11 |     await page.context().addCookies(state.cookies);
+      12 |   }
+    > 13 |   await page.goto("/");
+         |              ^
+      14 |   if (!existsSync(session)) {
+      15 |     await expect(
+      16 |       page.getByRole("heading", { name: "Connect to Studio", exact: true }),
+        at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-f5a30-tual-retry-succeeds-at-1024/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-f5a30-tual-retry-succeeds-at-1024/error-context.md
+
+  8) tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: deep metadata fixture is rejected and actual retry succeeds at 1024 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/
+    Call log:
+      - navigating to "http://127.0.0.1:44765/", waiting until "load"
+
+
+       at connect-studio.ts:13
+
+      11 |     await page.context().addCookies(state.cookies);
+      12 |   }
+    > 13 |   await page.goto("/");
+         |              ^
+      14 |   if (!existsSync(session)) {
+      15 |     await expect(
+      16 |       page.getByRole("heading", { name: "Connect to Studio", exact: true }),
+        at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-3702f-tual-retry-succeeds-at-1024/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-3702f-tual-retry-succeeds-at-1024/error-context.md
+
+  9) tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: contradictory summary fixture is rejected and actual retry succeeds at 1024 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/
+    Call log:
+      - navigating to "http://127.0.0.1:44765/", waiting until "load"
+
+
+       at connect-studio.ts:13
+
+      11 |     await page.context().addCookies(state.cookies);
+      12 |   }
+    > 13 |   await page.goto("/");
+         |              ^
+      14 |   if (!existsSync(session)) {
+      15 |     await expect(
+      16 |       page.getByRole("heading", { name: "Connect to Studio", exact: true }),
+        at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-05958-tual-retry-succeeds-at-1024/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-05958-tual-retry-succeeds-at-1024/error-context.md
+
+  10) tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves newer baseline at 1440 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/
+    Call log:
+      - navigating to "http://127.0.0.1:44765/", waiting until "load"
+
+
+       at connect-studio.ts:13
+
+      11 |     await page.context().addCookies(state.cookies);
+      12 |   }
+    > 13 |   await page.goto("/");
+         |              ^
+      14 |   if (!existsSync(session)) {
+      15 |     await expect(
+      16 |       page.getByRole("heading", { name: "Connect to Studio", exact: true }),
+        at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:233:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-5cb3e-rves-newer-baseline-at-1440/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-5cb3e-rves-newer-baseline-at-1440/error-context.md
+
+  11) tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves Home at 1440 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/
+    Call log:
+      - navigating to "http://127.0.0.1:44765/", waiting until "load"
+
+
+       at connect-studio.ts:13
+
+      11 |     await page.context().addCookies(state.cookies);
+      12 |   }
+    > 13 |   await page.goto("/");
+         |              ^
+      14 |   if (!existsSync(session)) {
+      15 |     await expect(
+      16 |       page.getByRole("heading", { name: "Connect to Studio", exact: true }),
+        at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:233:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-0d7f3-port-preserves-Home-at-1440/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-0d7f3-port-preserves-Home-at-1440/error-context.md
+
+  12) tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves deliberate focus at 1440 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/
+    Call log:
+      - navigating to "http://127.0.0.1:44765/", waiting until "load"
+
+
+       at connect-studio.ts:13
+
+      11 |     await page.context().addCookies(state.cookies);
+      12 |   }
+    > 13 |   await page.goto("/");
+         |              ^
+      14 |   if (!existsSync(session)) {
+      15 |     await expect(
+      16 |       page.getByRole("heading", { name: "Connect to Studio", exact: true }),
+        at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:233:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-4c4a2-es-deliberate-focus-at-1440/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-4c4a2-es-deliberate-focus-at-1440/error-context.md
+
+  13) tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: wrong identity fixture is rejected and actual retry succeeds at 1440 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/
+    Call log:
+      - navigating to "http://127.0.0.1:44765/", waiting until "load"
+
+
+       at connect-studio.ts:13
+
+      11 |     await page.context().addCookies(state.cookies);
+      12 |   }
+    > 13 |   await page.goto("/");
+         |              ^
+      14 |   if (!existsSync(session)) {
+      15 |     await expect(
+      16 |       page.getByRole("heading", { name: "Connect to Studio", exact: true }),
+        at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-0b2ad-tual-retry-succeeds-at-1440/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-0b2ad-tual-retry-succeeds-at-1440/error-context.md
+
+  14) tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: unknown version fixture is rejected and actual retry succeeds at 1440 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/
+    Call log:
+      - navigating to "http://127.0.0.1:44765/", waiting until "load"
+
+
+       at connect-studio.ts:13
+
+      11 |     await page.context().addCookies(state.cookies);
+      12 |   }
+    > 13 |   await page.goto("/");
+         |              ^
+      14 |   if (!existsSync(session)) {
+      15 |     await expect(
+      16 |       page.getByRole("heading", { name: "Connect to Studio", exact: true }),
+        at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-a0f0d-tual-retry-succeeds-at-1440/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-a0f0d-tual-retry-succeeds-at-1440/error-context.md
+
+  15) tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: deep metadata fixture is rejected and actual retry succeeds at 1440 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/
+    Call log:
+      - navigating to "http://127.0.0.1:44765/", waiting until "load"
+
+
+       at connect-studio.ts:13
+
+      11 |     await page.context().addCookies(state.cookies);
+      12 |   }
+    > 13 |   await page.goto("/");
+         |              ^
+      14 |   if (!existsSync(session)) {
+      15 |     await expect(
+      16 |       page.getByRole("heading", { name: "Connect to Studio", exact: true }),
+        at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-3f97d-tual-retry-succeeds-at-1440/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-3f97d-tual-retry-succeeds-at-1440/error-context.md
+
+  16) tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: contradictory summary fixture is rejected and actual retry succeeds at 1440 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/
+    Call log:
+      - navigating to "http://127.0.0.1:44765/", waiting until "load"
+
+
+       at connect-studio.ts:13
+
+      11 |     await page.context().addCookies(state.cookies);
+      12 |   }
+    > 13 |   await page.goto("/");
+         |              ^
+      14 |   if (!existsSync(session)) {
+      15 |     await expect(
+      16 |       page.getByRole("heading", { name: "Connect to Studio", exact: true }),
+        at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-27e54-tual-retry-succeeds-at-1440/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-27e54-tual-retry-succeeds-at-1440/error-context.md
+
+  17) tests/e2e/recorded-comparison.spec.ts:404:7 › comparison history: bounded paging, empty and unavailable transport fixtures at 1024 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/
+    Call log:
+      - navigating to "http://127.0.0.1:44765/", waiting until "load"
+
+
+       at connect-studio.ts:13
+
+      11 |     await page.context().addCookies(state.cookies);
+      12 |   }
+    > 13 |   await page.goto("/");
+         |              ^
+      14 |   if (!existsSync(session)) {
+      15 |     await expect(
+      16 |       page.getByRole("heading", { name: "Connect to Studio", exact: true }),
+        at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:408:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-f113c--transport-fixtures-at-1024/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-f113c--transport-fixtures-at-1024/error-context.md
+
+  18) tests/e2e/recorded-comparison.spec.ts:404:7 › comparison history: bounded paging, empty and unavailable transport fixtures at 1440 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/
+    Call log:
+      - navigating to "http://127.0.0.1:44765/", waiting until "load"
+
+
+       at connect-studio.ts:13
+
+      11 |     await page.context().addCookies(state.cookies);
+      12 |   }
+    > 13 |   await page.goto("/");
+         |              ^
+      14 |   if (!existsSync(session)) {
+      15 |     await expect(
+      16 |       page.getByRole("heading", { name: "Connect to Studio", exact: true }),
+        at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:408:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-1ab48--transport-fixtures-at-1440/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i-browser/recorded-comparison-compar-1ab48--transport-fixtures-at-1440/error-context.md
+
+  18 failed
+    tests/e2e/recorded-comparison.spec.ts:105:7 › recorded comparison: immutable provenance, unequal windows and playback admission at 1024 
+    tests/e2e/recorded-comparison.spec.ts:105:7 › recorded comparison: immutable provenance, unequal windows and playback admission at 1440 
+    tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves newer baseline at 1024 
+    tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves Home at 1024 
+    tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves deliberate focus at 1024 
+    tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: wrong identity fixture is rejected and actual retry succeeds at 1024 
+    tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: unknown version fixture is rejected and actual retry succeeds at 1024 
+    tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: deep metadata fixture is rejected and actual retry succeeds at 1024 
+    tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: contradictory summary fixture is rejected and actual retry succeeds at 1024 
+    tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves newer baseline at 1440 
+    tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves Home at 1440 
+    tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves deliberate focus at 1440 
+    tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: wrong identity fixture is rejected and actual retry succeeds at 1440 
+    tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: unknown version fixture is rejected and actual retry succeeds at 1440 
+    tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: deep metadata fixture is rejected and actual retry succeeds at 1440 
+    tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: contradictory summary fixture is rejected and actual retry succeeds at 1440 
+    tests/e2e/recorded-comparison.spec.ts:404:7 › comparison history: bounded paging, empty and unavailable transport fixtures at 1024 
+    tests/e2e/recorded-comparison.spec.ts:404:7 › comparison history: bounded paging, empty and unavailable transport fixtures at 1440 

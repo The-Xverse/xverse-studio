@@ -10,6 +10,11 @@ import stat
 from xverse_studio.storage.core import canonical
 
 MAX_PROOF_BYTES = 64 * 1024 * 1024
+# STV-T007: provider-owned hardware evidence (platform 024 design section 9). Fixed relative layout only.
+HARDWARE_PROVIDER_ID = "renode.verilator"
+HARDWARE_RUNTIME = ("platform-runtime", HARDWARE_PROVIDER_ID)
+HARDWARE_LEDGER = "owner-claims.json"
+HARDWARE_LEDGER_LIMIT = 64 * 1024
 MAX_PROOF_FILES = 20_000
 MAX_DEPENDENCY_RECORDS = 10_000
 
@@ -206,3 +211,32 @@ def read_bounded(
         return b"".join(chunks)
     finally:
         os.close(descriptor)
+
+
+def hardware_evidence_paths(root: Path, run_id: str) -> dict:
+    """The two fixed public Argus roots of one hardware run under the data root (never deleted here)."""
+    runtime = Path(root).joinpath(*HARDWARE_RUNTIME)
+    return {
+        "hardware": runtime / (run_id + ".hardware.argus"),
+        "hardware-lifecycle": runtime / "service" / (run_id + ".argus"),
+    }
+
+
+def provider_claim_status(root: Path, run_id: str, budget: ProofBudget):
+    """The provider owner's durable claim status for `run_id`, or None when it never claimed.
+
+    Reads the provider-owned `owner-claims.json` without following links and parses it with the owner's
+    own strict parser. An unreadable or invalid record cannot prove release and returns "unresolved";
+    a missing record means no claim was attempted.
+    """
+    from xverse_studio.providers.renode_verilator.owner import parse_claim_record
+
+    path = Path(root).joinpath(*HARDWARE_RUNTIME, HARDWARE_LEDGER)
+    try:
+        if not os.path.lexists(path):
+            return None
+        return parse_claim_record(read_bounded(Path(root), path, budget, limit=HARDWARE_LEDGER_LIMIT)).get(run_id)
+    except ProofLimit:
+        raise
+    except (OSError, ValueError):
+        return "unresolved"

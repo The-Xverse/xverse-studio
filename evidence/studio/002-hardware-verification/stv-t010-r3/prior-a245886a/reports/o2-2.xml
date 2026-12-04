@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="59.427" timestamp="2026-11-29T10:36:47.252698+00:00" hostname="host-redacted"><properties><property name="a008SamplingAttempts[poll-and-irq]" value="[{&quot;attempt&quot;:1,&quot;maxGapSeconds&quot;:0.010419,&quot;load1AtStart&quot;:37.62,&quot;outcome&quot;:&quot;sampling-gap-bound-missed&quot;},{&quot;attempt&quot;:2,&quot;maxGapSeconds&quot;:0.008873,&quot;load1AtStart&quot;:36.03,&quot;outcome&quot;:&quot;passed&quot;}]" /><property name="a008SamplingAttempts[irq-disconnected]" value="[{&quot;attempt&quot;:1,&quot;maxGapSeconds&quot;:0.00723,&quot;load1AtStart&quot;:34.51,&quot;outcome&quot;:&quot;passed&quot;}]" /></properties><testcase classname="tests.contract.test_renode_verilator_owner" name="test_startup_timeout_uses_one_aggregate_budget" time="12.114"><failure message="assert (180563.331065129 - 180553.338499085) &lt; ((1.5 + 5) + 3)&#10; +  where 180563.331065129 = &lt;built-in function monotonic&gt;()&#10; +    where &lt;built-in function monotonic&gt; = time.monotonic">enrolled = &lt;xverse_studio.providers.renode_verilator.adapter.RenodeVerilatorProvider object at 0x76eb4f29e120&gt;
+fake_child = {'FAKE_MODE': 'never-ready', 'FAKE_COPY': '&lt;scratch&gt;-r3/run/tmp/pytest-of-&lt;user&gt;/pytest-7/test_startup_timeout_uses_one_0/copy'}
+tmp_path = PosixPath('&lt;scratch&gt;-r3/run/tmp/pytest-of-&lt;user&gt;/pytest-7/test_startup_timeout_uses_one_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x76eb4ef58d60&gt;
+
+    @REQUIRES
+    def test_startup_timeout_uses_one_aggregate_budget(enrolled, fake_child, tmp_path, monkeypatch):
+        monkeypatch.setattr(execution, "STARTUP_SECONDS", 1.5)
+        fake_child["FAKE_MODE"] = "never-ready"
+        root = make_run(enrolled, tmp_path)
+        started = time.monotonic()
+        task = dispatch(enrolled, root)
+        report, facts = finished(enrolled, root, task)
+&gt;       assert time.monotonic() - started &lt; 1.5 + 5 + 3
+E       assert (180563.331065129 - 180553.338499085) &lt; ((1.5 + 5) + 3)
+E        +  where 180563.331065129 = &lt;built-in function monotonic&gt;()
+E        +    where &lt;built-in function monotonic&gt; = time.monotonic
+
+tests/contract/test_renode_verilator_owner.py:667: AssertionError</failure></testcase><testcase classname="tests.integration.test_renode_verilator_execution" name="test_native_direct_renode_run_retains_actual_two_phase_capture[poll-and-irq]" time="31.367" /><testcase classname="tests.integration.test_renode_verilator_execution" name="test_native_direct_renode_run_retains_actual_two_phase_capture[irq-disconnected]" time="11.473" /></testsuite></testsuites>

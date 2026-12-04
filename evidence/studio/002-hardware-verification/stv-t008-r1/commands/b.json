@@ -1,0 +1,47 @@
+{
+ "id": "b",
+ "description": "Hardware-verification test selection (STV-T002..T006 + STV-T008 files)",
+ "argv": [
+  ".venv/bin/python",
+  "-m",
+  "pytest",
+  "-q",
+  "-p",
+  "no:cacheprovider",
+  "tests/contract/test_renode_verilator_admission.py",
+  "tests/contract/test_renode_verilator_owner.py",
+  "tests/contract/test_renode_verilator_preparation.py",
+  "tests/integration/test_renode_verilator_execution.py",
+  "tests/integration/test_hardware_verification_evidence.py",
+  "tests/integration/test_hardware_external_import.py",
+  "tests/integration/test_hardware_comparison.py"
+ ],
+ "fullArgvSha256": "sha256:74c1c9c2a5587edf3e4aa75f94da134accfa1d270d53754ba83010858e728f9d",
+ "workingDirectoryRole": "studio worktree root (${STUDIO_T008_WT})",
+ "environmentAdditions": {
+  "STUDIO_DX_WT": "${VSDX_ROOT}/worktrees/studio-dx",
+  "STUDIO_WT": "${STUDIO_WT}"
+ },
+ "startedAt": "2026-11-28T20:33:49.114Z",
+ "finishedAt": "2026-11-28T20:38:50.204Z",
+ "elapsedSeconds": 301.09,
+ "timedOut": false,
+ "exitCode": 0,
+ "stdout": {
+  "retained": "commands/b.stdout.log",
+  "originalSizeBytes": 1019,
+  "originalSha256": "sha256:b8d79da7c90d74924f3e6d0ac8474baf1b2f4e78208884487cc5892d76bb2ab4",
+  "retainedSizeBytes": 918,
+  "retainedSha256": "sha256:188fa4890c8a7e9ecf8db6b0acba68bcf9c92f2d5293d51709e3235f2d725c19"
+ },
+ "stderr": {
+  "retained": "commands/b.stderr.log",
+  "originalSizeBytes": 0,
+  "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "retainedSizeBytes": 0,
+  "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "resultSummary": [
+  "355 passed, 1 warning in 300.52s (0:05:00)"
+ ]
+}

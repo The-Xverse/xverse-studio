@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="27.176" timestamp="2026-11-29T10:17:13.357506+00:00" hostname="host-redacted"><testcase classname="tests.integration.test_renode_verilator_execution" name="test_native_direct_renode_run_retains_actual_two_phase_capture[poll-and-irq]" time="7.345" /><testcase classname="tests.integration.test_renode_verilator_execution" name="test_native_direct_renode_run_retains_actual_two_phase_capture[irq-disconnected]" time="19.607"><failure message="AssertionError: [0.008859680005116388, 0.008996360003948212, 0.009530538984108716, 0.009572545997798443, 0.009833685995545238, 0.01031818802584894, ...]&#10;assert 0.010694686003262177 &lt;= 0.01&#10; +  where 0.010694686003262177 = &lt;test_renode_verilator_execution.LiveChildInspection object at 0x7d5a0bf52c10&gt;.max_gap">tmp_path = PosixPath('&lt;scratch&gt;-r2/run/tmp/pytest-of-&lt;user&gt;/pytest-9/test_native_direct_renode_run_1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7d5a1b9650f0&gt;
+case_id = 'irq-disconnected'
+
+    @pytest.mark.parametrize("case_id", ["poll-and-irq", "irq-disconnected"])
+    def test_native_direct_renode_run_retains_actual_two_phase_capture(tmp_path, monkeypatch, case_id):
+        final, root, inspection, child_env = _native_run(tmp_path, monkeypatch, case_id, inspect=True)
+        facts = final["runtimeStatus"]["execution"]
+        assert final["state"] == "stopped" and final["cleanup"] == "complete", facts
+        assert facts["stopReason"] == "completed" and facts["exitObserved"] == "after-stop-marker"
+        assert facts["signalledByPublicStop"] is False and facts["processExitCode"] is None
+        assert facts["exitCodeAvailability"] == "unsupported-by-public-handle" and facts["reasonCodes"] == []
+        data = (root / "hardware-capture.json").read_bytes()
+        capture = json.loads(data)
+        assert facts["capture"]["byteDigest"] == H(data) and facts["capture"]["status"] == "verified"
+        # Actual memory/IP reads, both phases; the oracle comparison itself belongs to the result reducer.
+        assert [s["phase"] for s in capture["snapshots"]] == ["after-run", "after-settle"]
+        assert all(s["raw"] == ORACLE[case_id] for s in capture["snapshots"])
+        assert capture["runId"] == root.name and capture["caseId"] == case_id
+        # Live child: the enrolled apphost, closed A-001 environment, no socket and no other descendant.
+&gt;       inspection.assert_clean(execution.closed_child_environment(child_env, "none", None, None))
+
+tests/integration/test_renode_verilator_execution.py:512: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;test_renode_verilator_execution.LiveChildInspection object at 0x7d5a0bf52c10&gt;
+expected_environment = {'DOTNET_EnableDiagnostics': '0', 'HOME': '&lt;mount&gt;&lt;build-area&gt;/renode.verilator/staging/run-7fd62637-7cf3-4d3f-85b8-341ba196f5e5/cpu/child-env/tmp', 'XVERSE_TRACE_MODE': 'none'}
+
+    def assert_clean(self, expected_environment):
+        assert self.pid is not None and not self.errors, self.errors
+        assert self.samples &gt;= 5, self.samples
+        # The required comparisons start only after the area is published; empty reads never count.
+        assert self.published_at is not None and len(self.environs) &gt;= 5, (self.published_at, len(self.environs))
+&gt;       assert self.max_gap &lt;= SAMPLE_SECONDS, sorted(self.gaps)[-8:]
+E       AssertionError: [0.008859680005116388, 0.008996360003948212, 0.009530538984108716, 0.009572545997798443, 0.009833685995545238, 0.01031818802584894, ...]
+E       assert 0.010694686003262177 &lt;= 0.01
+E        +  where 0.010694686003262177 = &lt;test_renode_verilator_execution.LiveChildInspection object at 0x7d5a0bf52c10&gt;.max_gap
+
+tests/integration/test_renode_verilator_execution.py:439: AssertionError</failure></testcase></testsuite></testsuites>

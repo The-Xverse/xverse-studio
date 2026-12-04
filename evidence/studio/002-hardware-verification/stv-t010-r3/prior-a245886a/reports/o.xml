@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="54" time="311.876" timestamp="2026-11-29T10:28:00.981780+00:00" hostname="host-redacted"><testcase classname="tests.contract.test_renode_verilator_owner" name="test_child_environment_table" time="0.001" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_child_env_directory_rules" time="0.003" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_fixed_direct_command_shape_and_path_grammar" time="0.000" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_template_rendering_is_exact_and_grammar_checked" time="0.001" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_stop_marker_bytes_equal_the_fixed_script_comparison" time="0.000" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_capture_and_ready_validation_follow_the_closed_contract" time="0.010" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_signed_command_reader_admits_only_verified_stop_and_cancel" time="0.004" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_terminal_intent_is_first_wins_without_deadline_renewal" time="0.011" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_lifecycle_classification_keeps_independent_axes[completed-None-facts0-valid-released-expected0]" time="0.001" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_lifecycle_classification_keeps_independent_axes[completed-None-facts1-valid-released-expected1]" time="0.001" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_lifecycle_classification_keeps_independent_axes[completed-None-facts2-valid-released-expected2]" time="0.001" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_lifecycle_classification_keeps_independent_axes[user-cancel-RTL_CANCELLED-facts3-None-released-expected3]" time="0.001" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_lifecycle_classification_keeps_independent_axes[unexpected-exit-MPX-RUNTIME-EXITED-facts4-valid-released-expected4]" time="0.001" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_lifecycle_classification_keeps_independent_axes[sdk-cleanup-MPX-RUN-DEADLINE-facts5-None-released-expected5]" time="0.001" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_lifecycle_classification_keeps_independent_axes[sdk-cleanup-RTL_STARTUP_TIMEOUT-facts6-None-released-expected6]" time="0.001" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_lifecycle_classification_keeps_independent_axes[completed-None-facts7-valid-unknown-expected7]" time="0.001" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_lifecycle_classification_keeps_independent_axes[result-invalid-None-facts8-RTL_RESULT_INVALID-released-expected8]" time="0.001" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_child_env_precondition_failure_launches_nothing[_extra_file]" time="6.534" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_child_env_precondition_failure_launches_nothing[_mode_0755]" time="2.798" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_child_env_precondition_failure_launches_nothing[_home_not_empty]" time="2.799" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_child_env_precondition_failure_launches_nothing[_tmp_symlink]" time="2.481" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_fake_child_normal_completion_waits_for_the_owned_stop_marker[poll-and-irq]" time="2.712" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_fake_child_normal_completion_waits_for_the_owned_stop_marker[irq-disconnected]" time="3.062" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_user_stop_while_waiting_for_capture_is_released_within_budget" time="4.153" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_cancel_selected_during_delayed_startup_wins_over_a_late_marker" time="4.263" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_invalid_duplicate_and_late_commands_never_renew_or_replace" time="9.188" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_command_delivered_after_normal_completion_is_not_acted_on" time="6.681" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_startup_timeout_uses_one_aggregate_budget" time="4.322"><failure message="AssertionError: assert ('released' == 'released'&#10;  &#10;    released and None == 'released')">enrolled = &lt;xverse_studio.providers.renode_verilator.adapter.RenodeVerilatorProvider object at 0x710773debf20&gt;
+fake_child = {'FAKE_MODE': 'never-ready', 'FAKE_COPY': '&lt;scratch&gt;-r3/run/tmp/pytest-of-&lt;user&gt;/pytest-5/test_startup_timeout_uses_one_0/copy'}
+tmp_path = PosixPath('&lt;scratch&gt;-r3/run/tmp/pytest-of-&lt;user&gt;/pytest-5/test_startup_timeout_uses_one_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x710774c57150&gt;
+
+    @REQUIRES
+    def test_startup_timeout_uses_one_aggregate_budget(enrolled, fake_child, tmp_path, monkeypatch):
+        monkeypatch.setattr(execution, "STARTUP_SECONDS", 1.5)
+        fake_child["FAKE_MODE"] = "never-ready"
+        root = make_run(enrolled, tmp_path)
+        started = time.monotonic()
+        task = dispatch(enrolled, root)
+        report, facts = finished(enrolled, root, task)
+        assert time.monotonic() - started &lt; 1.5 + 5 + 3
+        assert (report["state"], facts["stopReason"], facts["reasonCodes"]) == (
+            "failed", "startup-timeout", ["RTL_STARTUP_TIMEOUT"])
+        assert report["platformStatus"]["failureCode"] == "RTL_STARTUP_TIMEOUT"
+&gt;       assert facts["cleanup"] == "released" and facts["childState"] == "released"
+E       AssertionError: assert ('released' == 'released'
+E         
+E           released and None == 'released')
+
+tests/contract/test_renode_verilator_owner.py:671: AssertionError</failure></testcase><testcase classname="tests.contract.test_renode_verilator_owner" name="test_startup_failures_never_report_ready[exit-before-ready-codes0-unexpected-exit]" time="3.804" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_startup_failures_never_report_ready[ready-wrong-identity-codes1-result-invalid]" time="3.673" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_exit_after_capture_before_owner_intent_is_unexpected_with_capture_retained[0-RTL_PROCESS_EXITED_UNEXPECTEDLY]" time="5.311" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_exit_after_capture_before_owner_intent_is_unexpected_with_capture_retained[0.8-MPX-RUNTIME-EXITED]" time="4.729" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_exit_before_capture_at_runtime_is_unexpected_and_result_missing" time="4.520" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_invalid_capture_is_retained_and_fails_the_lifecycle[capture-invalid-RTL_RESULT_INVALID]" time="4.247" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_invalid_capture_is_retained_and_fails_the_lifecycle[capture-wrong-nonce-RTL_RESULT_IDENTITY_MISMATCH]" time="4.070" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_wall_timeout_without_capture_is_never_completion" time="8.541" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_ignored_stop_is_unknown_and_fences_without_pid_authority" time="14.033" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_lost_original_ownership_at_runtime_stays_unknown_and_fenced" time="6.302" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_restarted_owner_is_fenced_by_unresolved_or_unretired_prior_claims" time="4.890" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_lost_backend_task_acknowledgement_fences_without_a_second_start" time="3.210" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_one_run_is_dispatched_and_acquired_once" time="7.957" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_generated_script_change_before_launch_refuses_acquisition" time="5.302" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_cumulative_claim_capacity_refuses_the_129th_and_survives_restart" time="11.136" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_start_refusal_before_claim_is_not_counted" time="3.028" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_fault_before_any_claim_does_not_fence_but_a_claimed_fault_does" time="11.742" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_user_cancel_during_the_pre_start_recheck_is_a_cancel_not_a_failure" time="1.969" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_pre_start_installation_recheck_is_bounded_by_the_startup_budget" time="3.181" /><testcase classname="tests.contract.test_renode_verilator_owner" name="test_owner_refuses_a_data_root_it_cannot_resolve" time="0.001" /><testcase classname="tests.integration.test_renode_verilator_execution" name="test_fake_child_through_existing_routes_and_signed_stop" time="12.041" /><testcase classname="tests.integration.test_renode_verilator_execution" name="test_accepted_command_delivered_after_normal_completion_settles_terminal_before_command" time="14.745" /><testcase classname="tests.integration.test_renode_verilator_execution" name="test_native_direct_renode_run_retains_actual_two_phase_capture[poll-and-irq]" time="46.944"><failure message="AssertionError: {'capture': None, 'childState': 'released', 'cleanup': 'released', 'exitCodeAvailability': 'unsupported-by-public-handle', ...}&#10;assert ('failed' == 'stopped'&#10;  &#10;  - stopped&#10;  + failed)">tmp_path = PosixPath('&lt;scratch&gt;-r3/run/tmp/pytest-of-&lt;user&gt;/pytest-5/test_native_direct_renode_run_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x710774c47d20&gt;
+case_id = 'poll-and-irq'
+record_testsuite_property = &lt;bound method LogXML.add_global_property of &lt;_pytest.junitxml.LogXML object at 0x7107761b4590&gt;&gt;
+
+    @pytest.mark.parametrize("case_id", ["poll-and-irq", "irq-disconnected"])
+    def test_native_direct_renode_run_retains_actual_two_phase_capture(tmp_path, monkeypatch, case_id,
+                                                                       record_testsuite_property):
+        attempts = []
+        for attempt in range(1, SAMPLING_ATTEMPTS + 1):
+            directory = tmp_path / f"attempt-{attempt}"
+            directory.mkdir()
+            load1 = os.getloadavg()[0]
+&gt;           max_gap = _assert_native_capture_attempt(directory, monkeypatch, case_id)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_renode_verilator_execution.py:512: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('&lt;scratch&gt;-r3/run/tmp/pytest-of-&lt;user&gt;/pytest-5/test_native_direct_renode_run_0/attempt-2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x710774c47d20&gt;
+case_id = 'poll-and-irq'
+
+    def _assert_native_capture_attempt(tmp_path, monkeypatch, case_id):
+        """One native run with every product and inspection assertion; returns the sampler's largest gap."""
+        final, root, inspection, child_env = _native_run(tmp_path, monkeypatch, case_id, inspect=True)
+        facts = final["runtimeStatus"]["execution"]
+&gt;       assert final["state"] == "stopped" and final["cleanup"] == "complete", facts
+E       AssertionError: {'capture': None, 'childState': 'released', 'cleanup': 'released', 'exitCodeAvailability': 'unsupported-by-public-handle', ...}
+E       assert ('failed' == 'stopped'
+E         
+E         - stopped
+E         + failed)
+
+tests/integration/test_renode_verilator_execution.py:529: AssertionError</failure></testcase><testcase classname="tests.integration.test_renode_verilator_execution" name="test_native_direct_renode_run_retains_actual_two_phase_capture[irq-disconnected]" time="34.642"><failure message="AssertionError: {'capture': None, 'childState': 'released', 'cleanup': 'released', 'exitCodeAvailability': 'unsupported-by-public-handle', ...}&#10;assert ('failed' == 'stopped'&#10;  &#10;  - stopped&#10;  + failed)">tmp_path = PosixPath('&lt;scratch&gt;-r3/run/tmp/pytest-of-&lt;user&gt;/pytest-5/test_native_direct_renode_run_1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x710770247540&gt;
+case_id = 'irq-disconnected'
+record_testsuite_property = &lt;bound method LogXML.add_global_property of &lt;_pytest.junitxml.LogXML object at 0x7107761b4590&gt;&gt;
+
+    @pytest.mark.parametrize("case_id", ["poll-and-irq", "irq-disconnected"])
+    def test_native_direct_renode_run_retains_actual_two_phase_capture(tmp_path, monkeypatch, case_id,
+                                                                       record_testsuite_property):
+        attempts = []
+        for attempt in range(1, SAMPLING_ATTEMPTS + 1):
+            directory = tmp_path / f"attempt-{attempt}"
+            directory.mkdir()
+            load1 = os.getloadavg()[0]
+&gt;           max_gap = _assert_native_capture_attempt(directory, monkeypatch, case_id)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_renode_verilator_execution.py:512: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('&lt;scratch&gt;-r3/run/tmp/pytest-of-&lt;user&gt;/pytest-5/test_native_direct_renode_run_1/attempt-1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x710770247540&gt;
+case_id = 'irq-disconnected'
+
+    def _assert_native_capture_attempt(tmp_path, monkeypatch, case_id):
+        """One native run with every product and inspection assertion; returns the sampler's largest gap."""
+        final, root, inspection, child_env = _native_run(tmp_path, monkeypatch, case_id, inspect=True)
+        facts = final["runtimeStatus"]["execution"]
+&gt;       assert final["state"] == "stopped" and final["cleanup"] == "complete", facts
+E       AssertionError: {'capture': None, 'childState': 'released', 'cleanup': 'released', 'exitCodeAvailability': 'unsupported-by-public-handle', ...}
+E       assert ('failed' == 'stopped'
+E         
+E         - stopped
+E         + failed)
+
+tests/integration/test_renode_verilator_execution.py:529: AssertionError</failure></testcase><testcase classname="tests.integration.test_renode_verilator_execution" name="test_native_stop_after_readiness_releases_through_the_owned_path" time="24.443" /><testcase classname="tests.integration.test_renode_verilator_execution" name="test_native_cancel_before_ready_keeps_cancellation" time="17.432" /></testsuite></testsuites>

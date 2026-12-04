@@ -8,6 +8,8 @@ import {
   configurationLabels,
 } from "./comparison-report";
 import "./comparison.css";
+import { HardwareComparisonPanel } from "../hardware/HardwareComparisonPanel";
+import { HARDWARE_EVIDENCE_SCOPE } from "../hardware/HardwareResultsPanel";
 
 type Read = { abort: AbortController; sequence: number };
 export function ComparisonWorkspace({
@@ -431,6 +433,10 @@ export function ComparisonWorkspace({
             ))}
           </ul>
         </section>
+      )}
+      {/* STV-T008: a separate typed hardware entry; the generic numeric admission above is unchanged. */}
+      {(run.evidenceScope === HARDWARE_EVIDENCE_SCOPE || run.providerId === "renode.verilator") && (
+        <HardwareComparisonPanel run={run} />
       )}
       <aside className="panel">
         <h3>Recorded playback and fresh execution</h3>

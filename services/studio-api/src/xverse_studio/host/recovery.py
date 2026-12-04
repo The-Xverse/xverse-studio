@@ -46,6 +46,10 @@ TERMINAL = {
 
 
 _ANCHORS = ContextVar("recovery_anchors", default=())
+# STV-T007: the RTL provider owner's durable claim record (platform 024 design section 9). A backup or
+# restore never treats an attempted/unresolved native claim as settled; its fence travels with the root.
+PROVIDER_CLAIMS = "platform-runtime/renode.verilator/owner-claims.json"
+PROVIDER_CLAIMS_LIMIT = 64 * 1024
 
 
 def _io_root(path):
@@ -261,6 +265,28 @@ def _staged_database(source, *, sanitize=False, staging_parent=None, schema=1, u
                 )
 
 
+def _settled_provider_claims(root):
+    """Refuse a root whose RTL provider claim record is unreadable or holds an unreleased claim."""
+    path = Path(root) / PROVIDER_CLAIMS
+    try:
+        with open_read(_io_root(path), path) as stream:
+            raw = stream.read(PROVIDER_CLAIMS_LIMIT + 1)
+    except SafeIOError as exc:
+        if exc.code == "FILE_MISSING":
+            return
+        _fail("RECOVERY_EXECUTION_UNSETTLED")
+    from xverse_studio.providers.renode_verilator.owner import parse_claim_record
+
+    try:
+        # The owner's own strict parser (STV-T007 review T7-07); anything it rejects is not settled.
+        unsettled = len(raw) > PROVIDER_CLAIMS_LIMIT or any(
+            status != "released" for status in parse_claim_record(raw).values())
+    except ValueError:
+        unsettled = True
+    if unsettled:
+        _fail("RECOVERY_EXECUTION_UNSETTLED")
+
+
 def _settled_leases(db):
     """A stopped backend does not establish that a provider lease was released."""
     from xverse_studio.lab import LabError
@@ -368,6 +394,7 @@ def _backup_full(source, destination, *, schema=1):
                     raise
             else:
                 _fail("RECOVERY_INCOMPLETE")
+            _settled_provider_claims(source)
             files = _inventory(source, skip_transient=True)
             with _staged_database(source, schema=schema) as database:
                 operation.enter_context(_new_target(destination))
@@ -442,6 +469,8 @@ def _verified_manifest(backup, *, schema=1):
         for entry in entries:
             if _hash(data / entry["path"]) != {k: entry[k] for k in ("size", "digest")}:
                 _fail("RECOVERY_DIGEST_MISMATCH")
+        if PROVIDER_CLAIMS in names:
+            _settled_provider_claims(data)
         _database(data / "studio.sqlite", immutable=True, schema=schema)
         return manifest, {
             "integrity": "valid",

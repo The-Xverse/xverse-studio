@@ -1,0 +1,480 @@
+.F...................................................................... [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+.............................F.......................................... [ 12%]
+........................................................................ [ 15%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................F............................... [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+........................................................................ [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 79%]
+.....F...F.............................................................. [ 82%]
+..........................FF.........................FF................. [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+.................ssssssssssssssss                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_capability_host_provider_separation ___________________
+
+client = <starlette.testclient.TestClient object at 0x7f81c5416d50>
+
+    def test_capability_host_provider_separation(client):
+        c = client.get("/api/v1/capabilities").json()
+        assert c["apiVersion"] == "1.0"
+        assert c["contracts"] == {
+            "readiness": "1.0",
+            "annotations": "1.1",
+            "evidenceQuery": "1.0",
+            "events": "1.1",
+        }
+        assert c["host"]["os"] in ("Linux", "Windows")
+        ref = next(p for p in c["providers"] if p["providerId"] == "studio.reference")
+        lite = next(p for p in c["providers"] if p["providerId"] == "xverse.lite")
+        assert ref["evidenceScope"] == "owned_reference"
+        assert not lite["available"]
+>       assert ref["supportedHostOS"] == ["Linux", "Windows"]
+E       AssertionError: assert ['Linux'] == ['Linux', 'Windows']
+E         
+E         Right contains one more item: 'Windows'
+E         Use -v to get more diff
+
+tests/contract/test_api_versions.py:26: AssertionError
+_______________ test_api_owned_completed_run_and_stale_preflight _______________
+
+client = <starlette.testclient.TestClient object at 0x7f81c534abe0>
+
+    def test_api_owned_completed_run_and_stale_preflight(client):
+        p, pf = _owned_run(client)
+        started = client.post(
+            "/api/v1/runs",
+            headers={"Idempotency-Key": "diagnostics-start"},
+            json={"snapshotId": pf["snapshotId"], "preflightId": pf["preflightId"]},
+        ).json()
+        deadline = time.monotonic() + 10
+        while client.get("/api/v1/runs/" + started["runId"]).json()["state"] != "stopped":
+            assert time.monotonic() < deadline
+            time.sleep(0.05)
+        explanation = client.get(f"/api/v1/runs/{started['runId']}/diagnostics").json()
+        assert checked(explanation) == {}
+        assert explanation["recordsExamined"] > 2
+        assert explanation["integrity"] == "valid"
+        assert explanation["evidenceScope"] == "owned_reference"
+        route = (
+            f"/api/v1/projects/{p['projectId']}/preflights/{pf['preflightId']}/diagnostics"
+        )
+>       assert checked(client.get(route).json()) == {}
+E       AssertionError: assert {'readiness_u...fs': [], ...}} == {}
+E         
+E         Left contains 1 more item:
+E         {'readiness_unknown': {'class': 'readiness_unknown',
+E                                'code': 'READINESS_UNESTABLISHED',
+E                                'consequences': [{'basis': ['f1'],
+E                                                  'statement': 'Start is blocked until '
+E                                                               'these facts are '...
+E         
+E         ...Full output truncated (25 lines hidden), use '-vv' to show
+
+tests/contract/test_diagnostics.py:514: AssertionError
+___ test_resolution_uses_its_own_flow_list_and_evidence_refs_stay_unchanged ____
+
+    def test_resolution_uses_its_own_flow_list_and_evidence_refs_stay_unchanged():
+        from xverse_studio.xdl import XDLAdapter, XDLRejected, reference_configuration
+    
+        for entry in examples():
+            documents = {"xdl/" + name: content for name, content in entry["documents"].items()}
+            before = dict(documents)
+            compiled = XDLAdapter().compile(documents)
+            assert compiled["valid"], compiled["diagnostics"]
+            if entry["providerId"] != "studio.reference":
+                with pytest.raises(XDLRejected) as error:
+                    reference_configuration(documents, compiled)
+>               assert error.value.code == "CAPABILITY_UNSUPPORTED"
+E               AssertionError: assert 'PROFILE_UNRESOLVED' == 'CAPABILITY_UNSUPPORTED'
+E                 
+E                 - CAPABILITY_UNSUPPORTED
+E                 + PROFILE_UNRESOLVED
+
+tests/integration/test_communication_projections.py:168: AssertionError
+_ test_stale_running_read_after_owned_exit_uses_a_bounded_matching_terminal_observation _
+
+client = <starlette.testclient.TestClient object at 0x7f81c533e360>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f81c4ff42f0>
+
+    def test_stale_running_read_after_owned_exit_uses_a_bounded_matching_terminal_observation(
+        client, monkeypatch
+    ):
+        from pathlib import Path
+    
+        project, _ = prepared(client)
+        saved = client.post(
+            f"/api/v1/projects/{project['projectId']}/edits",
+            headers={"If-Match": str(project["revision"])},
+            json={
+                "baseRevision": project["revision"],
+                "edits": [
+                    {"kind": "set_parameter", "parameterId": "duration", "value": 3.0}
+                ],
+            },
+        ).json()
+        pf = client.post(
+            f"/api/v1/projects/{project['projectId']}/preflights",
+            json={"revision": saved["revision"]},
+        ).json()
+        assert pf["status"] == "ready"
+        rid = start(client, pf, key="owned-terminal-handoff")
+        manager = client.app.state.studio.runs
+        store = client.app.state.studio.store
+        state_path = store.root / "runs" / rid / "state.json"
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            current = client.get("/api/v1/runs/" + rid).json()
+            if current["state"] == "running":
+                break
+            time.sleep(0.05)
+        assert current["state"] == "running"
+        running_bytes = state_path.read_text()
+        assert json.loads(running_bytes)["state"] == "running"
+        child = manager.children[rid]
+        assert child.wait(timeout=15) == 0  # Only the exact Popen child this test launched.
+        terminal = json.loads(state_path.read_text())
+        assert terminal["state"] == "stopped"
+        persisted = store.get("run", rid)
+        assert persisted["state"] == "running"
+        assert (
+            persisted["pid"] == terminal["pid"]
+            and persisted["createTime"] == terminal["createTime"]
+        )
+        original = Path.read_text
+        calls = []
+    
+        def stale_once(path, *args, **kwargs):
+            if path == state_path:
+                calls.append("state")
+                if len(calls) == 1:
+                    return running_bytes
+            return original(path, *args, **kwargs)
+    
+        monkeypatch.setattr(Path, "read_text", stale_once)
+        observed = client.get("/api/v1/runs/" + rid).json()
+        assert observed["state"] == "stopped", observed
+        assert observed["cleanup"] == "complete" and observed["evidence"] == "complete"
+>       assert len(calls) == 2, "Terminal handoff re-acquisition must stay bounded."
+E       AssertionError: Terminal handoff re-acquisition must stay bounded.
+E       assert 0 == 2
+E        +  where 0 = len([])
+
+tests/integration/test_owned_state_handoff.py:87: AssertionError
+___ test_ready_preflight_advertises_independent_facts_and_exact_frozen_plan ____
+
+client = <starlette.testclient.TestClient object at 0x7f81c536b8a0>
+
+    def test_ready_preflight_advertises_independent_facts_and_exact_frozen_plan(client):
+        project = new_project(client)
+        response = client.post(
+            f"/api/v1/projects/{project['projectId']}/preflights", json={"revision": 1}
+        )
+        assert response.status_code == 200, response.text
+        result = response.json()
+        assert result["status"] == "ready", result
+        expected = {
+            "backend",
+            "provider",
+            "model",
+            "artifacts",
+            "capabilities",
+            "target",
+            "resources",
+            "ownership",
+            "clocks",
+            "authority",
+        }
+>       assert set(result["readiness"]) == expected
+E       AssertionError: assert {'artifacts',... 'model', ...} == {'artifacts',... 'model', ...}
+E         
+E         Extra items in the left set:
+E         'observations'
+E         Use -v to get more diff
+
+tests/integration/test_preflight.py:91: AssertionError
+________ test_live_target_requires_frozen_scoped_capability[operation] _________
+
+client = <starlette.testclient.TestClient object at 0x7f81c71c0d10>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f81c4ecaba0>
+missing = 'operation'
+
+    @pytest.mark.parametrize('missing', ['operation', 'schema', 'nonphysical_authority'])
+    def test_live_target_requires_frozen_scoped_capability(client, monkeypatch, missing):
+        from xverse_studio.providers.registry import descriptors
+        from xverse_studio.runs import service
+        rows = deepcopy(descriptors())
+        reference = rows[0]
+        capability = next(r for r in reference['capabilityRecords'] if r['kind'] == 'set_parameter')
+        if missing == 'operation':
+            reference['operations'].remove('set_parameter')
+        elif missing == 'schema':
+            capability['parametersSchema']['additionalProperties'] = True
+        else:
+            capability['physicalEffects'] = True
+        monkeypatch.setattr(service, 'descriptors', lambda: rows)
+>       _, run, directory, snapshot, child = live_run(client, admitted=False)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_reference_live_target.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <starlette.testclient.TestClient object at 0x7f81c71c0d10>
+
+    def live_run(client, *, admitted=True):
+        studio = client.app.state.studio
+        project = studio.projects.create("Owned live target", documents=live_documents())
+        checked = client.post(f"/api/v1/projects/{project['projectId']}/preflights", json={"revision": project["revision"]})
+>       assert checked.status_code == 200 and checked.json()["status"] == "ready", checked.text
+E       AssertionError: {"preflightId":"pf-b9a09b2c-6b5c-498d-9878-683ab8fc085a","snapshotId":"snap-ab61c928-8d69-41cc-81b9-ff59e2c2eb38","snapshotDigest":"sha256:96e0121f05804382ba7e61b77ed999707db023ec226a76bb299d888e23727fa5","revision":1,"providerId":"studio.reference","providerIdentity":{"providerId":"studio.reference","providerVersion":"1.2.0","contractVersion":"1.0","name":"Studio executable reference","maturity":"fixture","evidenceScope":"owned_reference","supportedHostOS":["Linux"],"architectures":["x86_64"],"realizationClasses":["simulated"],"targetClasses":["model-unit"],"hostExecutionClass":"native-process","operations":["start","stop","cancel","pause","resume"],"clockDomains":["simulation-time"],"connectionContracts":{"causality":["unit-delay"],"converters":["linear"]},"limits":{"maxDurationSeconds":30,"maxSamples":3000,"maxConcurrentRuns":4,"maxElements":200,"maxConnections":400,"maxPausedWallSeconds":30,"maxLiveMutations":32},"limitations":["Scalar first-order reference model only; no external simulator, physical device, native X-COM, or industrial fidelity claim.","Cooperative simulation pause has a cumulative 30-second wall-time budget; exhaustion stops the owned model with incomplete coverage.","Only the explicit owned live-target profile admits bounded target input changes; other live mutations, rewind, step, reset and physical coupling are unsupported."],"supportedXdlVersions":["xverse.io/xdl/v1alpha1"],"capabilityRecords":[{"kind":"start","targetClass":"model-unit","legalStates":["ready"],"parametersSchema":{"type":"object","properties":{},"additionalProperties":false},"authorityRequirements":["native-backend-owned"],"physicalEffects":false,"maxDurationSeconds":30,"completion":"observed_worker_state"},{"kind":"stop","targetClass":"model-unit","legalStates":["running","preparing","ready","paused"],"parametersSchema":{"type":"object","properties":{},"additionalProperties":false},"authorityRequirements":["native-backend-owned"],"physicalEffects":false,"maxDurationSeconds":30,"completion":"observed_worker_state"},{"kind":"cancel","targetClass":"model-unit","legalStates":["running","preparing","ready","paused"],"parametersSchema":{"type":"object","properties":{},"additionalProperties":false},"authorityRequirements":["native-backend-owned"],"physicalEffects":false,"maxDurationSeconds":30,"completion":"observed_worker_state"},{"kind":"pause","targetClass":"model-unit","legalStates":["running"],"parametersSchema":{"type":"object","properties":{},"additionalProperties":false},"authorityRequirements":["native-backend-owned"],"physicalEffects":false,"maxDurationSeconds":30,"completion":"observed_worker_state"},{"kind":"resume","targetClass":"model-unit","legalStates":["paused"],"parametersSchema":{"type":"object","properties":{},"additionalProperties":false},"authorityRequirements":["native-backend-owned"],"physicalEffects":false,"maxDurationSeconds":30,"completion":"observed_worker_state"},{"kind":"set_parameter","targetClass":"model-unit","legalStates":["running","paused"],"parametersSchema":{"type":"object","additionalProperties":false,"required":["inputId","expectedValue","value"],"properties":{"inputId":{"const":"target"},"expectedValue":{"type":"number","minimum":-100,"maximum":100},"value":{"type":"number","minimum":-100,"maximum":100}}},"authorityRequirements":["native-backend-owned"],"physicalEffects":false,"maxDurationSeconds":30,"completion":"observed_worker_state"}],"available":true,"hostCompatible":true,"implementationDigest":"sha256:16fed82d01516dc442693b798f6876677cafce27c18c6d8a930dd47fe13812d8"},"readinessVersion":"1.0","readiness":{"backend":{"status":"available","message":"The authenticated native Studio backend is responding; no runtime liveness is inferred.","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"diagnosticCodes":[],"remediation":"","facts":{"probe":"local_control_service","hostOS":"Linux","hostArchitecture":"x86_64"}},"model":{"status":"valid","message":"Public XDL validation and declared-intent compilation succeeded.","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"diagnosticCodes":[],"remediation":""},"provider":{"status":"available","message":"The installed owned reference provider declares compatibility with this native OS/architecture.","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"diagnosticCodes":[],"remediation":"","facts":{"providerId":"studio.reference","hostCompatible":true,"supportedHostOS":["Linux"],"architectures":["x86_64"],"evidenceScope":"owned_reference"}},"authority":{"status":"available","message":"Backend-owned reference execution is admitted; no physical permit is acquired.","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"diagnosticCodes":[],"remediation":"","facts":{"physicalEffects":false}},"capabilities":{"status":"unsupported","message":"The descriptor does not admit this model/control contract.","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"diagnosticCodes":["CAPABILITY_UNSUPPORTED"],"remediation":"Select the owned reference template or another independently admitted compatible provider."},"artifacts":{"status":"unknown","message":"Artifact availability/integrity cannot be established for all selected references.","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"diagnosticCodes":["ARTIFACT_UNAVAILABLE"],"remediation":"Supply admitted exact artifact identities; registration metadata alone is not availability.","facts":{"artifacts":[{"id":"reference-model","artifactKind":"model","version":"1.1.0","digest":"sha256:b7243c87eeb3e5bb3252f1d307d8376d82f9dadd049b4a1636116a1598078291","sourceRef":"urn:xverse:studio:reference:first-order:live-target:v1","maturity":"prototype"},{"id":"reference-model","artifactKind":"model","version":"1.1.0","digest":"sha256:b7243c87eeb3e5bb3252f1d307d8376d82f9dadd049b4a1636116a1598078291","sourceRef":"urn:xverse:studio:reference:first-order:live-target:v1","maturity":"prototype"}]}},"clocks":{"status":"compatible","message":"The owned simulation clock is declared; no cross-clock mapping or physical synchronization is claimed.","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"diagnosticCodes":[],"remediation":"","facts":{"domains":["simulation-time"]}},"resources":{"status":"unknown","message":"Workload requirements cannot be established for the unadmitted configuration.","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"diagnosticCodes":[],"remediation":"Wait for owned runs to finish or reduce the authored workload within advertised limits.","facts":{"activeOwnedRuns":0,"reserved":false}},"ownership":{"status":"available","message":"A new reference run will be owned by the native backend; browser disconnection does not own its lifetime.","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"diagnosticCodes":[],"remediation":"","facts":{"owner":"native_backend","reservationAcquired":false}},"target":{"status":"blocked","message":"This target cannot accept execution under the current source/provider/resource facts.","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"diagnosticCodes":[],"remediation":"Resolve the independent blocked/unknown dimensions, then recheck."},"observations":{"status":"unknown","message":"Declared observation bounds checked; undeclared resource-cost dimensions remain unknown.","facts":{"observationAdmissionVersion":"1.0","status":"not_declared","items":[{"observerId":"state-observer","targetRef":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"System","namespace":"org.xverse.studio.reference","name":"reference-loop","element":"state-flow"},"clockDomain":"simulation-time","sampling":{"status":"declared","value":"every fixed model step including initial state"},"units":{"status":"declared","value":"1"},"payloadSchema":{"status":"declared","value":"urn:xverse:studio:normalized-scalar:v1"},"evidenceSink":{"status":"declared","value":"urn:xverse:studio:reference:evidence"},"intrusiveness":{"status":"not_declared","value":null},"retention":{"status":"not_declared","value":null},"resourceCost":{"status":"not_declared","quantities":[]}}],"itemsComplete":true,"observerCount":1,"maxObservers":null,"budgets":[],"diagnostics":[],"limitations":["Only declared cost dimensions are counted; undeclared CPU, memory, retention and timing costs remain unknown.","Costs and intrusiveness are provider declarations, not measured effects or execution authority. No unit conversion is inferred."]}}},"status":"blocked","planDigest":"sha256:c33b502c331289b6dba1af905bbeb210c13497ed700486ed1a1a4ea01e2942f9","semanticDigest":"sha256:1a46c1d72ededf3cf7a4795c2b1881c1d002950adda680f73a4f948d9717a4c3","capabilityDigest":"sha256:d6347f5857e2423ca5250ebf57091c8fbcc03471eed36fecbc8ddb598ac1a90e","expiresAt":1795958471.6499844,"diagnostics":[{"code":"CAPABILITY_UNSUPPORTED","severity":"error","message":"The descriptor does not admit this model/control contract.","elementRef":"xdl://org.xverse.studio.reference/system/reference-loop","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"remediation":"Select the owned reference template or another independently admitted compatible provider."},{"code":"ARTIFACT_UNAVAILABLE","severity":"error","message":"Artifact availability/integrity cannot be established for all selected references.","elementRef":"xdl://org.xverse.studio.reference/system/reference-loop","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"remediation":"Supply admitted exact artifact identities; registration metadata alone is not availability."}],"dimensions":{"backend":"available","model":"valid","provider":"available","authority":"available","capabilities":"unsupported","artifacts":"unknown","clocks":"compatible","resources":"unknown","ownership":"available","target":"blocked","observations":"unknown","evidenceScope":"owned_reference"},"limits":{"maxDurationSeconds":30,"maxSamples":3000,"maxConcurrentRuns":4,"maxElements":200,"maxConnections":400,"maxPausedWallSeconds":30,"maxLiveMutations":32},"selection":{"systemRef":"xdl://org.xverse.studio.reference/system/reference-loop","deploymentRef":"xdl://org.xverse.studio.reference/deployment/local-reference","scenarioRef":"xdl://org.xverse.studio.reference/scenario/reference-response"},"contributingDocuments":["xdl/live-controls-profile.xdl.yaml","xdl/controller.xdl.yaml","xdl/plant.xdl.yaml","xdl/system.xdl.yaml","xdl/deployment.xdl.yaml","xdl/scenario.xdl.yaml","xdl/profile.xdl.yaml","xdl/evaluation-profile.xdl.yaml"],"planPreview":{"snapshotId":"snap-ab61c928-8d69-41cc-81b9-ff59e2c2eb38","snapshotDigest":"sha256:96e0121f05804382ba7e61b77ed999707db023ec226a76bb299d888e23727fa5","revision":1,"selection":{"systemRef":"xdl://org.xverse.studio.reference/system/reference-loop","deploymentRef":"xdl://org.xverse.studio.reference/deployment/local-reference","scenarioRef":"xdl://org.xverse.studio.reference/scenario/reference-response"},"planDigest":"sha256:c33b502c331289b6dba1af905bbeb210c13497ed700486ed1a1a4ea01e2942f9","semanticDigest":"sha256:1a46c1d72ededf3cf7a4795c2b1881c1d002950adda680f73a4f948d9717a4c3","compiler":{"package":"xverse-xdl","version":"0.4.0","revision":"6b8c536715af8a978615fcfba9638855fc137e21","apiVersions":["xverse.io/xdl/v1alpha1"],"compilerPlanVersion":"1","scope":"offline_validation_and_declared_intent_compilation"},"contributingDocuments":["xdl/live-controls-profile.xdl.yaml","xdl/controller.xdl.yaml","xdl/plant.xdl.yaml","xdl/system.xdl.yaml","xdl/deployment.xdl.yaml","xdl/scenario.xdl.yaml","xdl/profile.xdl.yaml","xdl/evaluation-profile.xdl.yaml"],"plan":{"planVersion":"1","generator":{"task":"XDL1","version":"0.1.0"},"profile":{"namespace":"io.xverse.experiment","schemaVersion":"0.1","schemaRef":"https://xverse.io/profiles/experiment-lite/v0.1/schema.json","resource":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"Profile","namespace":"org.xverse.studio.reference","name":"experiment-lite","uri":"xdl://org.xverse.studio.reference/profile/experiment-lite","version":"0.1.0"},"resourceDigest":{"algorithm":"sha256","value":"f28a328a3f38a2a28a6c27be26932c14c45aa7901a978569c26582a8c61273e4"}},"selection":{"system":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"System","namespace":"org.xverse.studio.reference","name":"reference-loop","uri":"xdl://org.xverse.studio.reference/system/reference-loop","version":"1.0.0","semanticDigest":{"algorithm":"sha256","value":"ee041d1fc131d3d0e40ee6af39f3b84592941a7ac128f8fd2e3fcd9639d865fa"}},"deployment":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"Deployment","namespace":"org.xverse.studio.reference","name":"local-reference","uri":"xdl://org.xverse.studio.reference/deployment/local-reference","version":"1.0.0","semanticDigest":{"algorithm":"sha256","value":"93e45b0951942ac8f3d8e8f74e9f4917c39a7db35ba25c9ee9e76e30825fecda"}},"scenario":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"Scenario","namespace":"org.xverse.studio.reference","name":"reference-response","uri":"xdl://org.xverse.studio.reference/scenario/reference-response","version":"1.0.0","semanticDigest":{"algorithm":"sha256","value":"2ca4b010c11b8425a840c6a70babf21c26e7d1dfc72093afc1c2a94ef802126f"}},"staticReadiness":{"xdl://org.xverse.studio.reference/deployment/local-reference":"Ready"}},"seed":{"value":7,"unitSemantics":"reference-seed"},"parameters":[{"id":"target","valueType":"number","value":1.0,"unitSemantics":"1","mutability":"configuration"},{"id":"gain","valueType":"number","value":0.8,"unitSemantics":"1","mutability":"configuration"},{"id":"initial","valueType":"number","value":0.0,"unitSemantics":"1","mutability":"constant"},{"id":"duration","valueType":"number","value":15.0,"unitSemantics":"s","mutability":"configuration"},{"id":"timestep","valueType":"number","value":0.1,"unitSemantics":"s","mutability":"configuration"},{"id":"fault","valueType":"string","value":"none","unitSemantics":"1","mutability":"configuration"}],"components":[{"scope":"system","instanceId":null,"componentRef":null,"nodeId":null,"declaredParameters":[],"modelRefs":[]},{"scope":"component-instance","instanceId":"controller","componentRef":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"Component","namespace":"org.xverse.studio.reference","name":"reference-controller","uri":"xdl://org.xverse.studio.reference/component/reference-controller"},"nodeId":"controller-node","declaredParameters":[],"modelRefs":[]},{"scope":"component-instance","instanceId":"plant","componentRef":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"Component","namespace":"org.xverse.studio.reference","name":"reference-plant","uri":"xdl://org.xverse.studio.reference/component/reference-plant"},"nodeId":"plant-node","declaredParameters":[],"modelRefs":[{"id":"first-order","modelKind":"behavioral","externalRef":"urn:xverse:studio:reference:first-order:live-target:v1","maturity":"prototype"}]}],"timeDomains":[{"id":"simulation-time","clockClass":"simulation","epoch":"0","rate":"1","monotonic":true,"canonicalUnit":"tick","usedBy":["step:start-reference","observer:state-observer","flow:command-flow","flow:state-flow"]}],"timeMappings":[],"dependencyOrder":[{"rank":0,"kind":"node","id":"controller-node","owner":"system"},{"rank":1,"kind":"node","id":"plant-node","owner":"system"},{"rank":2,"kind":"component-instance","id":"controller","owner":"system"},{"rank":3,"kind":"component-instance","id":"plant","owner":"system"},{"rank":4,"kind":"step","id":"start-reference","owner":"scenario"}],"flows":[{"id":"command-flow","sourceEndpointId":"controller-out","destinationEndpointIds":["plant-in"],"interfaceId":"command","deliveryIntent":"ordered","networkId":null,"timeDomainId":"simulation-time"},{"id":"state-flow","sourceEndpointId":"plant-out","destinationEndpointIds":["observer-in"],"interfaceId":"state","deliveryIntent":"ordered","networkId":null,"timeDomainId":"simulation-time"}],"bindings":[{"id":"controller-binding","logicalRef":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"System","namespace":"org.xverse.studio.reference","name":"reference-loop","uri":"xdl://org.xverse.studio.reference/system/reference-loop","element":"controller"},"collection":"componentInstances","realizationClass":"simulated","targetId":"reference-target","targetClass":"model-unit","artifactRefs":[{"id":"reference-model","artifactKind":"model","version":"1.1.0","digest":"sha256:b7243c87eeb3e5bb3252f1d307d8376d82f9dadd049b4a1636116a1598078291","sourceRef":"urn:xverse:studio:reference:first-order:live-target:v1","maturity":"prototype"}],"resourceIds":[],"delivery":null,"retry":null,"protocolBinding":null},{"id":"plant-binding","logicalRef":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"System","namespace":"org.xverse.studio.reference","name":"reference-loop","uri":"xdl://org.xverse.studio.reference/system/reference-loop","element":"plant"},"collection":"componentInstances","realizationClass":"simulated","targetId":"reference-target","targetClass":"model-unit","artifactRefs":[{"id":"reference-model","artifactKind":"model","version":"1.1.0","digest":"sha256:b7243c87eeb3e5bb3252f1d307d8376d82f9dadd049b4a1636116a1598078291","sourceRef":"urn:xverse:studio:reference:first-order:live-target:v1","maturity":"prototype"}],"resourceIds":[],"delivery":null,"retry":null,"protocolBinding":null}],"lifecycleIntent":[{"stepId":"start-reference","actionKind":"start","targetRef":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"System","namespace":"org.xverse.studio.reference","name":"reference-loop","uri":"xdl://org.xverse.studio.reference/system/reference-loop","element":"plant"},"timeDomainId":"simulation-time","phase":null,"schedule":{"declaredAt":0,"declaredUnit":"s","atTicks":0,"tolerance":null},"dependsOn":[],"duration":null,"parameters":[]}],"faultSchedule":[],"observers":[{"observerId":"state-observer","targetRef":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"System","namespace":"org.xverse.studio.reference","name":"reference-loop","uri":"xdl://org.xverse.studio.reference/system/reference-loop","element":"state-flow"},"collection":"flows","timeDomainId":"simulation-time","samplingIntent":"every fixed model step including initial state","payloadPolicy":{"payloadSchema":"urn:xverse:studio:normalized-scalar:v1","unitSemantics":"1"},"evidenceSinkRef":"urn:xverse:studio:reference:evidence"}],"metrics":[{"metricId":"final-state","observerIds":["state-observer"],"calculationRef":"urn:xverse:studio:metric:last","unitSemantics":"1","acceptance":"Opaque intent only; use an admitted bounded assertion definition to assess evidence.","timeDomainIds":["simulation-time"],"status":"reference-only"}],"initialConditions":{"stateParameterRef":"initial"},"acceptanceIntent":"Exercise the owned reference provider; completion alone is not an assertion pass.","limitations":["Owned executable reference only; no external simulator, device or scientific fidelity claim.","Normalized first-order scalar response only; no automotive, industrial, simulator or hardware fidelity."],"nonReadiness":{"statement":"This resolved plan records declared intent validation only; it is not evidence of executable artifact availability, runtime fitness, live readiness, compatibility, parity, certification, or execution.","claim":"declared-intent-validation-only","executableArtifactAvailability":false,"runtimeFitness":false,"liveReadiness":false,"compatibilityOrParity":false},"provenance":{"inputSemanticDigest":{"algorithm":"sha256","value":"1a46c1d72ededf3cf7a4795c2b1881c1d002950adda680f73a4f948d9717a4c3"},"resources":[{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"Component","namespace":"org.xverse.studio.reference","name":"reference-controller","uri":"xdl://org.xverse.studio.reference/component/reference-controller","version":"1.0.0","semanticDigest":{"algorithm":"sha256","value":"7e5178ab41ffc6631b95f341d60c3f7c7e2d4cea62ec644d604437a9f1ee2847"}},{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"Component","namespace":"org.xverse.studio.reference","name":"reference-plant","uri":"xdl://org.xverse.studio.reference/component/reference-plant","version":"1.0.0","semanticDigest":{"algorithm":"sha256","value":"158ee64dff2a59ae81a6cf9e0b93934269ff68639f214279f66e09405c4c2433"}},{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"Deployment","namespace":"org.xverse.studio.reference","name":"local-reference","uri":"xdl://org.xverse.studio.reference/deployment/local-reference","version":"1.0.0","semanticDigest":{"algorithm":"sha256","value":"93e45b0951942ac8f3d8e8f74e9f4917c39a7db35ba25c9ee9e76e30825fecda"}},{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"Profile","namespace":"org.xverse.studio.reference","name":"experiment-lite","uri":"xdl://org.xverse.studio.reference/profile/experiment-lite","version":"0.1.0","semanticDigest":{"algorithm":"sha256","value":"f28a328a3f38a2a28a6c27be26932c14c45aa7901a978569c26582a8c61273e4"}},{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"Scenario","namespace":"org.xverse.studio.reference","name":"reference-response","uri":"xdl://org.xverse.studio.reference/scenario/reference-response","version":"1.0.0","semanticDigest":{"algorithm":"sha256","value":"2ca4b010c11b8425a840c6a70babf21c26e7d1dfc72093afc1c2a94ef802126f"}},{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"System","namespace":"org.xverse.studio.reference","name":"reference-loop","uri":"xdl://org.xverse.studio.reference/system/reference-loop","version":"1.0.0","semanticDigest":{"algorithm":"sha256","value":"ee041d1fc131d3d0e40ee6af39f3b84592941a7ac128f8fd2e3fcd9639d865fa"}}]},"status":"resolved","digest":{"algorithm":"sha256","value":"c33b502c331289b6dba1af905bbeb210c13497ed700486ed1a1a4ea01e2942f9"}},"scope":"declared_intent_only"}}
+E       assert (200 == 200 and 'blocked' == 'ready'
+E        +  where 200 = <Response [200 OK]>.status_code
+E         
+E         - ready
+E         + blocked)
+
+tests/integration/test_reference_live_target.py:27: AssertionError
+__________ test_live_target_requires_frozen_scoped_capability[schema] __________
+
+client = <starlette.testclient.TestClient object at 0x7f81c51f3790>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f81c4a27150>
+missing = 'schema'
+
+    @pytest.mark.parametrize('missing', ['operation', 'schema', 'nonphysical_authority'])
+    def test_live_target_requires_frozen_scoped_capability(client, monkeypatch, missing):
+        from xverse_studio.providers.registry import descriptors
+        from xverse_studio.runs import service
+        rows = deepcopy(descriptors())
+        reference = rows[0]
+        capability = next(r for r in reference['capabilityRecords'] if r['kind'] == 'set_parameter')
+        if missing == 'operation':
+            reference['operations'].remove('set_parameter')
+        elif missing == 'schema':
+            capability['parametersSchema']['additionalProperties'] = True
+        else:
+            capability['physicalEffects'] = True
+        monkeypatch.setattr(service, 'descriptors', lambda: rows)
+>       _, run, directory, snapshot, child = live_run(client, admitted=False)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_reference_live_target.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <starlette.testclient.TestClient object at 0x7f81c51f3790>
+
+    def live_run(client, *, admitted=True):
+        studio = client.app.state.studio
+        project = studio.projects.create("Owned live target", documents=live_documents())
+        checked = client.post(f"/api/v1/projects/{project['projectId']}/preflights", json={"revision": project["revision"]})
+>       assert checked.status_code == 200 and checked.json()["status"] == "ready", checked.text
+E       AssertionError: {"preflightId":"pf-abbb8a50-a9b3-44ce-bffe-f93914eae6dd","snapshotId":"snap-c2e7e3f0-dce1-4180-b007-59f69d889154","snapshotDigest":"sha256:850cd8e3c0a64dc7dd8be39f55a94acba792e3364644505056388a65cffc2ea1","revision":1,"providerId":"studio.reference","providerIdentity":{"providerId":"studio.reference","providerVersion":"1.2.0","contractVersion":"1.0","name":"Studio executable reference","maturity":"fixture","evidenceScope":"owned_reference","supportedHostOS":["Linux"],"architectures":["x86_64"],"realizationClasses":["simulated"],"targetClasses":["model-unit"],"hostExecutionClass":"native-process","operations":["start","stop","cancel","pause","resume","set_parameter"],"clockDomains":["simulation-time"],"connectionContracts":{"causality":["unit-delay"],"converters":["linear"]},"limits":{"maxDurationSeconds":30,"maxSamples":3000,"maxConcurrentRuns":4,"maxElements":200,"maxConnections":400,"maxPausedWallSeconds":30,"maxLiveMutations":32},"limitations":["Scalar first-order reference model only; no external simulator, physical device, native X-COM, or industrial fidelity claim.","Cooperative simulation pause has a cumulative 30-second wall-time budget; exhaustion stops the owned model with incomplete coverage.","Only the explicit owned live-target profile admits bounded target input changes; other live mutations, rewind, step, reset and physical coupling are unsupported."],"supportedXdlVersions":["xverse.io/xdl/v1alpha1"],"capabilityRecords":[{"kind":"start","targetClass":"model-unit","legalStates":["ready"],"parametersSchema":{"type":"object","properties":{},"additionalProperties":false},"authorityRequirements":["native-backend-owned"],"physicalEffects":false,"maxDurationSeconds":30,"completion":"observed_worker_state"},{"kind":"stop","targetClass":"model-unit","legalStates":["running","preparing","ready","paused"],"parametersSchema":{"type":"object","properties":{},"additionalProperties":false},"authorityRequirements":["native-backend-owned"],"physicalEffects":false,"maxDurationSeconds":30,"completion":"observed_worker_state"},{"kind":"cancel","targetClass":"model-unit","legalStates":["running","preparing","ready","paused"],"parametersSchema":{"type":"object","properties":{},"additionalProperties":false},"authorityRequirements":["native-backend-owned"],"physicalEffects":false,"maxDurationSeconds":30,"completion":"observed_worker_state"},{"kind":"pause","targetClass":"model-unit","legalStates":["running"],"parametersSchema":{"type":"object","properties":{},"additionalProperties":false},"authorityRequirements":["native-backend-owned"],"physicalEffects":false,"maxDurationSeconds":30,"completion":"observed_worker_state"},{"kind":"resume","targetClass":"model-unit","legalStates":["paused"],"parametersSchema":{"type":"object","properties":{},"additionalProperties":false},"authorityRequirements":["native-backend-owned"],"physicalEffects":false,"maxDurationSeconds":30,"completion":"observed_worker_state"},{"kind":"set_parameter","targetClass":"model-unit","legalStates":["running","paused"],"parametersSchema":{"type":"object","additionalProperties":true,"required":["inputId","expectedValue","value"],"properties":{"inputId":{"const":"target"},"expectedValue":{"type":"number","minimum":-100,"maximum":100},"value":{"type":"number","minimum":-100,"maximum":100}}},"authorityRequirements":["native-backend-owned"],"physicalEffects":false,"maxDurationSeconds":30,"completion":"observed_worker_state"}],"available":true,"hostCompatible":true,"implementationDigest":"sha256:16fed82d01516dc442693b798f6876677cafce27c18c6d8a930dd47fe13812d8"},"readinessVersion":"1.0","readiness":{"backend":{"status":"available","message":"The authenticated native Studio backend is responding; no runtime liveness is inferred.","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"diagnosticCodes":[],"remediation":"","facts":{"probe":"local_control_service","hostOS":"Linux","hostArchitecture":"x86_64"}},"model":{"status":"valid","message":"Public XDL validation and declared-intent compilation succeeded.","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"diagnosticCodes":[],"remediation":""},"provider":{"status":"available","message":"The installed owned reference provider declares compatibility with this native OS/architecture.","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"diagnosticCodes":[],"remediation":"","facts":{"providerId":"studio.reference","hostCompatible":true,"supportedHostOS":["Linux"],"architectures":["x86_64"],"evidenceScope":"owned_reference"}},"authority":{"status":"available","message":"Backend-owned reference execution is admitted; no physical permit is acquired.","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"diagnosticCodes":[],"remediation":"","facts":{"physicalEffects":false}},"capabilities":{"status":"unsupported","message":"The descriptor does not admit this model/control contract.","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"diagnosticCodes":["CAPABILITY_UNSUPPORTED"],"remediation":"Select the owned reference template or another independently admitted compatible provider."},"artifacts":{"status":"unknown","message":"Artifact availability/integrity cannot be established for all selected references.","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"diagnosticCodes":["ARTIFACT_UNAVAILABLE"],"remediation":"Supply admitted exact artifact identities; registration metadata alone is not availability.","facts":{"artifacts":[{"id":"reference-model","artifactKind":"model","version":"1.1.0","digest":"sha256:b7243c87eeb3e5bb3252f1d307d8376d82f9dadd049b4a1636116a1598078291","sourceRef":"urn:xverse:studio:reference:first-order:live-target:v1","maturity":"prototype"},{"id":"reference-model","artifactKind":"model","version":"1.1.0","digest":"sha256:b7243c87eeb3e5bb3252f1d307d8376d82f9dadd049b4a1636116a1598078291","sourceRef":"urn:xverse:studio:reference:first-order:live-target:v1","maturity":"prototype"}]}},"clocks":{"status":"compatible","message":"The owned simulation clock is declared; no cross-clock mapping or physical synchronization is claimed.","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"diagnosticCodes":[],"remediation":"","facts":{"domains":["simulation-time"]}},"resources":{"status":"unknown","message":"Workload requirements cannot be established for the unadmitted configuration.","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"diagnosticCodes":[],"remediation":"Wait for owned runs to finish or reduce the authored workload within advertised limits.","facts":{"activeOwnedRuns":0,"reserved":false}},"ownership":{"status":"available","message":"A new reference run will be owned by the native backend; browser disconnection does not own its lifetime.","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"diagnosticCodes":[],"remediation":"","facts":{"owner":"native_backend","reservationAcquired":false}},"target":{"status":"blocked","message":"This target cannot accept execution under the current source/provider/resource facts.","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"diagnosticCodes":[],"remediation":"Resolve the independent blocked/unknown dimensions, then recheck."},"observations":{"status":"unknown","message":"Declared observation bounds checked; undeclared resource-cost dimensions remain unknown.","facts":{"observationAdmissionVersion":"1.0","status":"not_declared","items":[{"observerId":"state-observer","targetRef":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"System","namespace":"org.xverse.studio.reference","name":"reference-loop","element":"state-flow"},"clockDomain":"simulation-time","sampling":{"status":"declared","value":"every fixed model step including initial state"},"units":{"status":"declared","value":"1"},"payloadSchema":{"status":"declared","value":"urn:xverse:studio:normalized-scalar:v1"},"evidenceSink":{"status":"declared","value":"urn:xverse:studio:reference:evidence"},"intrusiveness":{"status":"not_declared","value":null},"retention":{"status":"not_declared","value":null},"resourceCost":{"status":"not_declared","quantities":[]}}],"itemsComplete":true,"observerCount":1,"maxObservers":null,"budgets":[],"diagnostics":[],"limitations":["Only declared cost dimensions are counted; undeclared CPU, memory, retention and timing costs remain unknown.","Costs and intrusiveness are provider declarations, not measured effects or execution authority. No unit conversion is inferred."]}}},"status":"blocked","planDigest":"sha256:c33b502c331289b6dba1af905bbeb210c13497ed700486ed1a1a4ea01e2942f9","semanticDigest":"sha256:1a46c1d72ededf3cf7a4795c2b1881c1d002950adda680f73a4f948d9717a4c3","capabilityDigest":"sha256:d6347f5857e2423ca5250ebf57091c8fbcc03471eed36fecbc8ddb598ac1a90e","expiresAt":1795958472.7588978,"diagnostics":[{"code":"CAPABILITY_UNSUPPORTED","severity":"error","message":"The descriptor does not admit this model/control contract.","elementRef":"xdl://org.xverse.studio.reference/system/reference-loop","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"remediation":"Select the owned reference template or another independently admitted compatible provider."},{"code":"ARTIFACT_UNAVAILABLE","severity":"error","message":"Artifact availability/integrity cannot be established for all selected references.","elementRef":"xdl://org.xverse.studio.reference/system/reference-loop","elementRefs":["xdl://org.xverse.studio.reference/system/reference-loop"],"remediation":"Supply admitted exact artifact identities; registration metadata alone is not availability."}],"dimensions":{"backend":"available","model":"valid","provider":"available","authority":"available","capabilities":"unsupported","artifacts":"unknown","clocks":"compatible","resources":"unknown","ownership":"available","target":"blocked","observations":"unknown","evidenceScope":"owned_reference"},"limits":{"maxDurationSeconds":30,"maxSamples":3000,"maxConcurrentRuns":4,"maxElements":200,"maxConnections":400,"maxPausedWallSeconds":30,"maxLiveMutations":32},"selection":{"systemRef":"xdl://org.xverse.studio.reference/system/reference-loop","deploymentRef":"xdl://org.xverse.studio.reference/deployment/local-reference","scenarioRef":"xdl://org.xverse.studio.reference/scenario/reference-response"},"contributingDocuments":["xdl/live-controls-profile.xdl.yaml","xdl/controller.xdl.yaml","xdl/plant.xdl.yaml","xdl/system.xdl.yaml","xdl/deployment.xdl.yaml","xdl/scenario.xdl.yaml","xdl/profile.xdl.yaml","xdl/evaluation-profile.xdl.yaml"],"planPreview":{"snapshotId":"snap-c2e7e3f0-dce1-4180-b007-59f69d889154","snapshotDigest":"sha256:850cd8e3c0a64dc7dd8be39f55a94acba792e3364644505056388a65cffc2ea1","revision":1,"selection":{"systemRef":"xdl://org.xverse.studio.reference/system/reference-loop","deploymentRef":"xdl://org.xverse.studio.reference/deployment/local-reference","scenarioRef":"xdl://org.xverse.studio.reference/scenario/reference-response"},"planDigest":"sha256:c33b502c331289b6dba1af905bbeb210c13497ed700486ed1a1a4ea01e2942f9","semanticDigest":"sha256:1a46c1d72ededf3cf7a4795c2b1881c1d002950adda680f73a4f948d9717a4c3","compiler":{"package":"xverse-xdl","version":"0.4.0","revision":"6b8c536715af8a978615fcfba9638855fc137e21","apiVersions":["xverse.io/xdl/v1alpha1"],"compilerPlanVersion":"1","scope":"offline_validation_and_declared_intent_compilation"},"contributingDocuments":["xdl/live-controls-profile.xdl.yaml","xdl/controller.xdl.yaml","xdl/plant.xdl.yaml","xdl/system.xdl.yaml","xdl/deployment.xdl.yaml","xdl/scenario.xdl.yaml","xdl/profile.xdl.yaml","xdl/evaluation-profile.xdl.yaml"],"plan":{"planVersion":"1","generator":{"task":"XDL1","version":"0.1.0"},"profile":{"namespace":"io.xverse.experiment","schemaVersion":"0.1","schemaRef":"https://xverse.io/profiles/experiment-lite/v0.1/schema.json","resource":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"Profile","namespace":"org.xverse.studio.reference","name":"experiment-lite","uri":"xdl://org.xverse.studio.reference/profile/experiment-lite","version":"0.1.0"},"resourceDigest":{"algorithm":"sha256","value":"f28a328a3f38a2a28a6c27be26932c14c45aa7901a978569c26582a8c61273e4"}},"selection":{"system":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"System","namespace":"org.xverse.studio.reference","name":"reference-loop","uri":"xdl://org.xverse.studio.reference/system/reference-loop","version":"1.0.0","semanticDigest":{"algorithm":"sha256","value":"ee041d1fc131d3d0e40ee6af39f3b84592941a7ac128f8fd2e3fcd9639d865fa"}},"deployment":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"Deployment","namespace":"org.xverse.studio.reference","name":"local-reference","uri":"xdl://org.xverse.studio.reference/deployment/local-reference","version":"1.0.0","semanticDigest":{"algorithm":"sha256","value":"93e45b0951942ac8f3d8e8f74e9f4917c39a7db35ba25c9ee9e76e30825fecda"}},"scenario":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"Scenario","namespace":"org.xverse.studio.reference","name":"reference-response","uri":"xdl://org.xverse.studio.reference/scenario/reference-response","version":"1.0.0","semanticDigest":{"algorithm":"sha256","value":"2ca4b010c11b8425a840c6a70babf21c26e7d1dfc72093afc1c2a94ef802126f"}},"staticReadiness":{"xdl://org.xverse.studio.reference/deployment/local-reference":"Ready"}},"seed":{"value":7,"unitSemantics":"reference-seed"},"parameters":[{"id":"target","valueType":"number","value":1.0,"unitSemantics":"1","mutability":"configuration"},{"id":"gain","valueType":"number","value":0.8,"unitSemantics":"1","mutability":"configuration"},{"id":"initial","valueType":"number","value":0.0,"unitSemantics":"1","mutability":"constant"},{"id":"duration","valueType":"number","value":15.0,"unitSemantics":"s","mutability":"configuration"},{"id":"timestep","valueType":"number","value":0.1,"unitSemantics":"s","mutability":"configuration"},{"id":"fault","valueType":"string","value":"none","unitSemantics":"1","mutability":"configuration"}],"components":[{"scope":"system","instanceId":null,"componentRef":null,"nodeId":null,"declaredParameters":[],"modelRefs":[]},{"scope":"component-instance","instanceId":"controller","componentRef":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"Component","namespace":"org.xverse.studio.reference","name":"reference-controller","uri":"xdl://org.xverse.studio.reference/component/reference-controller"},"nodeId":"controller-node","declaredParameters":[],"modelRefs":[]},{"scope":"component-instance","instanceId":"plant","componentRef":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"Component","namespace":"org.xverse.studio.reference","name":"reference-plant","uri":"xdl://org.xverse.studio.reference/component/reference-plant"},"nodeId":"plant-node","declaredParameters":[],"modelRefs":[{"id":"first-order","modelKind":"behavioral","externalRef":"urn:xverse:studio:reference:first-order:live-target:v1","maturity":"prototype"}]}],"timeDomains":[{"id":"simulation-time","clockClass":"simulation","epoch":"0","rate":"1","monotonic":true,"canonicalUnit":"tick","usedBy":["step:start-reference","observer:state-observer","flow:command-flow","flow:state-flow"]}],"timeMappings":[],"dependencyOrder":[{"rank":0,"kind":"node","id":"controller-node","owner":"system"},{"rank":1,"kind":"node","id":"plant-node","owner":"system"},{"rank":2,"kind":"component-instance","id":"controller","owner":"system"},{"rank":3,"kind":"component-instance","id":"plant","owner":"system"},{"rank":4,"kind":"step","id":"start-reference","owner":"scenario"}],"flows":[{"id":"command-flow","sourceEndpointId":"controller-out","destinationEndpointIds":["plant-in"],"interfaceId":"command","deliveryIntent":"ordered","networkId":null,"timeDomainId":"simulation-time"},{"id":"state-flow","sourceEndpointId":"plant-out","destinationEndpointIds":["observer-in"],"interfaceId":"state","deliveryIntent":"ordered","networkId":null,"timeDomainId":"simulation-time"}],"bindings":[{"id":"controller-binding","logicalRef":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"System","namespace":"org.xverse.studio.reference","name":"reference-loop","uri":"xdl://org.xverse.studio.reference/system/reference-loop","element":"controller"},"collection":"componentInstances","realizationClass":"simulated","targetId":"reference-target","targetClass":"model-unit","artifactRefs":[{"id":"reference-model","artifactKind":"model","version":"1.1.0","digest":"sha256:b7243c87eeb3e5bb3252f1d307d8376d82f9dadd049b4a1636116a1598078291","sourceRef":"urn:xverse:studio:reference:first-order:live-target:v1","maturity":"prototype"}],"resourceIds":[],"delivery":null,"retry":null,"protocolBinding":null},{"id":"plant-binding","logicalRef":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"System","namespace":"org.xverse.studio.reference","name":"reference-loop","uri":"xdl://org.xverse.studio.reference/system/reference-loop","element":"plant"},"collection":"componentInstances","realizationClass":"simulated","targetId":"reference-target","targetClass":"model-unit","artifactRefs":[{"id":"reference-model","artifactKind":"model","version":"1.1.0","digest":"sha256:b7243c87eeb3e5bb3252f1d307d8376d82f9dadd049b4a1636116a1598078291","sourceRef":"urn:xverse:studio:reference:first-order:live-target:v1","maturity":"prototype"}],"resourceIds":[],"delivery":null,"retry":null,"protocolBinding":null}],"lifecycleIntent":[{"stepId":"start-reference","actionKind":"start","targetRef":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"System","namespace":"org.xverse.studio.reference","name":"reference-loop","uri":"xdl://org.xverse.studio.reference/system/reference-loop","element":"plant"},"timeDomainId":"simulation-time","phase":null,"schedule":{"declaredAt":0,"declaredUnit":"s","atTicks":0,"tolerance":null},"dependsOn":[],"duration":null,"parameters":[]}],"faultSchedule":[],"observers":[{"observerId":"state-observer","targetRef":{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"System","namespace":"org.xverse.studio.reference","name":"reference-loop","uri":"xdl://org.xverse.studio.reference/system/reference-loop","element":"state-flow"},"collection":"flows","timeDomainId":"simulation-time","samplingIntent":"every fixed model step including initial state","payloadPolicy":{"payloadSchema":"urn:xverse:studio:normalized-scalar:v1","unitSemantics":"1"},"evidenceSinkRef":"urn:xverse:studio:reference:evidence"}],"metrics":[{"metricId":"final-state","observerIds":["state-observer"],"calculationRef":"urn:xverse:studio:metric:last","unitSemantics":"1","acceptance":"Opaque intent only; use an admitted bounded assertion definition to assess evidence.","timeDomainIds":["simulation-time"],"status":"reference-only"}],"initialConditions":{"stateParameterRef":"initial"},"acceptanceIntent":"Exercise the owned reference provider; completion alone is not an assertion pass.","limitations":["Owned executable reference only; no external simulator, device or scientific fidelity claim.","Normalized first-order scalar response only; no automotive, industrial, simulator or hardware fidelity."],"nonReadiness":{"statement":"This resolved plan records declared intent validation only; it is not evidence of executable artifact availability, runtime fitness, live readiness, compatibility, parity, certification, or execution.","claim":"declared-intent-validation-only","executableArtifactAvailability":false,"runtimeFitness":false,"liveReadiness":false,"compatibilityOrParity":false},"provenance":{"inputSemanticDigest":{"algorithm":"sha256","value":"1a46c1d72ededf3cf7a4795c2b1881c1d002950adda680f73a4f948d9717a4c3"},"resources":[{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"Component","namespace":"org.xverse.studio.reference","name":"reference-controller","uri":"xdl://org.xverse.studio.reference/component/reference-controller","version":"1.0.0","semanticDigest":{"algorithm":"sha256","value":"7e5178ab41ffc6631b95f341d60c3f7c7e2d4cea62ec644d604437a9f1ee2847"}},{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"Component","namespace":"org.xverse.studio.reference","name":"reference-plant","uri":"xdl://org.xverse.studio.reference/component/reference-plant","version":"1.0.0","semanticDigest":{"algorithm":"sha256","value":"158ee64dff2a59ae81a6cf9e0b93934269ff68639f214279f66e09405c4c2433"}},{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"Deployment","namespace":"org.xverse.studio.reference","name":"local-reference","uri":"xdl://org.xverse.studio.reference/deployment/local-reference","version":"1.0.0","semanticDigest":{"algorithm":"sha256","value":"93e45b0951942ac8f3d8e8f74e9f4917c39a7db35ba25c9ee9e76e30825fecda"}},{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"Profile","namespace":"org.xverse.studio.reference","name":"experiment-lite","uri":"xdl://org.xverse.studio.reference/profile/experiment-lite","version":"0.1.0","semanticDigest":{"algorithm":"sha256","value":"f28a328a3f38a2a28a6c27be26932c14c45aa7901a978569c26582a8c61273e4"}},{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"Scenario","namespace":"org.xverse.studio.reference","name":"reference-response","uri":"xdl://org.xverse.studio.reference/scenario/reference-response","version":"1.0.0","semanticDigest":{"algorithm":"sha256","value":"2ca4b010c11b8425a840c6a70babf21c26e7d1dfc72093afc1c2a94ef802126f"}},{"apiVersion":"xverse.io/xdl/v1alpha1","kind":"System","namespace":"org.xverse.studio.reference","name":"reference-loop","uri":"xdl://org.xverse.studio.reference/system/reference-loop","version":"1.0.0","semanticDigest":{"algorithm":"sha256","value":"ee041d1fc131d3d0e40ee6af39f3b84592941a7ac128f8fd2e3fcd9639d865fa"}}]},"status":"resolved","digest":{"algorithm":"sha256","value":"c33b502c331289b6dba1af905bbeb210c13497ed700486ed1a1a4ea01e2942f9"}},"scope":"declared_intent_only"}}
+E       assert (200 == 200 and 'blocked' == 'ready'
+E        +  where 200 = <Response [200 OK]>.status_code
+E         
+E         - ready
+E         + blocked)
+
+tests/integration/test_reference_live_target.py:27: AssertionError
+___ test_pause_requires_the_frozen_scoped_nonphysical_capability[operation] ____
+
+client = <starlette.testclient.TestClient object at 0x7f81c4e5e030>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f81c520fe70>
+missing = 'operation'
+
+    @pytest.mark.parametrize('missing', ['operation', 'record', 'nonphysical_authority'])
+    def test_pause_requires_the_frozen_scoped_nonphysical_capability(client, monkeypatch, missing):
+        from xverse_studio.providers.registry import descriptors
+        from xverse_studio.runs import service
+        rows = deepcopy(descriptors())
+        reference = next(item for item in rows if item['providerId'] == 'studio.reference')
+        if missing == 'operation':
+            reference['operations'].remove('pause')
+        elif missing == 'record':
+            reference['capabilityRecords'] = [r for r in reference['capabilityRecords'] if r['kind'] != 'pause']
+        else:
+            next(r for r in reference['capabilityRecords'] if r['kind'] == 'pause')['physicalEffects'] = True
+        monkeypatch.setattr(service, 'descriptors', lambda: rows)
+>       _, run, directory, _ = running_reference(client)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_reference_pause.py:213: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <starlette.testclient.TestClient object at 0x7f81c4e5e030>
+duration = 5
+
+    def running_reference(client, duration=5):
+        response = client.post('/api/v1/projects', json={'name': 'Owned bounded pause'})
+        assert response.status_code == 201
+        project = response.json()
+        edited = client.post(
+            f"/api/v1/projects/{project['projectId']}/edits",
+            headers={'If-Match': str(project['revision'])},
+            json={'baseRevision': project['revision'], 'edits': [
+                {'kind': 'set_parameter', 'parameterId': 'duration', 'value': duration},
+            ]},
+        )
+        assert edited.status_code == 200
+        project = edited.json()
+        preflight = client.post(
+            f"/api/v1/projects/{project['projectId']}/preflights",
+            json={'revision': project['revision']},
+        ).json()
+>       assert preflight['status'] == 'ready'
+E       AssertionError: assert 'blocked' == 'ready'
+E         
+E         - ready
+E         + blocked
+
+tests/integration/test_reference_pause.py:29: AssertionError
+_____ test_pause_requires_the_frozen_scoped_nonphysical_capability[record] _____
+
+client = <starlette.testclient.TestClient object at 0x7f819c742140>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f81c4855470>
+missing = 'record'
+
+    @pytest.mark.parametrize('missing', ['operation', 'record', 'nonphysical_authority'])
+    def test_pause_requires_the_frozen_scoped_nonphysical_capability(client, monkeypatch, missing):
+        from xverse_studio.providers.registry import descriptors
+        from xverse_studio.runs import service
+        rows = deepcopy(descriptors())
+        reference = next(item for item in rows if item['providerId'] == 'studio.reference')
+        if missing == 'operation':
+            reference['operations'].remove('pause')
+        elif missing == 'record':
+            reference['capabilityRecords'] = [r for r in reference['capabilityRecords'] if r['kind'] != 'pause']
+        else:
+            next(r for r in reference['capabilityRecords'] if r['kind'] == 'pause')['physicalEffects'] = True
+        monkeypatch.setattr(service, 'descriptors', lambda: rows)
+>       _, run, directory, _ = running_reference(client)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_reference_pause.py:213: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <starlette.testclient.TestClient object at 0x7f819c742140>
+duration = 5
+
+    def running_reference(client, duration=5):
+        response = client.post('/api/v1/projects', json={'name': 'Owned bounded pause'})
+        assert response.status_code == 201
+        project = response.json()
+        edited = client.post(
+            f"/api/v1/projects/{project['projectId']}/edits",
+            headers={'If-Match': str(project['revision'])},
+            json={'baseRevision': project['revision'], 'edits': [
+                {'kind': 'set_parameter', 'parameterId': 'duration', 'value': duration},
+            ]},
+        )
+        assert edited.status_code == 200
+        project = edited.json()
+        preflight = client.post(
+            f"/api/v1/projects/{project['projectId']}/preflights",
+            json={'revision': project['revision']},
+        ).json()
+>       assert preflight['status'] == 'ready'
+E       AssertionError: assert 'blocked' == 'ready'
+E         
+E         - ready
+E         + blocked
+
+tests/integration/test_reference_pause.py:29: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <venv>/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/integration/test_native_command_terminal_boundaries.py::test_native_pending_command_stays_unknown_without_owned_terminal_proof[worker_interrupted-stop]
+tests/integration/test_native_command_terminal_boundaries.py::test_native_pending_command_stays_unknown_without_owned_terminal_proof[worker_interrupted-cancel]
+tests/integration/test_native_command_terminal_boundaries.py::test_native_pending_command_stays_unknown_without_owned_terminal_proof[recorded_owner_lost-stop]
+tests/integration/test_native_command_terminal_boundaries.py::test_native_pending_command_stays_unknown_without_owned_terminal_proof[recorded_owner_lost-cancel]
+  tests/integration/test_native_command_terminal_boundaries.py:115: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    @pytest.mark.parametrize('kind', ['stop', 'cancel'])
+
+tests/integration/test_native_command_terminal_boundaries.py::test_native_reconciliation_before_delegation_does_not_reopen_settled_command[stop]
+tests/integration/test_native_command_terminal_boundaries.py::test_native_reconciliation_before_delegation_does_not_reopen_settled_command[cancel]
+  tests/integration/test_native_command_terminal_boundaries.py:198: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    @pytest.mark.parametrize('kind', ['stop', 'cancel'])
+
+tests/integration/test_native_command_terminal_boundaries.py::test_native_late_command_outcome_preserves_natural_completion_and_exact_retry[after_final_poll-stop]
+tests/integration/test_native_command_terminal_boundaries.py::test_native_late_command_outcome_preserves_natural_completion_and_exact_retry[after_final_poll-cancel]
+tests/integration/test_native_command_terminal_boundaries.py::test_native_late_command_outcome_preserves_natural_completion_and_exact_retry[after_exit-stop]
+tests/integration/test_native_command_terminal_boundaries.py::test_native_late_command_outcome_preserves_natural_completion_and_exact_retry[after_exit-cancel]
+  tests/integration/test_native_command_terminal_boundaries.py:256: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    @pytest.mark.parametrize('kind', ['stop', 'cancel'])
+
+tests/integration/test_native_failure_capture.py::test_real_native_failure_is_retained_before_teardown_without_auth_files[directory]
+tests/integration/test_native_failure_capture.py::test_real_native_failure_is_retained_before_teardown_without_auth_files[unwritable_file]
+  tests/integration/test_native_failure_capture.py:18: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    @pytest.mark.skipif(sys.platform != 'linux', reason='Anchored Linux diagnostic acquisition; native Windows held')
+
+tests/integration/test_reference_live_target.py::test_native_live_target_changes_actual_samples_with_provenance_and_immutable_inputs
+  tests/integration/test_reference_live_target.py:230: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    def test_native_live_target_changes_actual_samples_with_provenance_and_immutable_inputs(client, record_property):
+
+tests/integration/test_worker_cleanup.py::test_native_cleanup_reports_actual_retained_resources_without_deleting_contents[empty]
+tests/integration/test_worker_cleanup.py::test_native_cleanup_reports_actual_retained_resources_without_deleting_contents[stop]
+tests/integration/test_worker_cleanup.py::test_native_cleanup_reports_actual_retained_resources_without_deleting_contents[cancel]
+tests/integration/test_worker_cleanup.py::test_native_cleanup_reports_actual_retained_resources_without_deleting_contents[duration]
+tests/integration/test_worker_cleanup.py::test_native_cleanup_reports_actual_retained_resources_without_deleting_contents[substitution]
+tests/integration/test_worker_cleanup.py::test_native_cleanup_reports_actual_retained_resources_without_deleting_contents[replacement]
+tests/integration/test_worker_cleanup.py::test_native_cleanup_reports_actual_retained_resources_without_deleting_contents[missing]
+tests/integration/test_worker_cleanup.py::test_native_cleanup_reports_actual_retained_resources_without_deleting_contents[finalization]
+  tests/integration/test_worker_cleanup.py:20: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    @pytest.mark.skipif(sys.platform != "linux", reason="Owned Linux resource/symlink fault lane; native Windows remains held")
+
+tests/integration/test_worker_cleanup_interruption.py::test_native_interrupt_at_owned_directory_release_preserves_known_stop_and_unknown_cleanup[duration]
+tests/integration/test_worker_cleanup_interruption.py::test_native_interrupt_at_owned_directory_release_preserves_known_stop_and_unknown_cleanup[stop]
+tests/integration/test_worker_cleanup_interruption.py::test_native_interrupt_at_owned_directory_release_preserves_known_stop_and_unknown_cleanup[cancel]
+  tests/integration/test_worker_cleanup_interruption.py:147: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    @pytest.mark.skipif(sys.platform != 'linux' or platform.machine() != 'x86_64',
+
+tests/integration/test_worker_command_failure.py::test_native_workload_failure_settles_unapplied_command_without_inventing_stop[stop]
+tests/integration/test_worker_command_failure.py::test_native_workload_failure_settles_unapplied_command_without_inventing_stop[cancel]
+  tests/integration/test_worker_command_failure.py:24: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    @pytest.mark.skipif(sys.platform != 'linux', reason='Owned Linux SIGINT/sleep fault lane; native Windows held')
+
+tests/integration/test_worker_evidence_io.py::test_native_evidence_io_failure_preserves_known_lifecycle_and_cleanup[journal_open]
+tests/integration/test_worker_evidence_io.py::test_native_evidence_io_failure_preserves_known_lifecycle_and_cleanup[journal_exists]
+tests/integration/test_worker_evidence_io.py::test_native_evidence_io_failure_preserves_known_lifecycle_and_cleanup[journal_exists_delayed]
+tests/integration/test_worker_evidence_io.py::test_native_evidence_io_failure_preserves_known_lifecycle_and_cleanup[journal_finalize]
+  tests/integration/test_worker_evidence_io.py:23: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    @pytest.mark.skipif(sys.platform != "linux", reason="Owned Linux filesystem-fault lane; native Windows remains held")
+
+tests/platform/test_native_start_acceptance_recovery.py::test_native_start_acceptance_survives_backend_crash_without_blind_dispatch[before_private_files]
+tests/platform/test_native_start_acceptance_recovery.py::test_native_start_acceptance_survives_backend_crash_without_blind_dispatch[before_worker_launch]
+  tests/platform/test_native_start_acceptance_recovery.py:69: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    @pytest.mark.parametrize('boundary', ['before_private_files','before_worker_launch'])
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/contract/test_api_versions.py::test_capability_host_provider_separation
+FAILED tests/contract/test_diagnostics.py::test_api_owned_completed_run_and_stale_preflight
+FAILED tests/integration/test_communication_projections.py::test_resolution_uses_its_own_flow_list_and_evidence_refs_stay_unchanged
+FAILED tests/integration/test_owned_state_handoff.py::test_stale_running_read_after_owned_exit_uses_a_bounded_matching_terminal_observation
+FAILED tests/integration/test_preflight.py::test_ready_preflight_advertises_independent_facts_and_exact_frozen_plan
+FAILED tests/integration/test_reference_live_target.py::test_live_target_requires_frozen_scoped_capability[operation]
+FAILED tests/integration/test_reference_live_target.py::test_live_target_requires_frozen_scoped_capability[schema]
+FAILED tests/integration/test_reference_pause.py::test_pause_requires_the_frozen_scoped_nonphysical_capability[operation]
+FAILED tests/integration/test_reference_pause.py::test_pause_requires_the_frozen_scoped_nonphysical_capability[record]
+9 failed, 2240 passed, 16 skipped, 2 deselected, 33 warnings in 2548.81s (0:42:28)

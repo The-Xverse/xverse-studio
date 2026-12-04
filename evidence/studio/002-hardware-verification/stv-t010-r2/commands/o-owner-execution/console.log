@@ -1,0 +1,58 @@
+..................................................F...                   [100%]
+=================================== FAILURES ===================================
+_ test_native_direct_renode_run_retains_actual_two_phase_capture[poll-and-irq] _
+
+tmp_path = PosixPath('<scratch>-r2/run/tmp/pytest-of-<user>/pytest-6/test_native_direct_renode_run_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b57d1ec35b0>
+case_id = 'poll-and-irq'
+
+    @pytest.mark.parametrize("case_id", ["poll-and-irq", "irq-disconnected"])
+    def test_native_direct_renode_run_retains_actual_two_phase_capture(tmp_path, monkeypatch, case_id):
+        final, root, inspection, child_env = _native_run(tmp_path, monkeypatch, case_id, inspect=True)
+        facts = final["runtimeStatus"]["execution"]
+        assert final["state"] == "stopped" and final["cleanup"] == "complete", facts
+        assert facts["stopReason"] == "completed" and facts["exitObserved"] == "after-stop-marker"
+        assert facts["signalledByPublicStop"] is False and facts["processExitCode"] is None
+        assert facts["exitCodeAvailability"] == "unsupported-by-public-handle" and facts["reasonCodes"] == []
+        data = (root / "hardware-capture.json").read_bytes()
+        capture = json.loads(data)
+        assert facts["capture"]["byteDigest"] == H(data) and facts["capture"]["status"] == "verified"
+        # Actual memory/IP reads, both phases; the oracle comparison itself belongs to the result reducer.
+        assert [s["phase"] for s in capture["snapshots"]] == ["after-run", "after-settle"]
+        assert all(s["raw"] == ORACLE[case_id] for s in capture["snapshots"])
+        assert capture["runId"] == root.name and capture["caseId"] == case_id
+        # Live child: the enrolled apphost, closed A-001 environment, no socket and no other descendant.
+>       inspection.assert_clean(execution.closed_child_environment(child_env, "none", None, None))
+
+tests/integration/test_renode_verilator_execution.py:512: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_renode_verilator_execution.LiveChildInspection object at 0x7b57c3adbb60>
+expected_environment = {'DOTNET_EnableDiagnostics': '0', 'HOME': '<mount><build-area>/renode.verilator/staging/run-b838fe5e-137a-4a45-a9eb-7fdd26511051/cpu/child-env/tmp', 'XVERSE_TRACE_MODE': 'none'}
+
+    def assert_clean(self, expected_environment):
+        assert self.pid is not None and not self.errors, self.errors
+        assert self.samples >= 5, self.samples
+        # The required comparisons start only after the area is published; empty reads never count.
+        assert self.published_at is not None and len(self.environs) >= 5, (self.published_at, len(self.environs))
+>       assert self.max_gap <= SAMPLE_SECONDS, sorted(self.gaps)[-8:]
+E       AssertionError: [0.012838672002544627, 0.01342673398903571, 0.01369114001863636, 0.013701720017706975, 0.013865265995264053, 0.01571759002399631, ...]
+E       assert 0.017987172002904117 <= 0.01
+E        +  where 0.017987172002904117 = <test_renode_verilator_execution.LiveChildInspection object at 0x7b57c3adbb60>.max_gap
+
+tests/integration/test_renode_verilator_execution.py:439: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:8765
+One-use sign-in token: read <scratch>-r2/run/tmp/pytest-of-<user>/pytest-6/test_native_direct_renode_run_0/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+----------------------------- Captured stderr call -----------------------------
+renode.verilator enrolled: installationDigest sha256:40eecb6a1511a496a252f75d7741a1765695b3b6ae704ef0f3ba9e5c53ba062e
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <venv>/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_renode_verilator_execution.py::test_native_direct_renode_run_retains_actual_two_phase_capture[poll-and-irq]
+1 failed, 53 passed, 1 warning in 183.70s (0:03:03)

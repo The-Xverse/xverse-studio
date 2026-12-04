@@ -1,0 +1,20 @@
+......................................................................F. [100%]
+=================================== FAILURES ===================================
+______ test_reset_sequence_matches_pinned_integration_library_and_fixture ______
+
+    def test_reset_sequence_matches_pinned_integration_library_and_fixture():
+        clock = _rtl_extension()["clock"]
+        assert clock == {"ipHz": 1000000, "resetPolarity": "active-high",
+                         "assertedResetCycles": 1, "releasedResetCycles": 1}
+        assert f"frequency: {clock['ipHz']}" in _source("platform.repl")
+        rtl = _source("rtl/top.sv")
+        assert re.search(r"always_ff @\(posedge clk\) begin\s+if \(rst\) begin", rtl)  # synchronous active-high
+        adapter = _source("sim/renode_adapter.cpp")
+>       assert "bus->prst = &top.rst;" in adapter
+E       assert 'bus->prst = &top.rst;' in '#include <cstdint>\n#include <verilated.h>\n\n#include "Vtop.h"\n#include "src/buses/apb3.h"\n#include "src/renode_bu...Session.observed();\n    session = nullptr;\n    model = nullptr;\n    ::close(directory);\n    return 0;\n}\n#endif\n'
+
+tests/test_rtl_verification_profile.py:716: AssertionError
+- generated xml file: <scratch>/run1/tmp-b/b3.xml -
+=========================== short test summary info ============================
+FAILED tests/test_rtl_verification_profile.py::test_reset_sequence_matches_pinned_integration_library_and_fixture
+1 failed, 71 passed in 20.05s

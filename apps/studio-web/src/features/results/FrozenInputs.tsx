@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Data } from "../../api/types";
 import { Badge, Json, KeyValues, Modal } from "../../app/ui";
+import { FrozenHardwareInputs } from "../hardware/HardwareResultsPanel";
 export function FrozenInputs({
   runId,
   snapshot,
@@ -49,6 +50,7 @@ export function FrozenInputs({
           }}
         />
       </div>
+      <FrozenHardwareInputs documents={snapshot.documents} />
       <div className="source-toolbar">
         <label>
           Input set

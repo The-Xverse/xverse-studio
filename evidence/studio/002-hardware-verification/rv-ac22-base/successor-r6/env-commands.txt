@@ -1,0 +1,14 @@
+Base environment commands (reconstructed from the session transcript; their argv was not saved as files at the time).
+Run from <worktrees>/studio-base-00569aa (detached worktree of Studio 00569aa):
+
+1. env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.file://<platform>.insteadOf" \
+       GIT_CONFIG_VALUE_0="https://github.com/The-Xverse/xverse-platform.git" \
+       uv sync --frozen --offline --python <pyenv python 3.13.13>
+   -> exit 0; output retained as ../env/base-uv-sync.log
+2. npm ci --offline --no-audit --no-fund
+   -> exit 0; output retained as ../env/base-npm-ci.log
+3. npm run build
+   -> exit 0; output retained as ../env/base-build.log
+
+"Offline" rests on the --offline flags of uv and npm. No network trace was recorded, so "nothing fetched beyond existing
+caches" cannot be independently verified from the retained files.

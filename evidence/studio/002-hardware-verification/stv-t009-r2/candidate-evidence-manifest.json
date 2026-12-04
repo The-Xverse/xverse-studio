@@ -1,0 +1,273 @@
+{
+ "schemaVersion": "1.0",
+ "title": "STV-T009 repair r2: fail-closed handle registration and quarantine (candidate evidence manifest, design_draft.md section 12)",
+ "status": "Task-local evidence for the exact successor candidate below. No aggregate acceptance case is closed and no user acceptance is implied.",
+ "supersedes": "../stv-t009-r1/ (candidate 659e4500)",
+ "review": {
+  "file": "${VSDX_ROOT}/evidence/reviews/stv-t009-review-round2.md",
+  "sha256": "sha256:b38c20058b013850d2da20d9635f63fbfcf133c61a7197fa21c5b5b2fffa5015",
+  "counts": "0/0/4"
+ },
+ "repositories": {
+  "xverse-studio": {
+   "branch": "feature/002-hardware-verification-workbench",
+   "base": "14e56c4f",
+   "revision": "2474d15c8ef65a965f9849cdb68a6973bc839bb3",
+   "repairCommits": [
+    "19593d80",
+    "2474d15c"
+   ],
+   "predecessorCommits": [
+    "91bb2199",
+    "f32be015",
+    "3a481111",
+    "e88c6e4c",
+    "4b974be2",
+    "659e4500",
+    "14e56c4f"
+   ],
+   "dirtyDiffDigest": null,
+   "cleanTreeChecks": "git status --porcelain empty and HEAD unchanged before and after the whole command set"
+  },
+  "xverse-platform": {
+   "branch": "feature/024-rtl-verification-studio",
+   "revision": "9f5117db5f271b62a0c234c1a22c2de04398bc8f",
+   "specDirty": false,
+   "access": "read-only",
+   "note": "Normative inputs equal the stated pin 7b8234674 except contracts/runtime-and-evidence.md, changed only by amendment A-005 (9f5117db5), which adds RTL_FRESH_RUN_REQUIRED (409) to the Problem code list."
+  }
+ },
+ "requirements": [
+  "RV-FR-013"
+ ],
+ "tasks": [
+  "STV-T009"
+ ],
+ "acceptanceContributions": [
+  "RV-AC18 (rerun clauses; historical readback portion is STV-T007)"
+ ],
+ "platformInputs": {
+  "design_draft.md": "sha256:e048f36264d77eb60eb5da9db0a39d62d3749189c66107da8043bd51bcb3797e",
+  "implementation-files.json": "sha256:da1d91fb69894a8e97b921b9dcaa518798405ab3a78692ef76836e2d11807a48",
+  "acceptance.md": "sha256:b7dac216d7da708774df93850ff855caf3fc431f91013adbae044ae839058996",
+  "contracts/runtime-and-evidence.md": "sha256:f3b0f5b24b919a2b9e4463d787d6eb74c38297b1dcbf499bb881fef0ee03a649",
+  "egm/amendments/A-001.md": "sha256:36a1c3a6e312788f514b49d62700f6d09ad131b1de3be27846ccdf55ec83bdde",
+  "egm/amendments/A-003.md": "sha256:ddfed5a05e2f8a78711282508320dccc820535f86e23abe0ebb93cb494bd8212",
+  "egm/amendments/A-004.md": "sha256:707cb0a186ea4c296c06dbf48a895b216d506e7f2d5295352f9309a412f04d52",
+  "egm/amendments/A-005.md": "sha256:d11db6f346f262f5bfb4b3a7a615970c3a09f02457b6bc393d6d7fbd34a7d2b0"
+ },
+ "nativeInputs": {
+  "m2r1-none": {
+   "manifest": "sha256:c399019fd1126daf013033edd48960edc3cd57bbaf5473878143925b54bc66f3",
+   "trustCandidate": "sha256:2c1f8fbfd44fb48b28c2e9455a39b8f88512853c686dbff3b731bc85efb5063f"
+  },
+  "m2r1-vcd": {
+   "manifest": "sha256:c1857abb16f6540ffa3402fb7f47158f906efcde0fcb3deaf464d131366a97e2",
+   "trustCandidate": "sha256:9e89d565f8b6c4e8f16821cb0ee93ae7ca83950f97044b0d83330b313d0eca8a"
+  },
+  "m0-final": {
+   "manifest": "sha256:bd16d028daf022357e6fefe03a1a2897ede63de1bbe4f21dbac04f9f495fd1a1",
+   "trustCandidate": "sha256:fa831827e86e48220060e516dce903b25741195d9ab6ceaf740ec2353933c159"
+  }
+ },
+ "environment": {
+  "host": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "release": "6.8.0-149-generic"
+  },
+  "environmentFile": "${VSDX_ROOT}/env.sh sourced (pinned PATH/Node 24, PYTHONPATH unset, TMPDIR on the build disk, PYTEST_DISABLE_PLUGIN_AUTOLOAD=1, PLAYWRIGHT_BROWSERS_PATH)",
+  "identity": {
+   "RENODE_ROOT": "${RENODE_ROOT}",
+   "RTL_BUNDLE": "${RTL_BUNDLE}",
+   "RTL_TRUST_CANDIDATE": "${RTL_TRUST_CANDIDATE}",
+   "PLATFORM_WT": "${PLATFORM_WT}",
+   "STUDIO_WT": "${STUDIO_WT}",
+   "PLAYWRIGHT_BROWSERS_PATH": "${PLAYWRIGHT_BROWSERS_PATH}",
+   "TMPDIR": "${TMPDIR}"
+  },
+  "installation": "existing worktree .venv and node_modules (lock files unchanged)",
+  "tools": [
+   {
+    "name": "python",
+    "version": "Python 3.13.13",
+    "executableSha256": "sha256:9907c621375bc585b55087a939f30310d5bc6e3b6b15a986f734dc24077cf968"
+   },
+   {
+    "name": "pytest",
+    "version": "9.0.3"
+   },
+   {
+    "name": "ruff",
+    "version": "ruff 0.15.4"
+   },
+   {
+    "name": "fastapi",
+    "version": ""
+   },
+   {
+    "name": "pydantic",
+    "version": "2.13.4"
+   },
+   {
+    "name": "xverse platform SDK",
+    "version": "xverse-xdl 0.4.0 (provides xverse.maestro/xverse.argus); unchanged"
+   },
+   {
+    "name": "node",
+    "version": "v24.22.1",
+    "executableSha256": "sha256:e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb"
+   },
+   {
+    "name": "npm",
+    "version": "11.19.1"
+   },
+   {
+    "name": "playwright",
+    "version": "Version 1.64.1"
+   },
+   {
+    "name": "chromium-headless-shell",
+    "revision": "1248",
+    "executableSha256": "sha256:4fa61f0ba0b4f89b7bec242c32ca16d3bccf69dbfef0651924a9ba8fede5f9d6"
+   },
+   {
+    "name": "renode",
+    "version": "1.17.0 (pinned root)",
+    "executableSha256": "sha256:822209a27168e2ce2e5e679ed481686b555c8e154745431b25d8b4104c34138f"
+   },
+   {
+    "name": "git",
+    "version": "git version 2.34.1"
+   }
+  ]
+ },
+ "sanitization": "Host prefixes are replaced by ${PLAYWRIGHT_BROWSERS_PATH}, ${RENODE_ROOT}, ${TMPDIR}, ${STUDIO_WT}, ${PLATFORM_WT}, ${VSDX_ROOT}, ${HOME} and ${MEDIA}. User names are replaced by ${USER}, and 'pid=N' forms by ${PID}. Each record keeps the original and retained size/SHA-256. Logs are .txt files because the repository ignores *.log.",
+ "commands": [
+  {
+   "id": "d",
+   "description": "ruff on the changed Python files",
+   "argv": [
+    ".venv/bin/ruff",
+    "check",
+    "--no-cache",
+    "services/studio-api/src/xverse_studio/providers/renode_verilator/owner.py",
+    "services/studio-api/src/xverse_studio/providers/renode_verilator/execution.py",
+    "services/studio-api/src/xverse_studio/providers/renode_verilator/adapter.py",
+    "tests/integration/test_hardware_rerun.py"
+   ],
+   "fullArgvSha256": "sha256:db04d5ed14657dc5f5c381e4cabb41fae60cd11b0b3fd621f3a5367219ca8956",
+   "workingDirectoryRole": "studio worktree root (${STUDIO_WT})",
+   "environmentAdditions": {},
+   "startedAt": "2026-11-28T22:01:50.311Z",
+   "finishedAt": "2026-11-28T22:01:50.344Z",
+   "elapsedSeconds": 0.032,
+   "timedOut": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/d.stdout.txt",
+    "originalSizeBytes": 19,
+    "originalSha256": "sha256:82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "retainedSizeBytes": 19,
+    "retainedSha256": "sha256:82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+   },
+   "stderr": {
+    "retained": "commands/d.stderr.txt",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "resultSummary": [
+    "All checks passed!"
+   ]
+  },
+  {
+   "id": "a",
+   "description": "STV-T009 new integration file (FRESH NATIVE, RETAINED COPY, FAKE CHILD, SYNTHETIC classes)",
+   "argv": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-v",
+    "tests/integration/test_hardware_rerun.py"
+   ],
+   "fullArgvSha256": "sha256:94d9636ddaa8a557ee0bb099a1ac9de9a16295a4b8c6ee3bb188a4cb45cd5a6c",
+   "workingDirectoryRole": "studio worktree root (${STUDIO_WT})",
+   "environmentAdditions": {},
+   "startedAt": "2026-11-28T22:01:50.346Z",
+   "finishedAt": "2026-11-28T22:04:16.626Z",
+   "elapsedSeconds": 146.28,
+   "timedOut": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/a.stdout.txt",
+    "originalSizeBytes": 4094,
+    "originalSha256": "sha256:f138004971ae2e0c335cbef93ef468a9f8dd823041a6cc7dff2f61d6e4acc4e5",
+    "retainedSizeBytes": 3779,
+    "retainedSha256": "sha256:3225622f563fb8bb8b370742e2794369476322e0f0374f1304e4937801e7b86a"
+   },
+   "stderr": {
+    "retained": "commands/a.stderr.txt",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "resultSummary": [
+    "tests/integration/test_hardware_rerun.py::test_fake_child_pre_start_read_refuses_and_fences_without_acting_on_the_claim[read-error] PASSED [ 82%]",
+    "================== 23 passed, 1 warning in 145.72s (0:02:25) ==================="
+   ]
+  },
+  {
+   "id": "b",
+   "description": "Affected provider/hardware selection: 3 renode_verilator contract files, native execution, evidence, artifacts, retention, external import, comparison and rerun files",
+   "argv": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "tests/contract/test_renode_verilator_admission.py",
+    "tests/contract/test_renode_verilator_owner.py",
+    "tests/contract/test_renode_verilator_preparation.py",
+    "tests/integration/test_renode_verilator_execution.py",
+    "tests/integration/test_hardware_verification_evidence.py",
+    "tests/integration/test_hardware_artifacts.py",
+    "tests/integration/test_hardware_retention.py",
+    "tests/integration/test_hardware_external_import.py",
+    "tests/integration/test_hardware_comparison.py",
+    "tests/integration/test_hardware_rerun.py"
+   ],
+   "fullArgvSha256": "sha256:eed35cf3759821b214fca254f6596834d89ad48b3eb6a67a50e3615fd4210f90",
+   "workingDirectoryRole": "studio worktree root (${STUDIO_WT})",
+   "environmentAdditions": {},
+   "startedAt": "2026-11-28T22:04:16.627Z",
+   "finishedAt": "2026-11-28T22:12:45.001Z",
+   "elapsedSeconds": 508.373,
+   "timedOut": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/b.stdout.txt",
+    "originalSizeBytes": 1178,
+    "originalSha256": "sha256:78c2009eb9965631b582eb6789e5607b01e3ec3460122646573478fa4b66411a",
+    "retainedSizeBytes": 1073,
+    "retainedSha256": "sha256:4bc1aced3195a887fc91377ae226d52319da31add958b92c56addc9d3145f874"
+   },
+   "stderr": {
+    "retained": "commands/b.stderr.txt",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "resultSummary": [
+    "446 passed, 1 warning in 507.81s (0:08:27)"
+   ]
+  }
+ ],
+ "scope": "Commands d, a, b only, as requested for r2. Browser, typecheck and build results from r1 (candidate 659e4500) stand; r2 changes no frontend, API or browser-visible behavior."
+}

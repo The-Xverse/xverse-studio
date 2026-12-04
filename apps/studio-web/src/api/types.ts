@@ -96,3 +96,41 @@ export interface Page<T> {
   items: T[];
   nextCursor?: string | null;
 }
+/** Original host-enrolled RTL build receipt / source provenance read (platform 024 enrollment-authoring.md §3). */
+export type {
+  EnrollmentArtifact,
+  EnrollmentArtifactResponse,
+} from "../../../../packages/contracts/api";
+export type EnrollmentArtifactKind = "build-receipt" | "source-provenance";
+/** Read-only typed run hardware result (platform 024 runtime-and-evidence.md "Result model and reducer"). */
+export type {
+  HardwareCapture,
+  HardwareClocks,
+  HardwareExecution,
+  HardwareProvenance,
+  HardwareResult,
+  HardwareSource,
+  HardwareTrace,
+} from "../../../../packages/contracts/api";
+/**
+ * STV-T007: one verified original retained hardware artifact (GET /runs/{runId}/hardware-artifacts/{artifactId}).
+ * The opaque ID is resolved only through the run's immutable hardware manifest; media types are fixed per role.
+ */
+export type HardwareArtifactMediaType = "application/json" | "text/vnd.xverse.vcd";
+export interface HardwareArtifactDownload {
+  artifactId: string;
+  fileName: string;
+  mediaType: HardwareArtifactMediaType;
+  sha256: string;
+  sizeBytes: number;
+  blob: Blob;
+}
+/** STV-T008 inert external import and typed functional comparison (platform 024 import/comparison contracts). */
+export type {
+  ExternalHardwareReport,
+  HardwareComparisonRequest,
+  HardwareComparisonView,
+  HardwareImportListPage,
+  HardwareImportRequest,
+  HardwareImportView,
+} from "../../../../packages/contracts/api";

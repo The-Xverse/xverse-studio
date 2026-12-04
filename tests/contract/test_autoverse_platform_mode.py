@@ -108,22 +108,31 @@ def test_public_service_start_cancellation_releases_actual_owned_children(tmp_pa
     demo.claim_installation = lambda _compiled: None
     demo.start_router = lambda: demo.launch("router", [sys.executable, "-I", "-c", "import time; time.sleep(120)"])
     entered = threading.Event()
+    sent = []
+    # A-007: reaching the cancellable phase is host-dependent setup work (4-11 s of CPU on a hybrid
+    # host), not the property under test. Wait up to 60 s for phase entry, measure the 10 s
+    # cancellation bound from the start of the cancel-command write, and fail fast instead of waiting out the
+    # phase's own 160 s deadline when no cancellation is observed.
     def wait_for_cancellation():
         entered.set()
-        while True:
+        limit = time.monotonic() + 60
+        while time.monotonic() < limit:
             demo.tick()
+        raise AssertionError("cancellation was not observed within 60 s of phase entry")
     demo.prepare_simulator = wait_for_cancellation
     def cancel():
-        assert entered.wait(5)
+        assert entered.wait(60)
         command = {"kind": "cancel", "operationId": "op-owned-cancel"}
         signature = hmac.new(demo.secret, canonical(command).encode(), hashlib.sha256).hexdigest()
+        # Recorded before the write (review T10-02): the worker can observe the command only after this
+        # point, so the bound is never read before the timestamp exists, and it covers the whole write.
+        sent.append(time.monotonic())
         atomic(root / "command.json", canonical({**command, "signature": signature}).encode())
     cancellation = threading.Thread(target=cancel)
     cancellation.start()
-    started = time.monotonic()
     try:
         result = run(demo)
-        assert time.monotonic() - started < 10
+        assert sent and time.monotonic() - sent[0] < 10
         assert result["state"] == "failed" and result["failureCode"] == "MPX-START-CANCELLED"
         assert result["cleanup"] == "released"
         assert demo.processes["router"]["process"].poll() is not None

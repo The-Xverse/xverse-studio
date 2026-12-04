@@ -1,0 +1,277 @@
+{
+ "schemaVersion": "1.0",
+ "title": "A-002 S-R re-pin and section 9 repeat on the final pair (errata E1, E2)",
+ "status": "A-002 section 9 PASS on the S-R tree (item 3 run 2 counts under E2; run 1 void); no aggregate case closed; no user acceptance",
+ "repositories": {
+  "xverse-studio": {
+   "branch": "feature/002-hardware-verification-workbench",
+   "revision": "18e26bcb8b67c4ed910be87074672d2ce8d3864f",
+   "dirty": false
+  },
+  "xverse-platform": {
+   "branch": "feature/024-rtl-verification-studio",
+   "F": "6b8c536715af8a978615fcfba9638855fc137e21"
+  },
+  "installedSdkCommit": "6b8c536715af8a978615fcfba9638855fc137e21"
+ },
+ "requirements": [
+  "RV-FR-016",
+  "RV-FR-018"
+ ],
+ "tasks": [
+  "RV-T001",
+  "STV-T010"
+ ],
+ "amendments": [
+  "A-002",
+  "A-002 erratum E1",
+  "A-002 erratum E2"
+ ],
+ "sR": {
+  "guards": "all exit 0",
+  "guidePrehash": "89211a31bcc9a4e9b083407e91e7c12e5fb6daf5ab48564b9a666de9291c55e5",
+  "uvLock": "exit 0",
+  "uvSync": "exit 0",
+  "uvLockSha256": "sha256:2ccd34a8ed42b9232366f873042978dc823dfe92c932b5113b05ed8bcdb99dc2",
+  "implementationDigest": "sha256:16fed82d01516dc442693b798f6876677cafce27c18c6d8a930dd47fe13812d8",
+  "numstat": {
+   "config/platform-compatibility.json": "4/4",
+   "docs/implementation/baseline.md": "1/1",
+   "docs/user/autoverse-from-scratch.md": "48/26",
+   "services/studio-api/pyproject.toml": "1/1",
+   "services/studio-api/src/xverse_studio/xdl/__init__.py": "1/1",
+   "uv.lock": "2/2"
+  },
+  "checker": "valid"
+ },
+ "section9": {
+  "item1": "113 passed",
+  "item2": "valid",
+  "item4": "exit 0",
+  "item3": {
+   "run1": {
+    "run": 1,
+    "samples": 253,
+    "maxLoad1": 9.81,
+    "voidAbove": 8.0,
+    "void": true,
+    "pytestExit": 1,
+    "checkExit": 0,
+    "loadLogSha256": "sha256:3c7c34b7ad4ccd80dd45279b90ebd1dba80060233d224c7d6fd1c55725401873",
+    "label": "VOID (E2): load1 > 8.0 at 12:30:14-12:30:34Z; not a pass or a fail"
+   },
+   "run2": {
+    "run": 2,
+    "samples": 254,
+    "maxLoad1": 5.23,
+    "voidAbove": 8.0,
+    "void": false,
+    "pytestExit": 1,
+    "checkExit": 0,
+    "loadLogSha256": "sha256:88fb1b933dbbb99a6f41cb5ffca93bd8afd4fdc72696933fee2382fe00656f3d",
+    "label": "COUNTS (E2)",
+    "counts": {
+     "failed": 9,
+     "passed": 2240,
+     "skipped": 16,
+     "deselected": 2,
+     "testcases": 2265
+    },
+    "matchedKnown": "A2-K1..K9",
+    "unmatched": [],
+    "skipSet": "recorded 16",
+    "redactedVerdictByteEqual": true
+   }
+  }
+ },
+ "hostReservation": {
+  "created": "2026-11-29T12:03:31Z",
+  "removed": "2026-11-29T13:31:57Z",
+  "content": "purpose and start time only"
+ },
+ "commands": [
+  {
+   "id": "a1-edited",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "xfail_strict=true",
+    "-rfE",
+    "--owned-failure-dir",
+    "<scratch>-sr/run/tmp-items/owned-1",
+    "--junitxml=<scratch>-sr/run/tmp-items/edited.xml",
+    "tests/contract/test_profiles.py",
+    "tests/integration/test_model_roundtrip.py",
+    "tests/integration/test_project_import.py",
+    "tests/integration/test_project_inspection.py",
+    "tests/integration/test_deployment_variants.py",
+    "tests/platform/test_root_ownership.py"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T12:04:01Z",
+    "finishedAt": "2026-11-29T12:07:00Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:1511ff66b74bb7293e98095aa3e6aca993635bc882e5d3838b7809abbbc79ea6",
+     "sizeBytes": 661
+    },
+    "original": {
+     "sha256": "sha256:55ae22353f2fb6ef43f508c97347f5b01b123518516c59c34face3499802bb46",
+     "sizeBytes": 778
+    }
+   }
+  },
+  {
+   "id": "a2-checker",
+   "argv": [
+    "<python>",
+    "scripts/check_platform_compatibility.py"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T12:07:00Z",
+    "finishedAt": "2026-11-29T12:07:01Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:65e22030e7c84903932e3a04d643a5bccfe364dd2eb3165d9402bbae99392bf1",
+     "sizeBytes": 114
+    },
+    "original": {
+     "sha256": "sha256:65e22030e7c84903932e3a04d643a5bccfe364dd2eb3165d9402bbae99392bf1",
+     "sizeBytes": 114
+    }
+   }
+  },
+  {
+   "id": "a3-full-run1",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "xfail_strict=true",
+    "-rfE",
+    "--owned-failure-dir",
+    "<scratch>-sr/run/tmp-a3-1/owned-3",
+    "--deselect",
+    "tests/contract/test_capabilities.py::test_studio_required_hosts_and_verified_hosts_are_separate_from_provider_declarations",
+    "--deselect",
+    "tests/contract/test_platform_argus.py::test_unsupported_host_reports_actionable_integration_limit",
+    "--junitxml=<scratch>-sr/run/tmp-a3-1/full.xml",
+    "tests"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T12:07:06Z",
+    "finishedAt": "2026-11-29T12:49:26Z",
+    "timedOut": false
+   },
+   "exitCode": 1,
+   "console": {
+    "retained": {
+     "sha256": "sha256:e7e4202fac9250fe37c35caa13c8ce5370dc1668eb41ce90350569f6a6617457",
+     "sizeBytes": 71824
+    },
+    "original": {
+     "sha256": "sha256:5e0e6477149fd4f8b1a22b54c2c8f1f50147e96ee87a3262946cfec7ac3a597a",
+     "sizeBytes": 71941
+    }
+   },
+   "a002Check": {
+    "exit": 0,
+    "verdict": "commands/a3-full-run1/verdict.json"
+   }
+  },
+  {
+   "id": "a3-full-run2",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "xfail_strict=true",
+    "-rfE",
+    "--owned-failure-dir",
+    "<scratch>-sr/run/tmp-a3-2/owned-3",
+    "--deselect",
+    "tests/contract/test_capabilities.py::test_studio_required_hosts_and_verified_hosts_are_separate_from_provider_declarations",
+    "--deselect",
+    "tests/contract/test_platform_argus.py::test_unsupported_host_reports_actionable_integration_limit",
+    "--junitxml=<scratch>-sr/run/tmp-a3-2/full.xml",
+    "tests"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T12:49:26Z",
+    "finishedAt": "2026-11-29T13:31:57Z",
+    "timedOut": false
+   },
+   "exitCode": 1,
+   "console": {
+    "retained": {
+     "sha256": "sha256:900d608d8db0e729579c81ab8ccabdea27a4e5c3434ca9476cfd66da3ab1899f",
+     "sizeBytes": 71825
+    },
+    "original": {
+     "sha256": "sha256:1aeb01e3d8ef37f4ad07cb5cfdbe788c97a64175eb48cda69ca30730b3c657ab",
+     "sizeBytes": 71942
+    }
+   },
+   "a002Check": {
+    "exit": 0,
+    "verdict": "commands/a3-full-run2/verdict.json"
+   }
+  },
+  {
+   "id": "a4-typecheck",
+   "argv": [
+    "npm",
+    "run",
+    "typecheck"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T12:07:01Z",
+    "finishedAt": "2026-11-29T12:07:06Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:88a3b0b327fca4b8a5b64bb735b50ecfa42c132c9bb083af41025e1b5808488d",
+     "sizeBytes": 149
+    },
+    "original": {
+     "sha256": "sha256:88a3b0b327fca4b8a5b64bb735b50ecfa42c132c9bb083af41025e1b5808488d",
+     "sizeBytes": 149
+    }
+   }
+  }
+ ],
+ "notRun": [
+  "browser selections and hardware browser specs on this exact pair (last on a0dcd109/db3f533fb)",
+  "fresh HTTPS-only installation (F unpublished)",
+  "Windows (ADR-0069)",
+  "live Autoverse",
+  "real Palladium (M3b)"
+ ],
+ "redaction": "scripts/sanitize.py (extended: PIDs and process create times in JUnit properties); transform.json"
+}

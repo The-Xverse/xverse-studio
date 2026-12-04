@@ -61,6 +61,12 @@ import {
 } from "../features/model/RecoveryPanel";
 import { FrozenInputs } from "../features/results/FrozenInputs";
 import {
+  HardwareVerificationPanel,
+  declaresHardwareProfile,
+  type HardwareHold,
+} from "../features/hardware/HardwareVerificationPanel";
+import { hardwareResultSupported } from "../features/hardware/HardwareResultsPanel";
+import {
   RunDivergenceBadge,
   RunDivergencePanel,
   useRunDivergence,
@@ -178,7 +184,9 @@ export default function App() {
       undo: [],
       redo: [],
     }),
-    [startSending, setStartSending] = useState(false);
+    [startSending, setStartSending] = useState(false),
+    // An in-flight or incomplete two-document hardware Apply pauses preflight/start in this client.
+    [hardwareHold, setHardwareHold] = useState<HardwareHold | null>(null);
   const startKey = useRef(mutationKey()),
     actionSequence = useRef(0),
     evidenceImportSequence = useRef(0),
@@ -655,6 +663,8 @@ export default function App() {
     return () => window.removeEventListener("keydown", handle);
   }, []);
   const projection = useMemo(() => projectDisplay(project), [project]);
+  // Attached by the admitted RTL-verification Profile contract, not by blueprint or industry name.
+  const hardwareProfile = useMemo(() => declaresHardwareProfile(project), [project]);
   const {
       divergence,
       snapshot: runSnapshot,
@@ -862,6 +872,7 @@ export default function App() {
   }
   async function checkPreflight(providerId = executionProvider) {
     if (!project) return;
+    if (hardwareHold?.projectId === project.projectId) throw new Error(hardwareHold.reason);
     const sequence = ++preflightRequestSequence.current,
       loadSequence = projectLoadSequence.current;
     const current = await api<Project>(
@@ -916,6 +927,7 @@ export default function App() {
   async function start() {
     if (!preflight || preflight.status !== "ready" || !project) return;
     if (startBlocked(project.projectId)) throw new Error(unresolvedStartReason);
+    if (hardwareHold?.projectId === project.projectId) throw new Error(hardwareHold.reason);
     const pending: PendingStart = {
       key: startKey.current,
       projectId: project.projectId,
@@ -1803,16 +1815,72 @@ export default function App() {
                     }
                   />
                 ) : view === "Deployment" ? (
-                  <DeploymentComposer
-                    project={project}
-                    projection={projection}
-                    providers={providers}
-                    providerId={executionProvider}
-                    selection={executionSelection}
-                    onSelection={chooseExecution}
-                    onCommitted={commitProjectRevision}
-                    doAction={doAction}
-                  />
+                  <>
+                    {hardwareProfile && (
+                      <HardwareVerificationPanel
+                        project={project}
+                        catalog={catalog}
+                        capabilities={capabilities}
+                        sourceOpen={modal === "source"}
+                        hold={hardwareHold}
+                        doAction={doAction}
+                        refreshCapabilities={async () => {
+                          const value = await api<Data>("/capabilities");
+                          setCapabilities(value);
+                          return value;
+                        }}
+                        isCurrent={(projectId) =>
+                          selectedProjectRef.current === projectId &&
+                          projectLoadSequence.current === renderedLoadSequence
+                        }
+                        beginApply={(projectId) => {
+                          preflightRequestSequence.current++;
+                          setPreflight(null);
+                          setHardwareHold({
+                            projectId,
+                            state: "applying",
+                            reason: "An enrolled build is being applied; preflight and start are paused.",
+                          });
+                        }}
+                        commitRevision={(saved) => {
+                          commitProjectRevision(saved);
+                          const current = latestProject.current;
+                          return (
+                            current?.projectId === saved.projectId &&
+                            current.revision === saved.revision
+                          );
+                        }}
+                        finishApply={(projectId, outcome, candidate) =>
+                          setHardwareHold(
+                            outcome === "incomplete"
+                              ? {
+                                  projectId,
+                                  state: "incomplete",
+                                  reason:
+                                    "Source update incomplete; reload and compare. One, both or neither document may have been saved.",
+                                  candidate,
+                                }
+                              : null,
+                          )
+                        }
+                        reloadProject={async (projectId) => {
+                          const loaded = await loadProject(projectId);
+                          if (loaded) setHardwareHold((hold) => (hold?.projectId === projectId ? null : hold));
+                          return loaded;
+                        }}
+                      />
+                    )}
+                    <DeploymentComposer
+                      project={project}
+                      projection={projection}
+                      providers={providers}
+                      providerId={executionProvider}
+                      selection={executionSelection}
+                      onSelection={chooseExecution}
+                      onCommitted={commitProjectRevision}
+                      doAction={doAction}
+                    />
+                  </>
                 ) : view === "Experiments" ? (
                   <ExperimentsView
                     provider={providers.find(p => p.providerId === executionProvider)}
@@ -1855,6 +1923,7 @@ export default function App() {
                     doAction={doAction}
                     onRunUpdated={runUpdated}
                     onRun={checkPreflight}
+                    hardwareResult={hardwareResultSupported(run, providers)}
                     rerunEnabled={Boolean(
                       capabilities.supportedOperations?.includes("rerun") &&
                         providers.some((provider) =>

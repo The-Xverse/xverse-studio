@@ -243,8 +243,9 @@ def test_launcher_prepares_a_private_root_and_holds_it_before_application(
         root.mkdir(mode=0o755)
     observed = []
 
-    def checked(args, path, parser):
+    def checked(args, path, parser, owned):
         assert path == root
+        assert owned is not None
         if os.name != "nt":
             assert root.stat().st_mode & 0o777 == 0o700
         with pytest.raises(RootOwnedError):

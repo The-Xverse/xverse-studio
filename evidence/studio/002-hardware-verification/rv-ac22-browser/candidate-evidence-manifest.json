@@ -1,0 +1,685 @@
+{
+ "schemaVersion": "1.0",
+ "title": "RV-AC22 exact-pair browser clause under the A-002 E1+E2 gate",
+ "status": "set 2 counts: SDK selection 128 passed; Linux browser selection 67 passed + 10 pre-existing failures (identical at base 00569aa); hardware/frozen-rerun/probe specs all passed; set 1 void; no aggregate case closed; no user acceptance",
+ "repositories": {
+  "xverse-studio": {
+   "revision": "9baece30caf1e6fd34b3ccf98ce337ba60d9beb5",
+   "specsEvidenceOnlyDescendantOf": "18e26bcb",
+   "dirty": false
+  },
+  "xverse-platform": {
+   "revision": "c3b6d765190b357cbf5cfb565c5c6e35c3025363",
+   "specsOnlyDescendantOf": "6b8c536715af8a978615fcfba9638855fc137e21",
+   "dirty": false
+  }
+ },
+ "requirements": [
+  "RV-FR-016"
+ ],
+ "tasks": [
+  "STV-T010"
+ ],
+ "acceptanceContributions": [
+  "RV-AC22"
+ ],
+ "hostReservation": {
+  "created": "2026-11-29T13:35:55Z",
+  "removed": "2026-11-29T14:36:12Z"
+ },
+ "sets": {
+  "set1": {
+   "gate": {
+    "set": 1,
+    "samples": 173,
+    "maxLoad1": 17.11,
+    "voidAbove": 8.0,
+    "void": true,
+    "loadLogSha256": "sha256:748aa732f6fa0d62ebdbf683351828a8aa84a6b16f8f9173256b224bfc1f39c1",
+    "exits": {
+     "b0-sdk-selection": "0",
+     "c0-build": "0",
+     "c1-linux-selection": "1",
+     "c2-hardware-verification": "0",
+     "c3-hardware-artifacts": "0",
+     "c4-hardware-comparison": "0",
+     "c5-frozen-rerun": "0",
+     "c6-hardware-rerun-probe": "0"
+    }
+   },
+   "commands": [
+    {
+     "id": "b0-sdk-selection",
+     "argv": [
+      "<platform-venv>/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "--junitxml=<scratch>-sr/browser/set1/tmp/b0.xml",
+      "tests/maestro_public/test_inspection.py::test_public_receipt_keeps_exact_input_and_plan_identity_and_never_grants_runtime",
+      "tests/maestro_public/test_inspection.py::test_changed_expected_identity_rejects_before_execution",
+      "tests/maestro_public/test_inspection.py::test_unknown_or_incompatible_host_target_does_not_gain_authority",
+      "tests/maestro_public/test_inspection.py::test_imported_executable_text_is_invalid_xdl_not_an_instruction",
+      "tests/maestro_public/test_inspection.py::test_schema_replacement_is_detected_before_compile",
+      "tests/maestro_public/test_inspection.py::test_submission_bounds_and_duplicate_names_reject",
+      "tests/maestro_public/test_inspection.py::test_explicit_selection_cannot_drift_from_compiled_inputs",
+      "tests/maestro_public/test_inspection.py::test_static_inspection_never_dispatches_or_opens_evidence_writer",
+      "tests/maestro_public/test_inspection.py::test_compiler_io_fault_does_not_expose_private_host_details",
+      "tests/maestro_public/test_inspection.py::test_installed_cli_and_public_inspection_agree_on_effective_identities",
+      "tests/maestro_public/test_admission.py::test_effective_documents_are_independently_compiled_without_runtime_authority",
+      "tests/maestro_public/test_admission.py::test_preset_generating_different_xdl_cannot_echo_its_way_to_admission",
+      "tests/maestro_public/test_admission.py::test_missing_changed_or_duplicate_host_provider_rejects",
+      "tests/maestro_public/test_admission.py::test_provider_configuration_and_registry_bounds_are_checked",
+      "tests/maestro_public/test_admission.py::test_malformed_provider_identity_has_a_stable_public_error",
+      "tests/maestro_public/test_planning.py::test_phase_order_is_dependency_derived_and_permutation_stable",
+      "tests/maestro_public/test_planning.py::test_invalid_expansion_cannot_become_a_runtime_graph",
+      "tests/maestro_public/test_planning.py::test_phase_time_budget_must_be_finite_and_bounded",
+      "tests/maestro_public/test_planning.py::test_permission_is_exact_and_expiring_but_does_not_dispatch",
+      "tests/maestro_public/test_planning.py::test_permission_is_not_physical_or_private_runtime_authority",
+      "tests/maestro_public/test_planning.py::test_nonlocal_or_physical_declarations_cannot_use_simulation_grant",
+      "tests/maestro_public/test_runtime.py::test_actual_child_consumes_frozen_edited_inputs_and_argus_retains_identity",
+      "tests/maestro_public/test_runtime.py::test_partial_launch_and_failed_readiness_clean_actual_owned_child",
+      "tests/maestro_public/test_runtime.py::test_missing_or_expired_permit_and_stale_configuration_have_zero_dispatch",
+      "tests/maestro_public/test_runtime.py::test_conflicts_and_versions_do_not_dispatch_or_stop_again",
+      "tests/maestro_public/test_runtime.py::test_recovery_reports_unknown_without_replaying_or_signaling",
+      "tests/maestro_public/test_runtime.py::test_unknown_cleanup_does_not_claim_stopped_and_can_never_signal_by_pid",
+      "tests/maestro_public/test_runtime.py::test_argus_open_failure_prevents_effects",
+      "tests/maestro_public/test_runtime.py::test_single_root_owner_and_installation_change_fail_before_effects",
+      "tests/maestro_public/test_runtime.py::test_writer_fsync_failure_after_launch_still_releases_child_and_stays_failed",
+      "tests/maestro_public/test_runtime.py::test_kernel_handle_acquisition_failure_retains_partial_child_as_unknown",
+      "tests/maestro_public/test_runtime.py::test_changed_birth_witness_never_sends_a_signal",
+      "tests/maestro_public/test_runtime.py::test_read_is_inert_and_runtime_observation_detects_actual_exit",
+      "tests/maestro_public/test_runtime.py::test_permit_expiry_triggers_owned_cleanup_without_a_browser",
+      "tests/maestro_public/test_runtime.py::test_stop_during_launch_never_advances_to_running_or_replays",
+      "tests/maestro_public/test_runtime.py::test_root_replacement_keeps_cleanup_and_evidence_in_original_directory",
+      "tests/maestro_public/test_runtime.py::test_damaged_claim_and_malformed_registry_have_stable_errors",
+      "tests/maestro_public/test_runtime.py::test_aggregate_cleanup_deadline_retains_unknown_instead_of_false_release",
+      "tests/maestro_public/test_runtime.py::test_runtime_grant_is_bound_to_actual_root_and_environment",
+      "tests/maestro_public/test_runtime.py::test_changed_installed_command_is_stale_even_when_provider_code_and_xdl_match",
+      "tests/maestro_public/test_runtime.py::test_unexpected_host_provider_failure_does_not_expose_private_details",
+      "tests/maestro_public/test_runtime.py::test_interrupted_start_cleans_original_child_before_propagating",
+      "tests/maestro_public/test_multi_element.py::test_actual_multi_element_dependency_and_reverse_rollback",
+      "tests/maestro_public/test_native_exchange.py::test_actual_cpp_exchange_and_original_native_records_share_maestro_argus_identity",
+      "tests/maestro_public/test_native_exchange.py::test_actual_native_observer_pressure_does_not_change_delivery_and_loss_is_original",
+      "tests/maestro_public/test_native_exchange.py::test_another_source_identity_is_not_joined_and_owned_native_child_is_cleaned",
+      "tests/maestro_public/test_native_exchange.py::test_transport_gap_is_separate_from_native_counters_and_blocks_complete_evidence",
+      "tests/maestro_public/test_native_exchange.py::test_same_native_sequence_with_changed_body_conflicts_and_does_not_reimport",
+      "tests/maestro_public/test_native_exchange.py::test_foreign_route_and_malformed_original_projection_reject_without_repair",
+      "tests/maestro_public/test_native_exchange.py::test_undeclared_native_clock_is_rejected_before_record_import",
+      "tests/maestro_public/test_native_exchange.py::test_native_import_io_failure_after_records_does_not_block_actual_owned_cleanup",
+      "tests/maestro_public/test_native_exchange.py::test_native_batch_input_limits_have_stable_errors_without_runtime",
+      "tests/maestro_public/test_native_exchange.py::test_unknown_upstream_cause_remains_absent_without_run_level_substitution",
+      "tests/maestro_public/test_native_exchange.py::test_foreign_input_producer_cannot_be_relabelled_as_original_native_evidence",
+      "tests/maestro_public/test_native_exchange.py::test_actual_native_partial_start_retains_unknown_child_until_original_owner_reconciles",
+      "tests/maestro_public/test_recovery.py::test_actual_released_predecessor_retirement_preserves_source_and_allows_distinct_new_run",
+      "tests/maestro_public/test_recovery.py::test_actual_failed_start_and_failed_writer_are_eligible_only_after_compensation",
+      "tests/maestro_public/test_recovery.py::test_unknown_cleanup_cannot_be_retired",
+      "tests/maestro_public/test_recovery.py::test_wrong_or_expired_permit_has_zero_effects",
+      "tests/maestro_public/test_recovery.py::test_forged_inspection_and_changed_source_fail_before_receipt",
+      "tests/maestro_public/test_recovery.py::test_changed_evidence_invalidates_retirement_and_start",
+      "tests/maestro_public/test_recovery.py::test_live_owner_and_busy_operations_do_not_produce_retirement",
+      "tests/maestro_public/test_recovery.py::test_actual_concurrent_root_owner_cannot_be_opened",
+      "tests/maestro_public/test_recovery.py::test_unconfigured_recovery_does_not_weaken_default_fence",
+      "tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation",
+      "tests/maestro_public/test_recovery.py::test_actual_cancel_during_acquisition_keeps_failed_writer_and_explicit_release",
+      "tests/maestro_public/test_recovery.py::test_interrupted_publication_leaves_no_receipt_and_retry_is_safe",
+      "tests/maestro_public/test_recovery.py::test_receipt_corruption_cannot_authorize_new_start",
+      "tests/maestro_public/test_recovery.py::test_declared_installation_change_does_not_reuse_existing_receipt",
+      "tests/maestro_public/test_recovery.py::test_failed_root_fsync_retry_repeats_durability_step",
+      "tests/maestro_public/test_recovery.py::test_altered_persisted_grant_is_rejected_even_with_recomputed_receipt_digest",
+      "tests/maestro_public/test_recovery.py::test_unknown_claim_fields_do_not_become_recovery_authority",
+      "tests/maestro_public/test_recovery.py::test_actual_cpp_observer_loss_does_not_replace_released_lifecycle_evidence",
+      "tests/maestro_public/test_recovery.py::test_invalid_host_grants_cannot_create_a_retirement",
+      "tests/maestro_public/test_recovery.py::test_corrupt_or_open_original_source_is_not_eligible",
+      "tests/maestro_public/test_recovery.py::test_source_change_during_publication_is_not_accepted",
+      "tests/maestro_public/test_recovery.py::test_reader_budget_is_enforced_before_public_reader",
+      "tests/maestro_public/test_recovery.py::test_deeply_corrupt_receipt_has_a_stable_refusal"
+     ],
+     "workingDirectory": "<platform>",
+     "times": {
+      "startedAt": "2026-11-29T13:39:07Z",
+      "finishedAt": "2026-11-29T13:41:07Z",
+      "timedOut": false
+     },
+     "exitCode": 0,
+     "console": {
+      "retained": {
+       "sha256": "sha256:ddb08ef18fc52590b0eb0f668aad9c71ba9dba2beaf360e132252d3f7fdf91c1",
+       "sizeBytes": 253
+      },
+      "original": {
+       "sha256": "sha256:4bbf9156dc0bc5ae58373bb5cc8f6dd6eae1ba27bf69cfeafdaa66a435e85ef7",
+       "sizeBytes": 357
+      }
+     }
+    },
+    {
+     "id": "c0-build",
+     "argv": [
+      "npm",
+      "run",
+      "build"
+     ],
+     "workingDirectory": "<studio>",
+     "times": {
+      "startedAt": "2026-11-29T13:41:07Z",
+      "finishedAt": "2026-11-29T13:41:14Z",
+      "timedOut": false
+     },
+     "exitCode": 0,
+     "console": {
+      "retained": {
+       "sha256": "sha256:ed948740009d5c35436e1351bc8bdc43fd7d11052972ce3495c59e469364c816",
+       "sizeBytes": 1246
+      },
+      "original": {
+       "sha256": "sha256:ed948740009d5c35436e1351bc8bdc43fd7d11052972ce3495c59e469364c816",
+       "sizeBytes": 1246
+      }
+     }
+    },
+    {
+     "id": "c1-linux-selection",
+     "argv": [
+      "npm",
+      "run",
+      "test:e2e",
+      "--",
+      "tests/e2e/readiness-contract.spec.ts",
+      "tests/e2e/run-startup-outcomes.spec.ts",
+      "tests/e2e/run-reconnect.spec.ts",
+      "tests/e2e/frozen-input-inspection.spec.ts",
+      "tests/e2e/recorded-comparison.spec.ts",
+      "tests/e2e/platform-live-follow.spec.ts"
+     ],
+     "workingDirectory": "<studio>",
+     "times": {
+      "startedAt": "2026-11-29T13:41:15Z",
+      "finishedAt": "2026-11-29T13:56:37Z",
+      "timedOut": false
+     },
+     "exitCode": 1,
+     "console": {
+      "retained": {
+       "sha256": "sha256:df76ceee7065ca10b4c1f1d0d0d714106dc2171b64f34e7847ad0362d79a293f",
+       "sizeBytes": 31961
+      },
+      "original": {
+       "sha256": "sha256:5afd8c8d86a311e74c6f153c27a204d536e61148ae71a20cb1d80562a502ec8b",
+       "sizeBytes": 33051
+      }
+     }
+    },
+    {
+     "id": "c2-hardware-verification",
+     "argv": [
+      "npm",
+      "run",
+      "test:e2e",
+      "--",
+      "tests/e2e/hardware-verification.spec.ts"
+     ],
+     "workingDirectory": "<studio>",
+     "times": {
+      "startedAt": "2026-11-29T13:56:37Z",
+      "finishedAt": "2026-11-29T13:59:12Z",
+      "timedOut": false
+     },
+     "exitCode": 0,
+     "console": {
+      "retained": {
+       "sha256": "sha256:32e53f15b006bede70e3d18269e63dd2db8098a58fe8ee4cded59899ac5fa7db",
+       "sizeBytes": 2325
+      },
+      "original": {
+       "sha256": "sha256:32e53f15b006bede70e3d18269e63dd2db8098a58fe8ee4cded59899ac5fa7db",
+       "sizeBytes": 2325
+      }
+     }
+    },
+    {
+     "id": "c3-hardware-artifacts",
+     "argv": [
+      "npm",
+      "run",
+      "test:e2e",
+      "--",
+      "tests/e2e/hardware-artifacts.spec.ts"
+     ],
+     "workingDirectory": "<studio>",
+     "times": {
+      "startedAt": "2026-11-29T13:59:12Z",
+      "finishedAt": "2026-11-29T14:00:18Z",
+      "timedOut": false
+     },
+     "exitCode": 0,
+     "console": {
+      "retained": {
+       "sha256": "sha256:6f80457b4f0db8a751d14b7a9e64e06d886fcc53fba1b6a2ae3b6123e2a8c916",
+       "sizeBytes": 786
+      },
+      "original": {
+       "sha256": "sha256:6f80457b4f0db8a751d14b7a9e64e06d886fcc53fba1b6a2ae3b6123e2a8c916",
+       "sizeBytes": 786
+      }
+     }
+    },
+    {
+     "id": "c4-hardware-comparison",
+     "argv": [
+      "npm",
+      "run",
+      "test:e2e",
+      "--",
+      "tests/e2e/hardware-comparison.spec.ts"
+     ],
+     "workingDirectory": "<studio>",
+     "times": {
+      "startedAt": "2026-11-29T14:00:18Z",
+      "finishedAt": "2026-11-29T14:01:00Z",
+      "timedOut": false
+     },
+     "exitCode": 0,
+     "console": {
+      "retained": {
+       "sha256": "sha256:f281c25f5ba9ff45930e749b8deb14f2809de19b5f1797dc553a64b0063c5688",
+       "sizeBytes": 918
+      },
+      "original": {
+       "sha256": "sha256:f281c25f5ba9ff45930e749b8deb14f2809de19b5f1797dc553a64b0063c5688",
+       "sizeBytes": 918
+      }
+     }
+    },
+    {
+     "id": "c5-frozen-rerun",
+     "argv": [
+      "npm",
+      "run",
+      "test:e2e",
+      "--",
+      "tests/e2e/frozen-rerun-acknowledgements.spec.ts",
+      "tests/e2e/frozen-rerun-completion.spec.ts",
+      "tests/e2e/frozen-rerun-receipt-guards.spec.ts",
+      "tests/e2e/frozen-rerun-rejections.spec.ts"
+     ],
+     "workingDirectory": "<studio>",
+     "times": {
+      "startedAt": "2026-11-29T14:01:01Z",
+      "finishedAt": "2026-11-29T14:07:45Z",
+      "timedOut": false
+     },
+     "exitCode": 0,
+     "console": {
+      "retained": {
+       "sha256": "sha256:58038fa2e655cc3604dcf7788a328d495d350df4c6cfd7508537a57558deb3b3",
+       "sizeBytes": 4834
+      },
+      "original": {
+       "sha256": "sha256:58038fa2e655cc3604dcf7788a328d495d350df4c6cfd7508537a57558deb3b3",
+       "sizeBytes": 4834
+      }
+     }
+    },
+    {
+     "id": "c6-hardware-rerun-probe",
+     "argv": [
+      "npx",
+      "playwright",
+      "test",
+      "-c",
+      "evidence/studio/002-hardware-verification/stv-t009/probe/playwright.config.ts"
+     ],
+     "workingDirectory": "<studio>",
+     "times": {
+      "startedAt": "2026-11-29T14:07:45Z",
+      "finishedAt": "2026-11-29T14:08:06Z",
+      "timedOut": false
+     },
+     "exitCode": 0,
+     "console": {
+      "retained": {
+       "sha256": "sha256:3181e43201f441afea4142fbfa9187bb78f79fbff879b07c3fed3800aae6b0df",
+       "sizeBytes": 381
+      },
+      "original": {
+       "sha256": "sha256:3181e43201f441afea4142fbfa9187bb78f79fbff879b07c3fed3800aae6b0df",
+       "sizeBytes": 381
+      }
+     }
+    }
+   ]
+  },
+  "set2": {
+   "gate": {
+    "set": 2,
+    "samples": 168,
+    "maxLoad1": 4.76,
+    "voidAbove": 8.0,
+    "void": false,
+    "loadLogSha256": "sha256:abdf3d2c6f66242084e1bfadd38d275f63863b3f4ea22ca575af9a1d1a50f453",
+    "exits": {
+     "b0-sdk-selection": "0",
+     "c0-build": "0",
+     "c1-linux-selection": "1",
+     "c2-hardware-verification": "0",
+     "c3-hardware-artifacts": "0",
+     "c4-hardware-comparison": "0",
+     "c5-frozen-rerun": "0",
+     "c6-hardware-rerun-probe": "0"
+    }
+   },
+   "commands": [
+    {
+     "id": "b0-sdk-selection",
+     "argv": [
+      "<platform-venv>/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "--junitxml=<scratch>-sr/browser/set2/tmp/b0.xml",
+      "tests/maestro_public/test_inspection.py::test_public_receipt_keeps_exact_input_and_plan_identity_and_never_grants_runtime",
+      "tests/maestro_public/test_inspection.py::test_changed_expected_identity_rejects_before_execution",
+      "tests/maestro_public/test_inspection.py::test_unknown_or_incompatible_host_target_does_not_gain_authority",
+      "tests/maestro_public/test_inspection.py::test_imported_executable_text_is_invalid_xdl_not_an_instruction",
+      "tests/maestro_public/test_inspection.py::test_schema_replacement_is_detected_before_compile",
+      "tests/maestro_public/test_inspection.py::test_submission_bounds_and_duplicate_names_reject",
+      "tests/maestro_public/test_inspection.py::test_explicit_selection_cannot_drift_from_compiled_inputs",
+      "tests/maestro_public/test_inspection.py::test_static_inspection_never_dispatches_or_opens_evidence_writer",
+      "tests/maestro_public/test_inspection.py::test_compiler_io_fault_does_not_expose_private_host_details",
+      "tests/maestro_public/test_inspection.py::test_installed_cli_and_public_inspection_agree_on_effective_identities",
+      "tests/maestro_public/test_admission.py::test_effective_documents_are_independently_compiled_without_runtime_authority",
+      "tests/maestro_public/test_admission.py::test_preset_generating_different_xdl_cannot_echo_its_way_to_admission",
+      "tests/maestro_public/test_admission.py::test_missing_changed_or_duplicate_host_provider_rejects",
+      "tests/maestro_public/test_admission.py::test_provider_configuration_and_registry_bounds_are_checked",
+      "tests/maestro_public/test_admission.py::test_malformed_provider_identity_has_a_stable_public_error",
+      "tests/maestro_public/test_planning.py::test_phase_order_is_dependency_derived_and_permutation_stable",
+      "tests/maestro_public/test_planning.py::test_invalid_expansion_cannot_become_a_runtime_graph",
+      "tests/maestro_public/test_planning.py::test_phase_time_budget_must_be_finite_and_bounded",
+      "tests/maestro_public/test_planning.py::test_permission_is_exact_and_expiring_but_does_not_dispatch",
+      "tests/maestro_public/test_planning.py::test_permission_is_not_physical_or_private_runtime_authority",
+      "tests/maestro_public/test_planning.py::test_nonlocal_or_physical_declarations_cannot_use_simulation_grant",
+      "tests/maestro_public/test_runtime.py::test_actual_child_consumes_frozen_edited_inputs_and_argus_retains_identity",
+      "tests/maestro_public/test_runtime.py::test_partial_launch_and_failed_readiness_clean_actual_owned_child",
+      "tests/maestro_public/test_runtime.py::test_missing_or_expired_permit_and_stale_configuration_have_zero_dispatch",
+      "tests/maestro_public/test_runtime.py::test_conflicts_and_versions_do_not_dispatch_or_stop_again",
+      "tests/maestro_public/test_runtime.py::test_recovery_reports_unknown_without_replaying_or_signaling",
+      "tests/maestro_public/test_runtime.py::test_unknown_cleanup_does_not_claim_stopped_and_can_never_signal_by_pid",
+      "tests/maestro_public/test_runtime.py::test_argus_open_failure_prevents_effects",
+      "tests/maestro_public/test_runtime.py::test_single_root_owner_and_installation_change_fail_before_effects",
+      "tests/maestro_public/test_runtime.py::test_writer_fsync_failure_after_launch_still_releases_child_and_stays_failed",
+      "tests/maestro_public/test_runtime.py::test_kernel_handle_acquisition_failure_retains_partial_child_as_unknown",
+      "tests/maestro_public/test_runtime.py::test_changed_birth_witness_never_sends_a_signal",
+      "tests/maestro_public/test_runtime.py::test_read_is_inert_and_runtime_observation_detects_actual_exit",
+      "tests/maestro_public/test_runtime.py::test_permit_expiry_triggers_owned_cleanup_without_a_browser",
+      "tests/maestro_public/test_runtime.py::test_stop_during_launch_never_advances_to_running_or_replays",
+      "tests/maestro_public/test_runtime.py::test_root_replacement_keeps_cleanup_and_evidence_in_original_directory",
+      "tests/maestro_public/test_runtime.py::test_damaged_claim_and_malformed_registry_have_stable_errors",
+      "tests/maestro_public/test_runtime.py::test_aggregate_cleanup_deadline_retains_unknown_instead_of_false_release",
+      "tests/maestro_public/test_runtime.py::test_runtime_grant_is_bound_to_actual_root_and_environment",
+      "tests/maestro_public/test_runtime.py::test_changed_installed_command_is_stale_even_when_provider_code_and_xdl_match",
+      "tests/maestro_public/test_runtime.py::test_unexpected_host_provider_failure_does_not_expose_private_details",
+      "tests/maestro_public/test_runtime.py::test_interrupted_start_cleans_original_child_before_propagating",
+      "tests/maestro_public/test_multi_element.py::test_actual_multi_element_dependency_and_reverse_rollback",
+      "tests/maestro_public/test_native_exchange.py::test_actual_cpp_exchange_and_original_native_records_share_maestro_argus_identity",
+      "tests/maestro_public/test_native_exchange.py::test_actual_native_observer_pressure_does_not_change_delivery_and_loss_is_original",
+      "tests/maestro_public/test_native_exchange.py::test_another_source_identity_is_not_joined_and_owned_native_child_is_cleaned",
+      "tests/maestro_public/test_native_exchange.py::test_transport_gap_is_separate_from_native_counters_and_blocks_complete_evidence",
+      "tests/maestro_public/test_native_exchange.py::test_same_native_sequence_with_changed_body_conflicts_and_does_not_reimport",
+      "tests/maestro_public/test_native_exchange.py::test_foreign_route_and_malformed_original_projection_reject_without_repair",
+      "tests/maestro_public/test_native_exchange.py::test_undeclared_native_clock_is_rejected_before_record_import",
+      "tests/maestro_public/test_native_exchange.py::test_native_import_io_failure_after_records_does_not_block_actual_owned_cleanup",
+      "tests/maestro_public/test_native_exchange.py::test_native_batch_input_limits_have_stable_errors_without_runtime",
+      "tests/maestro_public/test_native_exchange.py::test_unknown_upstream_cause_remains_absent_without_run_level_substitution",
+      "tests/maestro_public/test_native_exchange.py::test_foreign_input_producer_cannot_be_relabelled_as_original_native_evidence",
+      "tests/maestro_public/test_native_exchange.py::test_actual_native_partial_start_retains_unknown_child_until_original_owner_reconciles",
+      "tests/maestro_public/test_recovery.py::test_actual_released_predecessor_retirement_preserves_source_and_allows_distinct_new_run",
+      "tests/maestro_public/test_recovery.py::test_actual_failed_start_and_failed_writer_are_eligible_only_after_compensation",
+      "tests/maestro_public/test_recovery.py::test_unknown_cleanup_cannot_be_retired",
+      "tests/maestro_public/test_recovery.py::test_wrong_or_expired_permit_has_zero_effects",
+      "tests/maestro_public/test_recovery.py::test_forged_inspection_and_changed_source_fail_before_receipt",
+      "tests/maestro_public/test_recovery.py::test_changed_evidence_invalidates_retirement_and_start",
+      "tests/maestro_public/test_recovery.py::test_live_owner_and_busy_operations_do_not_produce_retirement",
+      "tests/maestro_public/test_recovery.py::test_actual_concurrent_root_owner_cannot_be_opened",
+      "tests/maestro_public/test_recovery.py::test_unconfigured_recovery_does_not_weaken_default_fence",
+      "tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation",
+      "tests/maestro_public/test_recovery.py::test_actual_cancel_during_acquisition_keeps_failed_writer_and_explicit_release",
+      "tests/maestro_public/test_recovery.py::test_interrupted_publication_leaves_no_receipt_and_retry_is_safe",
+      "tests/maestro_public/test_recovery.py::test_receipt_corruption_cannot_authorize_new_start",
+      "tests/maestro_public/test_recovery.py::test_declared_installation_change_does_not_reuse_existing_receipt",
+      "tests/maestro_public/test_recovery.py::test_failed_root_fsync_retry_repeats_durability_step",
+      "tests/maestro_public/test_recovery.py::test_altered_persisted_grant_is_rejected_even_with_recomputed_receipt_digest",
+      "tests/maestro_public/test_recovery.py::test_unknown_claim_fields_do_not_become_recovery_authority",
+      "tests/maestro_public/test_recovery.py::test_actual_cpp_observer_loss_does_not_replace_released_lifecycle_evidence",
+      "tests/maestro_public/test_recovery.py::test_invalid_host_grants_cannot_create_a_retirement",
+      "tests/maestro_public/test_recovery.py::test_corrupt_or_open_original_source_is_not_eligible",
+      "tests/maestro_public/test_recovery.py::test_source_change_during_publication_is_not_accepted",
+      "tests/maestro_public/test_recovery.py::test_reader_budget_is_enforced_before_public_reader",
+      "tests/maestro_public/test_recovery.py::test_deeply_corrupt_receipt_has_a_stable_refusal"
+     ],
+     "workingDirectory": "<platform>",
+     "times": {
+      "startedAt": "2026-11-29T14:08:07Z",
+      "finishedAt": "2026-11-29T14:10:04Z",
+      "timedOut": false
+     },
+     "exitCode": 0,
+     "console": {
+      "retained": {
+       "sha256": "sha256:df9e338f0168411fe2b59da849df2959a28b0be1ffb324501f54e29125bb0e34",
+       "sizeBytes": 253
+      },
+      "original": {
+       "sha256": "sha256:996681108596e622a60b2eea37811501e6a0fe20df52f94bbfe4dc400a15bb06",
+       "sizeBytes": 357
+      }
+     }
+    },
+    {
+     "id": "c0-build",
+     "argv": [
+      "npm",
+      "run",
+      "build"
+     ],
+     "workingDirectory": "<studio>",
+     "times": {
+      "startedAt": "2026-11-29T14:10:04Z",
+      "finishedAt": "2026-11-29T14:10:11Z",
+      "timedOut": false
+     },
+     "exitCode": 0,
+     "console": {
+      "retained": {
+       "sha256": "sha256:ef545c990f75657278c4618dcff1ec70160350500869686365fb985525386f0f",
+       "sizeBytes": 1246
+      },
+      "original": {
+       "sha256": "sha256:ef545c990f75657278c4618dcff1ec70160350500869686365fb985525386f0f",
+       "sizeBytes": 1246
+      }
+     }
+    },
+    {
+     "id": "c1-linux-selection",
+     "argv": [
+      "npm",
+      "run",
+      "test:e2e",
+      "--",
+      "tests/e2e/readiness-contract.spec.ts",
+      "tests/e2e/run-startup-outcomes.spec.ts",
+      "tests/e2e/run-reconnect.spec.ts",
+      "tests/e2e/frozen-input-inspection.spec.ts",
+      "tests/e2e/recorded-comparison.spec.ts",
+      "tests/e2e/platform-live-follow.spec.ts"
+     ],
+     "workingDirectory": "<studio>",
+     "times": {
+      "startedAt": "2026-11-29T14:10:12Z",
+      "finishedAt": "2026-11-29T14:24:55Z",
+      "timedOut": false
+     },
+     "exitCode": 1,
+     "console": {
+      "retained": {
+       "sha256": "sha256:8d41043ef93ff7056598b14b1da172966fb982d4b7234cfbce6aa687bdf86434",
+       "sizeBytes": 31943
+      },
+      "original": {
+       "sha256": "sha256:650acfea341810b4faa5416435a492db8db2ad888986bcbc43ae4b725bc02d13",
+       "sizeBytes": 33033
+      }
+     }
+    },
+    {
+     "id": "c2-hardware-verification",
+     "argv": [
+      "npm",
+      "run",
+      "test:e2e",
+      "--",
+      "tests/e2e/hardware-verification.spec.ts"
+     ],
+     "workingDirectory": "<studio>",
+     "times": {
+      "startedAt": "2026-11-29T14:24:55Z",
+      "finishedAt": "2026-11-29T14:27:33Z",
+      "timedOut": false
+     },
+     "exitCode": 0,
+     "console": {
+      "retained": {
+       "sha256": "sha256:fc7d9a12640ca969482341d720dc0f60f225f8d192859ea79b6b42105effe4c9",
+       "sizeBytes": 2325
+      },
+      "original": {
+       "sha256": "sha256:fc7d9a12640ca969482341d720dc0f60f225f8d192859ea79b6b42105effe4c9",
+       "sizeBytes": 2325
+      }
+     }
+    },
+    {
+     "id": "c3-hardware-artifacts",
+     "argv": [
+      "npm",
+      "run",
+      "test:e2e",
+      "--",
+      "tests/e2e/hardware-artifacts.spec.ts"
+     ],
+     "workingDirectory": "<studio>",
+     "times": {
+      "startedAt": "2026-11-29T14:27:33Z",
+      "finishedAt": "2026-11-29T14:28:29Z",
+      "timedOut": false
+     },
+     "exitCode": 0,
+     "console": {
+      "retained": {
+       "sha256": "sha256:a56a949b2c2433ea40d8536535108c92694e7eb1da6ba7257360086c2fca840c",
+       "sizeBytes": 787
+      },
+      "original": {
+       "sha256": "sha256:a56a949b2c2433ea40d8536535108c92694e7eb1da6ba7257360086c2fca840c",
+       "sizeBytes": 787
+      }
+     }
+    },
+    {
+     "id": "c4-hardware-comparison",
+     "argv": [
+      "npm",
+      "run",
+      "test:e2e",
+      "--",
+      "tests/e2e/hardware-comparison.spec.ts"
+     ],
+     "workingDirectory": "<studio>",
+     "times": {
+      "startedAt": "2026-11-29T14:28:29Z",
+      "finishedAt": "2026-11-29T14:29:09Z",
+      "timedOut": false
+     },
+     "exitCode": 0,
+     "console": {
+      "retained": {
+       "sha256": "sha256:5da41d43edf03652ccbf49458112df4e381157c48f97910c418c874b3c45a1c1",
+       "sizeBytes": 918
+      },
+      "original": {
+       "sha256": "sha256:5da41d43edf03652ccbf49458112df4e381157c48f97910c418c874b3c45a1c1",
+       "sizeBytes": 918
+      }
+     }
+    },
+    {
+     "id": "c5-frozen-rerun",
+     "argv": [
+      "npm",
+      "run",
+      "test:e2e",
+      "--",
+      "tests/e2e/frozen-rerun-acknowledgements.spec.ts",
+      "tests/e2e/frozen-rerun-completion.spec.ts",
+      "tests/e2e/frozen-rerun-receipt-guards.spec.ts",
+      "tests/e2e/frozen-rerun-rejections.spec.ts"
+     ],
+     "workingDirectory": "<studio>",
+     "times": {
+      "startedAt": "2026-11-29T14:29:10Z",
+      "finishedAt": "2026-11-29T14:35:48Z",
+      "timedOut": false
+     },
+     "exitCode": 0,
+     "console": {
+      "retained": {
+       "sha256": "sha256:1042c677f97947c48554aac4a9da028e4528e9abe8b8764f76346fec68f1ebbb",
+       "sizeBytes": 4832
+      },
+      "original": {
+       "sha256": "sha256:1042c677f97947c48554aac4a9da028e4528e9abe8b8764f76346fec68f1ebbb",
+       "sizeBytes": 4832
+      }
+     }
+    },
+    {
+     "id": "c6-hardware-rerun-probe",
+     "argv": [
+      "npx",
+      "playwright",
+      "test",
+      "-c",
+      "evidence/studio/002-hardware-verification/stv-t009/probe/playwright.config.ts"
+     ],
+     "workingDirectory": "<studio>",
+     "times": {
+      "startedAt": "2026-11-29T14:35:48Z",
+      "finishedAt": "2026-11-29T14:36:12Z",
+      "timedOut": false
+     },
+     "exitCode": 0,
+     "console": {
+      "retained": {
+       "sha256": "sha256:94d5c879a9ee912ee07656e2e43c4553337edeabe6956756f9268b8c6108062b",
+       "sizeBytes": 381
+      },
+      "original": {
+       "sha256": "sha256:94d5c879a9ee912ee07656e2e43c4553337edeabe6956756f9268b8c6108062b",
+       "sizeBytes": 381
+      }
+     }
+    }
+   ]
+  }
+ },
+ "notRun": [
+  "live Autoverse",
+  "Windows (ADR-0069)"
+ ],
+ "redaction": "scripts/sanitize.py; per-set transform.json; private launcher data roots deleted, never retained"
+}

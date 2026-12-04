@@ -19,7 +19,7 @@ from ruamel.yaml import YAML
 from xverse_studio.providers.registry import descriptors
 from xverse_studio.xdl import MAX_DOCUMENT_BYTES, MAX_DOCUMENTS, PLATFORM_REVISION, XDLAdapter
 from xverse_studio.xdl.examples import (
-    NATIVE_RUNTIME_NAMESPACE, CONNECTIONS_NAMESPACE, DOMAIN_PROFILES, EVALUATION_NAMESPACE, LIVE_NAMESPACE, PROFILE_NAMESPACE, reference_resources,
+    NATIVE_RUNTIME_NAMESPACE, CONNECTIONS_NAMESPACE, DOMAIN_PROFILES, EVALUATION_NAMESPACE, LIVE_NAMESPACE, PROFILE_NAMESPACE, RTL_NAMESPACE, reference_resources,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -87,13 +87,16 @@ def observed_baseline():
                          for name in [PROFILE_NAMESPACE, EVALUATION_NAMESPACE, CONNECTIONS_NAMESPACE]] + [
                           [{"namespace": p["namespace"], "version": p["version"]} for p in DOMAIN_PROFILES],
                           [{"namespace": LIVE_NAMESPACE, "version": profile_versions[LIVE_NAMESPACE]}],
-                          [{"namespace": NATIVE_RUNTIME_NAMESPACE, "version": "1.0.0"}]]
+                          [{"namespace": NATIVE_RUNTIME_NAMESPACE, "version": "1.0.0"}],
+                          [{"namespace": RTL_NAMESPACE, "version": "1.0.0"}]]
+    distribution_root = Path(str(files("xverse_xdl"))).resolve()
     profiles = []
     for index, (path, namespaces) in enumerate(zip(adapter.profile_schema_paths, profile_namespaces, strict=True)):
         path = Path(path)
+        installed = path.resolve().is_relative_to(distribution_root)
         profiles.append({"schemaId": read_json(path)["$id"], "sha256": sha256(path), "profiles": namespaces,
-                         "artifact": "xverse_xdl/profiles/experiment-lite-v0.1.schema.json" if index == 0 else path.relative_to(ROOT).as_posix(),
-                         "origin": "installed_platform_distribution" if index == 0 else "studio_owned",
+                         "artifact": "xverse_xdl/" + path.resolve().relative_to(distribution_root).as_posix() if installed else path.relative_to(ROOT).as_posix(),
+                         "origin": "installed_platform_distribution" if installed else "studio_owned",
                          "scope": "presentation_only" if index == 3 else "offline_schema_admission; execution requires separate provider admission"})
     providers = descriptors()
     if [p["providerId"] for p in providers] != ["studio.reference", "xverse.lite"] or providers[1]["available"] or providers[1]["operations"]:

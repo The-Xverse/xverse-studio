@@ -1,0 +1,384 @@
+
+> xverse-studio-workspace@0.1.0 test:e2e
+> playwright test -c tests/e2e/playwright.config.ts tests/e2e/readiness-contract.spec.ts tests/e2e/run-startup-outcomes.spec.ts tests/e2e/run-reconnect.spec.ts tests/e2e/frozen-input-inspection.spec.ts tests/e2e/recorded-comparison.spec.ts tests/e2e/platform-live-follow.spec.ts
+
+
+Running 77 tests using 1 worker
+
+  ✓   1 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection normal at 1024 (9.9s)
+  ✓   2 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection normal at 1440 (7.8s)
+  ✘   3 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection new run at 1024 (18.0s)
+  ✘   4 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection new run at 1440 (18.7s)
+  ✓   5 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection Model at 1024 (7.8s)
+  ✓   6 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection Model at 1440 (8.2s)
+  ✓   7 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection Home at 1024 (8.2s)
+  ✓   8 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection Home at 1440 (9.2s)
+  ✓   9 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection tab at 1024 (8.2s)
+  ✓  10 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection tab at 1440 (8.3s)
+  ✓  11 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection focus at 1024 (9.2s)
+  ✓  12 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection focus at 1440 (8.0s)
+  ✘  13 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection back at 1024 (18.1s)
+  ✘  14 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection back at 1440 (18.8s)
+  ✓  15 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection HTTP503 at 1024 (8.9s)
+  ✓  16 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection HTTP503 at 1440 (7.7s)
+  ✓  17 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection wrong snapshot at 1024 (7.7s)
+  ✓  18 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection wrong snapshot at 1440 (7.8s)
+  ✓  19 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection wrong plan at 1024 (7.7s)
+  ✓  20 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection wrong plan at 1440 (8.1s)
+  ✓  21 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection malformed documents at 1024 (7.6s)
+  ✓  22 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection malformed documents at 1440 (7.7s)
+  ✓  23 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection unverified at 1024 (9.1s)
+  ✓  24 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection unverified at 1440 (7.8s)
+  ✓  25 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection missing authored at 1024 (7.6s)
+  ✓  26 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection missing authored at 1440 (10.3s)
+  ✘  27 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection superseded at 1024 (19.7s)
+  ✘  28 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection superseded at 1440 (17.9s)
+  ✓  29 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection duplicate at 1024 (7.8s)
+  ✓  30 tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection duplicate at 1440 (9.3s)
+  ✓  31 tests/e2e/platform-live-follow.spec.ts:77:5 › platform live follow refreshes newest samples and pins causal navigation (5.1s)
+  ✓  32 tests/e2e/platform-live-follow.spec.ts:96:5 › platform live follow retains data on error and pauses off tab or hidden (5.5s)
+  ✓  33 tests/e2e/platform-live-follow.spec.ts:121:5 › platform live follow serializes slow reads and rejects a late reply after pause (5.0s)
+  ✓  34 tests/e2e/platform-live-follow.spec.ts:140:5 › platform live follow bounds a stalled read and retries without losing the last capture (5.2s)
+  ✓  35 tests/e2e/platform-live-follow.spec.ts:157:5 › platform live follow captures the terminal state once then stops polling (6.7s)
+  ✓  36 tests/e2e/readiness-contract.spec.ts:51:5 › readiness display contract never promotes a ready aggregate into missing or unknown facts (1ms)
+  ✓  37 tests/e2e/readiness-contract.spec.ts:72:5 › readiness display contract rejects a plan from another snapshot, revision or resource selection (2ms)
+  ✓  38 tests/e2e/recorded-comparison.spec.ts:105:7 › recorded comparison: immutable provenance, unequal windows and playback admission at 1024 (17.2s)
+  ✓  39 tests/e2e/recorded-comparison.spec.ts:105:7 › recorded comparison: immutable provenance, unequal windows and playback admission at 1440 (17.0s)
+  ✓  40 tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves newer baseline at 1024 (13.6s)
+  ✓  41 tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves Home at 1024 (14.9s)
+  ✘  42 tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves deliberate focus at 1024 (14.2s)
+  ✓  43 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: wrong identity fixture is rejected and actual retry succeeds at 1024 (14.2s)
+  ✓  44 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: unknown version fixture is rejected and actual retry succeeds at 1024 (15.0s)
+  ✓  45 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: deep metadata fixture is rejected and actual retry succeeds at 1024 (14.0s)
+  ✓  46 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: contradictory summary fixture is rejected and actual retry succeeds at 1024 (14.4s)
+  ✓  47 tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves newer baseline at 1440 (14.2s)
+  ✓  48 tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves Home at 1440 (15.0s)
+  ✘  49 tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves deliberate focus at 1440 (14.7s)
+  ✓  50 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: wrong identity fixture is rejected and actual retry succeeds at 1440 (14.3s)
+  ✓  51 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: unknown version fixture is rejected and actual retry succeeds at 1440 (15.4s)
+  ✓  52 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: deep metadata fixture is rejected and actual retry succeeds at 1440 (13.3s)
+  ✓  53 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: contradictory summary fixture is rejected and actual retry succeeds at 1440 (14.1s)
+  ✘  54 tests/e2e/recorded-comparison.spec.ts:404:7 › comparison history: bounded paging, empty and unavailable transport fixtures at 1024 (13.2s)
+  ✘  55 tests/e2e/recorded-comparison.spec.ts:404:7 › comparison history: bounded paging, empty and unavailable transport fixtures at 1440 (13.6s)
+  ✓  56 tests/e2e/run-reconnect.spec.ts:109:5 › run session: unknown recorded state awaits actual bounded resync and reconnects read-only (6.9s)
+  ✓  57 tests/e2e/run-reconnect.spec.ts:246:5 › run session: native owned execution survives real replay-window expiry while running without duplicate Start (37.2s)
+  ✓  58 tests/e2e/run-reconnect.spec.ts:606:5 › run session: UI metadata fixture updates evidence at the same lifecycle version without altering evidence (8.2s)
+  ✓  59 tests/e2e/run-reconnect.spec.ts:749:5 › run session: lost Start acknowledgement survives refresh and resolves one run from two tabs (10.7s)
+  ✓  60 tests/e2e/run-reconnect.spec.ts:827:5 › run session: double Start, page close/reopen and a lost Stop acknowledgement keep one run and one command (11.3s)
+  ✓  61 tests/e2e/run-reconnect.spec.ts:942:5 › run controls: UI fixture renders failed and unknown command outcomes and unresolved ownership without sending controls (6.2s)
+  ✓  62 tests/e2e/run-startup-outcomes.spec.ts:24:11 › run startup mismatch at 1024 › actual startup and cleanup facts preserve immutable inputs (9.6s)
+  ✓  63 tests/e2e/run-startup-outcomes.spec.ts:24:11 › run startup launch_denied at 1024 › actual startup and cleanup facts preserve immutable inputs (7.0s)
+  ✓  64 tests/e2e/run-startup-outcomes.spec.ts:24:11 › run startup active_failure at 1024 › actual startup and cleanup facts preserve immutable inputs (8.5s)
+  ✓  65 tests/e2e/run-startup-outcomes.spec.ts:24:11 › run startup normal at 1024 › actual startup and cleanup facts preserve immutable inputs (10.1s)
+  ✓  66 tests/e2e/run-startup-outcomes.spec.ts:24:11 › run startup prepare_denied at 1024 › actual startup and cleanup facts preserve immutable inputs (6.6s)
+  ✓  67 tests/e2e/run-startup-outcomes.spec.ts:24:11 › run startup journal_open at 1024 › actual startup and cleanup facts preserve immutable inputs (9.5s)
+  ✓  68 tests/e2e/run-startup-outcomes.spec.ts:24:11 › run startup journal_finalize at 1024 › actual startup and cleanup facts preserve immutable inputs (12.9s)
+  ✓  69 tests/e2e/run-startup-outcomes.spec.ts:24:11 › run startup cleanup_failure at 1024 › actual startup and cleanup facts preserve immutable inputs (10.0s)
+  ✓  70 tests/e2e/run-startup-outcomes.spec.ts:24:11 › run startup mismatch at 1440 › actual startup and cleanup facts preserve immutable inputs (9.2s)
+  ✓  71 tests/e2e/run-startup-outcomes.spec.ts:24:11 › run startup launch_denied at 1440 › actual startup and cleanup facts preserve immutable inputs (6.8s)
+  ✓  72 tests/e2e/run-startup-outcomes.spec.ts:24:11 › run startup active_failure at 1440 › actual startup and cleanup facts preserve immutable inputs (8.8s)
+  ✓  73 tests/e2e/run-startup-outcomes.spec.ts:24:11 › run startup normal at 1440 › actual startup and cleanup facts preserve immutable inputs (9.8s)
+  ✓  74 tests/e2e/run-startup-outcomes.spec.ts:24:11 › run startup prepare_denied at 1440 › actual startup and cleanup facts preserve immutable inputs (6.9s)
+  ✓  75 tests/e2e/run-startup-outcomes.spec.ts:24:11 › run startup journal_open at 1440 › actual startup and cleanup facts preserve immutable inputs (9.5s)
+  ✓  76 tests/e2e/run-startup-outcomes.spec.ts:24:11 › run startup journal_finalize at 1440 › actual startup and cleanup facts preserve immutable inputs (13.2s)
+  ✓  77 tests/e2e/run-startup-outcomes.spec.ts:24:11 › run startup cleanup_failure at 1440 › actual startup and cleanup facts preserve immutable inputs (10.0s)
+
+
+  1) tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection new run at 1024 ──────
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator:  getByLabel('Recorded run', { exact: true })
+    Expected: "run-da7134d6-0c92-411c-ba54-4b316ef3a607"
+    Received: "run-7726a4c3-acb9-403d-a568-8e488d4cb845"
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveValue" getByLabel('Recorded run', { exact: true }) with timeout 10000ms
+      - waiting for getByLabel('Recorded run', { exact: true })
+        24 × locator resolved to <select aria-label="Recorded run">…</select>
+           - unexpected value "run-7726a4c3-acb9-403d-a568-8e488d4cb845"
+
+
+      217 |         await selected.focus();
+      218 |         await page.keyboard.press("End");
+    > 219 |         await expect(selected).toHaveValue(newer.runId);
+          |                                ^
+      220 |         if (mode === "back") {
+      221 |           await selected.focus();
+      222 |           await page.keyboard.press("End");
+        at <build-root>/worktrees/studio-base-00569aa/tests/e2e/frozen-input-inspection.spec.ts:219:32
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/stv-t010-r5/base/set1/tmp/c1-linux-selection-base-browser/frozen-input-inspection-fr-0f9cb--inspection-new-run-at-1024/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/stv-t010-r5/base/set1/tmp/c1-linux-selection-base-browser/frozen-input-inspection-fr-0f9cb--inspection-new-run-at-1024/error-context.md
+
+  2) tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection new run at 1440 ──────
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator:  getByLabel('Recorded run', { exact: true })
+    Expected: "run-4e7334fb-f303-4917-810a-9a8556c30691"
+    Received: "run-21604dea-f2a5-4518-a999-5f68f8297daa"
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveValue" getByLabel('Recorded run', { exact: true }) with timeout 10000ms
+      - waiting for getByLabel('Recorded run', { exact: true })
+        24 × locator resolved to <select aria-label="Recorded run">…</select>
+           - unexpected value "run-21604dea-f2a5-4518-a999-5f68f8297daa"
+
+
+      217 |         await selected.focus();
+      218 |         await page.keyboard.press("End");
+    > 219 |         await expect(selected).toHaveValue(newer.runId);
+          |                                ^
+      220 |         if (mode === "back") {
+      221 |           await selected.focus();
+      222 |           await page.keyboard.press("End");
+        at <build-root>/worktrees/studio-base-00569aa/tests/e2e/frozen-input-inspection.spec.ts:219:32
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/stv-t010-r5/base/set1/tmp/c1-linux-selection-base-browser/frozen-input-inspection-fr-4cdb3--inspection-new-run-at-1440/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/stv-t010-r5/base/set1/tmp/c1-linux-selection-base-browser/frozen-input-inspection-fr-4cdb3--inspection-new-run-at-1440/error-context.md
+
+  3) tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection back at 1024 ─────────
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator:  getByLabel('Recorded run', { exact: true })
+    Expected: "run-db6aa99d-a1b0-41d5-8824-e49d911af0f7"
+    Received: "run-37d5536b-f95b-46b6-9972-a98d2a624ea8"
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveValue" getByLabel('Recorded run', { exact: true }) with timeout 10000ms
+      - waiting for getByLabel('Recorded run', { exact: true })
+        24 × locator resolved to <select aria-label="Recorded run">…</select>
+           - unexpected value "run-37d5536b-f95b-46b6-9972-a98d2a624ea8"
+
+
+      217 |         await selected.focus();
+      218 |         await page.keyboard.press("End");
+    > 219 |         await expect(selected).toHaveValue(newer.runId);
+          |                                ^
+      220 |         if (mode === "back") {
+      221 |           await selected.focus();
+      222 |           await page.keyboard.press("End");
+        at <build-root>/worktrees/studio-base-00569aa/tests/e2e/frozen-input-inspection.spec.ts:219:32
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/stv-t010-r5/base/set1/tmp/c1-linux-selection-base-browser/frozen-input-inspection-frozen-input-inspection-back-at-1024/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/stv-t010-r5/base/set1/tmp/c1-linux-selection-base-browser/frozen-input-inspection-frozen-input-inspection-back-at-1024/error-context.md
+
+  4) tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection back at 1440 ─────────
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator:  getByLabel('Recorded run', { exact: true })
+    Expected: "run-c6342608-a9e5-4a30-9049-bed068a21c76"
+    Received: "run-9e740dce-0755-4024-a391-44c80548de73"
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveValue" getByLabel('Recorded run', { exact: true }) with timeout 10000ms
+      - waiting for getByLabel('Recorded run', { exact: true })
+        24 × locator resolved to <select aria-label="Recorded run">…</select>
+           - unexpected value "run-9e740dce-0755-4024-a391-44c80548de73"
+
+
+      217 |         await selected.focus();
+      218 |         await page.keyboard.press("End");
+    > 219 |         await expect(selected).toHaveValue(newer.runId);
+          |                                ^
+      220 |         if (mode === "back") {
+      221 |           await selected.focus();
+      222 |           await page.keyboard.press("End");
+        at <build-root>/worktrees/studio-base-00569aa/tests/e2e/frozen-input-inspection.spec.ts:219:32
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/stv-t010-r5/base/set1/tmp/c1-linux-selection-base-browser/frozen-input-inspection-frozen-input-inspection-back-at-1440/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/stv-t010-r5/base/set1/tmp/c1-linux-selection-base-browser/frozen-input-inspection-frozen-input-inspection-back-at-1440/error-context.md
+
+  5) tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection superseded at 1024 ───
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator:  getByLabel('Recorded run', { exact: true })
+    Expected: "run-de408032-1d59-4bd9-82c3-329ecde3f8b3"
+    Received: "run-7f5b6052-54a1-43c3-857c-da184ead4897"
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveValue" getByLabel('Recorded run', { exact: true }) with timeout 10000ms
+      - waiting for getByLabel('Recorded run', { exact: true })
+        24 × locator resolved to <select aria-label="Recorded run">…</select>
+           - unexpected value "run-7f5b6052-54a1-43c3-857c-da184ead4897"
+
+
+      217 |         await selected.focus();
+      218 |         await page.keyboard.press("End");
+    > 219 |         await expect(selected).toHaveValue(newer.runId);
+          |                                ^
+      220 |         if (mode === "back") {
+      221 |           await selected.focus();
+      222 |           await page.keyboard.press("End");
+        at <build-root>/worktrees/studio-base-00569aa/tests/e2e/frozen-input-inspection.spec.ts:219:32
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/stv-t010-r5/base/set1/tmp/c1-linux-selection-base-browser/frozen-input-inspection-fr-a8e6f-spection-superseded-at-1024/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/stv-t010-r5/base/set1/tmp/c1-linux-selection-base-browser/frozen-input-inspection-fr-a8e6f-spection-superseded-at-1024/error-context.md
+
+  6) tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection superseded at 1440 ───
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator:  getByLabel('Recorded run', { exact: true })
+    Expected: "run-6ecd7d9b-6a03-44a0-bb9c-11abf19c54b9"
+    Received: "run-4aa272f6-8e4f-4aff-86ef-8a960691fe8d"
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveValue" getByLabel('Recorded run', { exact: true }) with timeout 10000ms
+      - waiting for getByLabel('Recorded run', { exact: true })
+        24 × locator resolved to <select aria-label="Recorded run">…</select>
+           - unexpected value "run-4aa272f6-8e4f-4aff-86ef-8a960691fe8d"
+
+
+      217 |         await selected.focus();
+      218 |         await page.keyboard.press("End");
+    > 219 |         await expect(selected).toHaveValue(newer.runId);
+          |                                ^
+      220 |         if (mode === "back") {
+      221 |           await selected.focus();
+      222 |           await page.keyboard.press("End");
+        at <build-root>/worktrees/studio-base-00569aa/tests/e2e/frozen-input-inspection.spec.ts:219:32
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/stv-t010-r5/base/set1/tmp/c1-linux-selection-base-browser/frozen-input-inspection-fr-cd561-spection-superseded-at-1440/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/stv-t010-r5/base/set1/tmp/c1-linux-selection-base-browser/frozen-input-inspection-fr-cd561-spection-superseded-at-1440/error-context.md
+
+  7) tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves deliberate focus at 1024 
+
+    Error: locator.focus: Error: strict mode violation: getByRole('button', { name: 'Refresh recorded runs', exact: true }) resolved to 2 elements:
+        1) <button class="button" aria-disabled="false">Refresh recorded runs</button> aka getByRole('group', { name: 'Recorded runs' }).getByRole('button', { name: 'Refresh recorded runs' })
+        2) <button class="button">Refresh recorded runs</button> aka getByRole('region', { name: 'Recorded comparison selection' }).getByRole('button', { name: 'Refresh recorded runs' })
+
+    Call log:
+      - waiting for getByRole('button', { name: 'Refresh recorded runs', exact: true })
+
+
+      274 |           await page
+      275 |             .getByRole("button", { name: "Refresh recorded runs", exact: true })
+    > 276 |             .focus();
+          |              ^
+      277 |         }
+      278 |         release();
+      279 |         await expect.poll(() => delivered).toBe(true);
+        at <build-root>/worktrees/studio-base-00569aa/tests/e2e/recorded-comparison.spec.ts:276:14
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/stv-t010-r5/base/set1/tmp/c1-linux-selection-base-browser/recorded-comparison-compar-f5c40-es-deliberate-focus-at-1024/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/stv-t010-r5/base/set1/tmp/c1-linux-selection-base-browser/recorded-comparison-compar-f5c40-es-deliberate-focus-at-1024/error-context.md
+
+  8) tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves deliberate focus at 1440 
+
+    Error: locator.focus: Error: strict mode violation: getByRole('button', { name: 'Refresh recorded runs', exact: true }) resolved to 2 elements:
+        1) <button class="button" aria-disabled="false">Refresh recorded runs</button> aka getByRole('group', { name: 'Recorded runs' }).getByRole('button', { name: 'Refresh recorded runs' })
+        2) <button class="button">Refresh recorded runs</button> aka getByRole('region', { name: 'Recorded comparison selection' }).getByRole('button', { name: 'Refresh recorded runs' })
+
+    Call log:
+      - waiting for getByRole('button', { name: 'Refresh recorded runs', exact: true })
+
+
+      274 |           await page
+      275 |             .getByRole("button", { name: "Refresh recorded runs", exact: true })
+    > 276 |             .focus();
+          |              ^
+      277 |         }
+      278 |         release();
+      279 |         await expect.poll(() => delivered).toBe(true);
+        at <build-root>/worktrees/studio-base-00569aa/tests/e2e/recorded-comparison.spec.ts:276:14
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/stv-t010-r5/base/set1/tmp/c1-linux-selection-base-browser/recorded-comparison-compar-4c4a2-es-deliberate-focus-at-1440/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/stv-t010-r5/base/set1/tmp/c1-linux-selection-base-browser/recorded-comparison-compar-4c4a2-es-deliberate-focus-at-1440/error-context.md
+
+  9) tests/e2e/recorded-comparison.spec.ts:404:7 › comparison history: bounded paging, empty and unavailable transport fixtures at 1024 
+
+    Error: locator.click: Error: strict mode violation: getByRole('button', { name: 'Refresh recorded runs', exact: true }) resolved to 2 elements:
+        1) <button class="button" aria-disabled="true">Refresh recorded runs</button> aka getByRole('group', { name: 'Recorded runs' }).getByRole('button', { name: 'Refresh recorded runs' })
+        2) <button class="button">Refresh recorded runs</button> aka getByRole('region', { name: 'Recorded comparison selection' }).getByRole('button', { name: 'Refresh recorded runs' })
+
+    Call log:
+      - waiting for getByRole('button', { name: 'Refresh recorded runs', exact: true })
+
+
+      449 |       await page
+      450 |         .getByRole("button", { name: "Refresh recorded runs", exact: true })
+    > 451 |         .click();
+          |          ^
+      452 |       await expect(
+      453 |         page.getByLabel("Baseline run", { exact: true }).locator("option"),
+      454 |       ).toHaveCount(21);
+        at <build-root>/worktrees/studio-base-00569aa/tests/e2e/recorded-comparison.spec.ts:451:10
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/stv-t010-r5/base/set1/tmp/c1-linux-selection-base-browser/recorded-comparison-compar-f113c--transport-fixtures-at-1024/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/stv-t010-r5/base/set1/tmp/c1-linux-selection-base-browser/recorded-comparison-compar-f113c--transport-fixtures-at-1024/error-context.md
+
+  10) tests/e2e/recorded-comparison.spec.ts:404:7 › comparison history: bounded paging, empty and unavailable transport fixtures at 1440 
+
+    Error: locator.click: Error: strict mode violation: getByRole('button', { name: 'Refresh recorded runs', exact: true }) resolved to 2 elements:
+        1) <button class="button" aria-disabled="true">Refresh recorded runs</button> aka getByRole('group', { name: 'Recorded runs' }).getByRole('button', { name: 'Refresh recorded runs' })
+        2) <button class="button">Refresh recorded runs</button> aka getByRole('region', { name: 'Recorded comparison selection' }).getByRole('button', { name: 'Refresh recorded runs' })
+
+    Call log:
+      - waiting for getByRole('button', { name: 'Refresh recorded runs', exact: true })
+
+
+      449 |       await page
+      450 |         .getByRole("button", { name: "Refresh recorded runs", exact: true })
+    > 451 |         .click();
+          |          ^
+      452 |       await expect(
+      453 |         page.getByLabel("Baseline run", { exact: true }).locator("option"),
+      454 |       ).toHaveCount(21);
+        at <build-root>/worktrees/studio-base-00569aa/tests/e2e/recorded-comparison.spec.ts:451:10
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/stv-t010-r5/base/set1/tmp/c1-linux-selection-base-browser/recorded-comparison-compar-1ab48--transport-fixtures-at-1440/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/stv-t010-r5/base/set1/tmp/c1-linux-selection-base-browser/recorded-comparison-compar-1ab48--transport-fixtures-at-1440/error-context.md
+
+  10 failed
+    tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection new run at 1024 ───────
+    tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection new run at 1440 ───────
+    tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection back at 1024 ──────────
+    tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection back at 1440 ──────────
+    tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection superseded at 1024 ────
+    tests/e2e/frozen-input-inspection.spec.ts:26:9 › frozen input inspection superseded at 1440 ────
+    tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves deliberate focus at 1024 
+    tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves deliberate focus at 1440 
+    tests/e2e/recorded-comparison.spec.ts:404:7 › comparison history: bounded paging, empty and unavailable transport fixtures at 1024 
+    tests/e2e/recorded-comparison.spec.ts:404:7 › comparison history: bounded paging, empty and unavailable transport fixtures at 1440 
+  67 passed (13.9m)

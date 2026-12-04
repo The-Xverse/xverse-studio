@@ -18,6 +18,11 @@ LIVE_NAMESPACE = "io.xverse.studio.reference-controls"
 LIVE_SCHEMA_ID = "https://schemas.xverse.io/studio/reference-controls/1.0/schema.json"
 NATIVE_RUNTIME_NAMESPACE = "io.xverse.studio.native-runtime"
 NATIVE_RUNTIME_SCHEMA_ID = "https://schemas.xverse.io/studio/native-runtime/1.0/schema.json"
+# Canonical platform024 RTL-verification Profile; its schema is the pinned SDK's packaged file.
+RTL_NAMESPACE = "io.xverse.verification.rtl"
+RTL_SCHEMA_ID = "https://xverse.io/profiles/rtl-verification/v1/schema.json"
+RTL_SCHEMA_FILE = "rtl-verification-v1.schema.json"
+RTL_DOCUMENTATION_REF = "urn:xverse:verification:m55-apb3-reference:v1"
 LIVE_INPUT = {"id": "target", "initialParameterId": "target", "mutable": True,
               "valueType": "number", "unit": "1", "minimum": -100, "maximum": 100}
 MODEL_CONTRACT = (
@@ -301,4 +306,7 @@ def examples() -> list[dict]:
     result.insert(len(result) - 1, autoverse_example())
     result.insert(len(result) - 1, platform_example())
     result.insert(len(result) - 1, assessment_example())
+    # Static RTL reference: unresolved artifact tokens keep it inspectable but never executable.
+    from xverse_studio.blueprints.rtl_cosim import example as rtl_example
+    result.insert(len(result) - 1, rtl_example())
     return result

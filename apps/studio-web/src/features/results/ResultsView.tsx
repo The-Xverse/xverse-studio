@@ -19,6 +19,7 @@ import { RetentionDialog } from "../retention/RetentionDialog";
 import { FrozenInputsControl } from "./FrozenInputsControl";
 import { RecordedRunPicker } from "./RecordedRunPicker";
 import { RunControls } from "../runs/RunControls";
+import { HardwareResultsPanel } from "../hardware/HardwareResultsPanel";
 import { RunStartupStatus } from "../runs/RunStartupStatus";
 import { DiagnosticExplanations } from "../diagnostics/DiagnosticExplanations";
 import { projectDisplay } from "../model/projection";
@@ -36,6 +37,7 @@ export function ResultsView({
   onRun,
   rerunEnabled,
   onSelectRun,
+  hardwareResult = false,
 }: {
   projectId: string;
   run: Run | null;
@@ -49,6 +51,8 @@ export function ResultsView({
   onRun: () => Promise<void>;
   rerunEnabled: boolean;
   onSelectRun: (run: Run) => void;
+  /** Attach the typed hardware result by its admitted result contract. */
+  hardwareResult?: boolean;
 }) {
   const [selected, setEvidenceSelected] = useState(selectedModel),
     [tab, setTab] = useState("Observations"),
@@ -625,6 +629,14 @@ export function ResultsView({
           detail="Integrity and completeness"
         />
       </div>
+      {hardwareResult && (
+        // Distinct from the PlatformViews sibling key: duplicate sibling keys make React
+        // remount this panel on every run update and leave stale copies in the DOM.
+        <HardwareResultsPanel
+          key={`hardware-result:${run.runId}:${run.snapshotId}`}
+          run={run}
+        />
+      )}
       {Array.isArray(run.cleanupResources) &&
         run.cleanupResources.some((resource) => resource?.status !== "released") && (
           <section

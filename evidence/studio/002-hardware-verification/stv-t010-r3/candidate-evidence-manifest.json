@@ -1,0 +1,277 @@
+{
+ "schemaVersion": "1.0",
+ "title": "STV-T010 successor r3: amendment A-008",
+ "supersedes": "../stv-t010-r2/",
+ "status": "task-local verification; no full suite (A-002 item 3 repeats after S-R); no aggregate case closed; no user acceptance",
+ "repositories": {
+  "xverse-studio": {
+   "branch": "feature/002-hardware-verification-workbench",
+   "revision": "ed78dd1fe04d748b6ff430100ee342dfc60c8f08",
+   "dirty": false
+  },
+  "xverse-platform": {
+   "branch": "feature/024-rtl-verification-studio",
+   "revision": "a744e28e0365744026fb53ec46ea5ffb96fadd67",
+   "dirty": false,
+   "allowlistSha256": "8a5ab62c16c392a6f5c1b47f3c47e05f61b21c736791ad51e056b74f7771e9fd"
+  },
+  "installedSdkPin": "ba3439a7fe110c818aa370f5477dd4f07aeae45c"
+ },
+ "requirements": [
+  "RV-FR-016",
+  "RV-FR-018"
+ ],
+ "tasks": [
+  "STV-T010"
+ ],
+ "amendments": [
+  "A-008"
+ ],
+ "results": {
+  "a008Node": "5/5 (10/10 variants, attempt 1)",
+  "ownerExecution": "54 passed",
+  "ruff": 0,
+  "load1": "2-4",
+  "foreignSamples": 0
+ },
+ "priorRuns": {
+  "prior-a245886a": "node 5/5; owner/native 51 passed 3 failed under external overload (startup budget timing); isolated reruns retained",
+  "prior-aborted-9ca16354": "stopped by the author (testcase property under xunit2)"
+ },
+ "probes": {
+  "bound1e-9": "3 recorded misses then failure",
+  "wrongOracle": "1 recorded failed:AssertionError then immediate failure"
+ },
+ "commands": [
+  {
+   "id": "l-ruff",
+   "argv": [
+    "<venv>/bin/ruff",
+    "check",
+    "--no-cache",
+    "tests/integration/test_renode_verilator_execution.py"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T11:47:03Z",
+    "finishedAt": "2026-11-29T11:47:04Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+     "sizeBytes": 19
+    },
+    "original": {
+     "sha256": "sha256:82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+     "sizeBytes": 19
+    }
+   }
+  },
+  {
+   "id": "n-a008-node-1",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "-rP",
+    "--junitxml=<scratch>-r3/run/tmp/n1.xml",
+    "tests/integration/test_renode_verilator_execution.py::test_native_direct_renode_run_retains_actual_two_phase_capture"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T11:43:29Z",
+    "finishedAt": "2026-11-29T11:43:45Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:88cf02f4ee4fcb116f0f9bce0489394a0c18fd91741af695471f2f86c82c74f5",
+     "sizeBytes": 2091
+    },
+    "original": {
+     "sha256": "sha256:8b24456db046749f446788e3bb4b61abf536704f48072a900201c6d363bfb603",
+     "sizeBytes": 2422
+    }
+   }
+  },
+  {
+   "id": "n-a008-node-2",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "-rP",
+    "--junitxml=<scratch>-r3/run/tmp/n2.xml",
+    "tests/integration/test_renode_verilator_execution.py::test_native_direct_renode_run_retains_actual_two_phase_capture"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T11:43:45Z",
+    "finishedAt": "2026-11-29T11:44:01Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:fff8e33c41410a40b7f27f025a0db8d4275d4e0a728279da361031bc52a5d43d",
+     "sizeBytes": 2091
+    },
+    "original": {
+     "sha256": "sha256:062cd77ec4eb0d39ce344a4fc29c436e06dc59a92ee972a9771892dafd400e9f",
+     "sizeBytes": 2422
+    }
+   }
+  },
+  {
+   "id": "n-a008-node-3",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "-rP",
+    "--junitxml=<scratch>-r3/run/tmp/n3.xml",
+    "tests/integration/test_renode_verilator_execution.py::test_native_direct_renode_run_retains_actual_two_phase_capture"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T11:44:01Z",
+    "finishedAt": "2026-11-29T11:44:17Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:6aa49267bab10fe3f67845692c1da6ed0a645700603c05c87ebfb9143a293f45",
+     "sizeBytes": 2091
+    },
+    "original": {
+     "sha256": "sha256:4266ad7cdfdf75d222cd8ad10da6934cc3d8328f5b62e24e3eb9c7788a3cc7f3",
+     "sizeBytes": 2422
+    }
+   }
+  },
+  {
+   "id": "n-a008-node-4",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "-rP",
+    "--junitxml=<scratch>-r3/run/tmp/n4.xml",
+    "tests/integration/test_renode_verilator_execution.py::test_native_direct_renode_run_retains_actual_two_phase_capture"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T11:44:17Z",
+    "finishedAt": "2026-11-29T11:44:33Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:1bf5cf1756246aa3509e5c331cbaec255052fb25e75fb6b27a3e45d64c77bca9",
+     "sizeBytes": 2091
+    },
+    "original": {
+     "sha256": "sha256:d3de85e0affcaa574849505be1fe1399ab5b987d45c29d04314c39cc6538a892",
+     "sizeBytes": 2422
+    }
+   }
+  },
+  {
+   "id": "n-a008-node-5",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "-rP",
+    "--junitxml=<scratch>-r3/run/tmp/n5.xml",
+    "tests/integration/test_renode_verilator_execution.py::test_native_direct_renode_run_retains_actual_two_phase_capture"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T11:44:33Z",
+    "finishedAt": "2026-11-29T11:44:49Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:5187c2f05f4bee4892d7b82397b6aa8bf2ce790157603b43f37f28164937c12a",
+     "sizeBytes": 2091
+    },
+    "original": {
+     "sha256": "sha256:a984b6ac27cd0774431144c2efa2eaab68307227aaba1673c75f0c265d191887",
+     "sizeBytes": 2422
+    }
+   }
+  },
+  {
+   "id": "o-owner-execution",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "-rP",
+    "--junitxml=<scratch>-r3/run/tmp/o.xml",
+    "tests/contract/test_renode_verilator_owner.py",
+    "tests/integration/test_renode_verilator_execution.py"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T11:44:49Z",
+    "finishedAt": "2026-11-29T11:47:03Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:937237b84ad583400ab7f68bbac7789b3371ad43d1c4c311cf5a1780ab33980b",
+     "sizeBytes": 4702
+    },
+    "original": {
+     "sha256": "sha256:74a8b291e2945807c280c77db9025d9d6c13d8ba14f0cf51c1659d21beaed261",
+     "sizeBytes": 5461
+    }
+   }
+  }
+ ],
+ "notRun": [
+  "full suite (after S-R)",
+  "low-load repeat on a245886a (cancelled: DX run of this work)",
+  "Windows (ADR-0069)",
+  "live Autoverse",
+  "real Palladium (M3b)",
+  "live resync during an active hardware run",
+  "native cancel-before-trace-close",
+  "natively complete trace coverage (A-004)"
+ ],
+ "portableTransformation": "../stv-t010/scripts/sanitize.py; transform.json"
+}

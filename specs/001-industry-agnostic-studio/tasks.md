@@ -1452,3 +1452,23 @@ VM/GPU or Windows activity, main merge, task closure or milestone acceptance.
 Teammate section5/6 remains pending; original work hold and Windows freeze stay.
 Counts72/18/10 unchanged. Evidence:
 `evidence/studio/autoverse-native-dependencies-20261111/`.
+
+Additive feature 002 cross-reference (2026-11-29, STV-T010): the separate Studio
+feature `specs/002-hardware-verification-workbench` (platform 024, M55/RTL
+hardware verification workbench) is implemented on branch
+`feature/002-hardware-verification-workbench` and is recorded only in its own
+records (`specs/002-hardware-verification-workbench/{tasks,validation,review}.md`,
+`traceability.json`) and in platform 024. It adds the `renode.verilator`
+provider, the `m55-rtl-reference` example and the eighth registered profile
+`io.xverse.verification.rtl`; existing 001 tests changed by that design were
+edited only under platform amendment A-002. No 001 task ID, status, count,
+requirement, acceptance case, history entry or Windows hold (ADR-0069) is
+changed or closed by 002. 002 is not accepted by the user and is not merged.
+
+Additive feature 002 cross-reference update (2026-11-29, STV-T010 r2): besides A-002, platform amendment
+A-007 (pending user acceptance) edits the existing 001 test
+`tests/contract/test_autoverse_platform_mode.py` (timing only: 60 s phase-entry wait, 10 s bound from the
+cancel-command write, bounded wait loop; assertions on release and ownership unchanged). The platform
+investigation classifies its former failure as a pre-existing, host-sensitive flake that reproduces at
+Studio base `00569aa`. No 001 task ID, status, count, acceptance case or Windows hold is changed.
+

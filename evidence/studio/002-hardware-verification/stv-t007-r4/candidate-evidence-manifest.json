@@ -1,0 +1,379 @@
+{
+ "schemaVersion": "1.0",
+ "title": "STV-T007 repair r4: successor verification after independent review round 4 (0/2/3)",
+ "status": "Task-local evidence for the exact Studio revision below; no acceptance case is closed and no user acceptance is implied. Supersedes ../stv-t007-r3/.",
+ "review": {
+  "report": "${VSDX_ROOT}/evidence/reviews/stv-t007-review-round4.md",
+  "counts": {
+   "blocker": 0,
+   "major": 2,
+   "nit": 3
+  },
+  "dispositions": {
+   "T7R4-01": "repaired 3c79ff0b: event-stream reason codes are no longer projected",
+   "T7R4-02": "repaired 3c79ff0b: finalized root must match the recorded settlement (SOURCE_NOT_IMPLIED / SOURCE_STATE_DISAGREES)",
+   "T7R4-03": "repaired 3c79ff0b: deleted/emptied recorded root -> invalid, recorded originals are missing",
+   "T7R4-04": "platform A-006 wording proposed to the orchestrator (README)",
+   "T7R4-05": "stv-t007-r2/SUPERSEDED.md corrected; stv-t007-r3/SUPERSEDED.md records the r3 manifest corrections"
+  }
+ },
+ "repositories": {
+  "xverse-studio": {
+   "branch": "feature/002-hardware-verification-workbench",
+   "base": "1464291c",
+   "revision": "3c79ff0b7fe15fb67ada085fd325ef43d45ebccf",
+   "repairCommits": [
+    "3c79ff0b"
+   ],
+   "dirtyDiffDigest": null,
+   "cleanTreeChecks": {
+    "before": true,
+    "after": true
+   }
+  },
+  "xverse-platform": {
+   "installedSdkPin": "ba3439a7fe110c818aa370f5477dd4f07aeae45c",
+   "bundles": {
+    "m2r1-vcd": {
+     "qualificationId": "20261128T153234Z-0c06d6f8",
+     "bundleManifestSha256": "sha256:c1857abb16f6540ffa3402fb7f47158f906efcde0fcb3deaf464d131366a97e2",
+     "trustCandidateSha256": "sha256:9e89d565f8b6c4e8f16821cb0ee93ae7ca83950f97044b0d83330b313d0eca8a"
+    },
+    "m2r1-none": {
+     "qualificationId": "20261128T153039Z-82bbca34",
+     "bundleManifestSha256": "sha256:c399019fd1126daf013033edd48960edc3cd57bbaf5473878143925b54bc66f3",
+     "trustCandidateSha256": "sha256:2c1f8fbfd44fb48b28c2e9455a39b8f88512853c686dbff3b731bc85efb5063f"
+    },
+    "m0-final": {
+     "role": "default env.sh bundle for the existing suites b, c, j and k"
+    }
+   },
+   "untouched": [
+    "m0-final",
+    "m2-none",
+    "m2-vcd",
+    "m2r1-none",
+    "m2r1-vcd"
+   ],
+   "a006": "94d17e7b9"
+  }
+ },
+ "requirements": [
+  "RV-FR-012",
+  "RV-FR-017"
+ ],
+ "tasks": [
+  "STV-T007 (repair r4)"
+ ],
+ "acceptanceContributions": [
+  "RV-AC16 (Studio read/display/download portion)",
+  "RV-AC17",
+  "RV-AC18 (historical readback portion; rerun clauses are STV-T009)",
+  "RV-AC05 (per-build trace selection refusal)",
+  "RV-AC09 (claims not rotated by retention/restore)"
+ ],
+ "environment": {
+  "host": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "release": "6.8.0-149-generic"
+  },
+  "environmentFile": "${VSDX_ROOT}/env.sh sourced (pinned PATH/Node 24, PYTHONPATH unset, TMPDIR on the build disk, PYTEST_DISABLE_PLUGIN_AUTOLOAD=1)",
+  "identity": {
+   "RENODE_ROOT": "${RENODE_ROOT}",
+   "RTL_BUNDLE": "${PLATFORM_WT}/build/rtl-verification/bundles/m0-final (default)",
+   "PLATFORM_WT": "${PLATFORM_WT}",
+   "STUDIO_WT": "${STUDIO_WT}",
+   "PLAYWRIGHT_BROWSERS_PATH": "${PLAYWRIGHT_BROWSERS_PATH}",
+   "TMPDIR": "${TMP}"
+  },
+  "tools": [
+   {
+    "name": "python",
+    "version": "Python 3.13.13",
+    "executableSha256": "sha256:9907c621375bc585b55087a939f30310d5bc6e3b6b15a986f734dc24077cf968"
+   },
+   {
+    "name": "pytest",
+    "version": "pytest 9.0.2"
+   },
+   {
+    "name": "node",
+    "version": "v24.22.1",
+    "executableSha256": "sha256:e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb"
+   },
+   {
+    "name": "npm",
+    "version": "11.19.1"
+   },
+   {
+    "name": "playwright",
+    "version": "Version 1.64.1"
+   },
+   {
+    "name": "chromium-headless-shell",
+    "revision": "1248"
+   },
+   {
+    "name": "renode",
+    "version": "1.17.0",
+    "executableSha256": "sha256:822209a27168e2ce2e5e679ed481686b555c8e154745431b25d8b4104c34138f"
+   },
+   {
+    "name": "verilator",
+    "version": "5.032 (toolchain on PATH; not invoked by Studio)"
+   },
+   {
+    "name": "git",
+    "version": "git version 2.34.1"
+   }
+  ],
+  "hostLoad": "Shared host with DX test runs; load average ~5-6.5. One timing-sensitive native node failed under load in b and passed in the isolated rerun b2; both are retained."
+ },
+ "commands": [
+  {
+   "id": "a",
+   "description": "STV-T007 new integration tests (FRESH NATIVE m2r1-vcd/m2r1-none)",
+   "argv": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/integration/test_hardware_artifacts.py",
+    "tests/integration/test_hardware_retention.py"
+   ],
+   "environmentAdditions": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+   },
+   "startedAt": "2026-11-29T04:34:15.132Z",
+   "finishedAt": "2026-11-29T04:36:47.302Z",
+   "elapsedSeconds": 152.17,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/a.stdout.log",
+    "originalSizeBytes": 778,
+    "originalSha256": "sha256:542fe235d924db0c423ab3819c5a6574df119d250d0bea21eb6e31e003af1bca",
+    "retainedSizeBytes": 673,
+    "retainedSha256": "sha256:d04912ba6bb57060657ca71b9c3f5e5e2955cb08e53eb0a14db79ba7911848bd"
+   },
+   "stderr": {
+    "retained": "commands/a.stderr.log",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "workingDirectoryRole": "studio repo root (${STUDIO_WT})",
+   "resultSummary": [
+    "104 passed, 1 warning in 151.10s (0:02:31)"
+   ],
+   "note": "STV-T007 integration files incl. r4 tests (forged event-stream codes not projected; failed-writer record + substituted root; state disagreement; honest native runs valid; deleted/emptied recorded root); FRESH NATIVE m2r1-vcd/m2r1-none."
+  },
+  {
+   "id": "b",
+   "description": "Existing hardware provider/evidence suites, default env (m0-final)",
+   "argv": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_renode_verilator_admission.py",
+    "tests/contract/test_renode_verilator_preparation.py",
+    "tests/contract/test_renode_verilator_owner.py",
+    "tests/integration/test_renode_verilator_execution.py",
+    "tests/integration/test_hardware_verification_evidence.py"
+   ],
+   "environmentAdditions": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+   },
+   "startedAt": "2026-11-29T04:36:47.302Z",
+   "finishedAt": "2026-11-29T04:42:33.292Z",
+   "elapsedSeconds": 345.99,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 1,
+   "stdout": {
+    "retained": "commands/b.stdout.log",
+    "originalSizeBytes": 5114,
+    "originalSha256": "sha256:09eb78c1284ab81537d0fcaca93b888a5fb4d0c71599349b9397ad9fa0d2ff90",
+    "retainedSizeBytes": 4754,
+    "retainedSha256": "sha256:34dba6abe0826a2645bd6199d28428d9d359a2e5114e7ead22086093721839b7"
+   },
+   "stderr": {
+    "retained": "commands/b.stderr.log",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "workingDirectoryRole": "studio repo root (${STUDIO_WT})",
+   "resultSummary": [
+    "1 failed, 273 passed, 1 warning in 344.15s (0:05:44)"
+   ],
+   "note": "Exit 1 from one load-sensitive STV-T004 native assertion: tests/integration/test_renode_verilator_execution.py::test_native_direct_renode_run_retains_actual_two_phase_capture[poll-and-irq] measured a 10.44 ms /proc sampling gap against its 10 ms bound (LiveChildInspection.max_gap) at host load average ~6.3 (shared DX runs). r4 does not touch the native launch, child environment or sampling path. See b2."
+  },
+  {
+   "id": "b2",
+   "description": "Isolated rerun of the load-sensitive native node that failed in b (both cases)",
+   "argv": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/integration/test_renode_verilator_execution.py::test_native_direct_renode_run_retains_actual_two_phase_capture"
+   ],
+   "environmentAdditions": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+   },
+   "startedAt": "2026-11-29T04:46:59.449Z",
+   "finishedAt": "2026-11-29T04:47:15.555Z",
+   "elapsedSeconds": 16.11,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/b2.stdout.log",
+    "originalSizeBytes": 685,
+    "originalSha256": "sha256:ce4866c09f99533b8eafe7da625b4c7c74440b352f2995aee7e8f3c83b69fd56",
+    "retainedSizeBytes": 580,
+    "retainedSha256": "sha256:1128402410dd2e2d529ac6b577674d9ab7e7a10e6b519d200b543b0623a284ca"
+   },
+   "stderr": {
+    "retained": "commands/b2.stderr.log",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "workingDirectoryRole": "studio repo root (${STUDIO_WT})",
+   "resultSummary": [
+    "2 passed, 1 warning in 15.07s"
+   ],
+   "note": "Isolated rerun on the same clean revision of the node that failed under load in b (both parametrized cases): exit 0, 2 passed, load average ~5.2 before and after."
+  },
+  {
+   "id": "j",
+   "description": "STV-T008 import/comparison suites (share build_hardware_result with the repaired reader)",
+   "argv": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/integration/test_hardware_external_import.py",
+    "tests/integration/test_hardware_comparison.py"
+   ],
+   "environmentAdditions": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+   },
+   "startedAt": "2026-11-29T04:42:33.293Z",
+   "finishedAt": "2026-11-29T04:43:52.459Z",
+   "elapsedSeconds": 79.17,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/j.stdout.log",
+    "originalSizeBytes": 776,
+    "originalSha256": "sha256:b0af9730d32de226b7ad4924fca538c2a93ca717411f1c5c596c841ddce6cd24",
+    "retainedSizeBytes": 671,
+    "retainedSha256": "sha256:5c3b3cddc7e59214158ff9e9e7f0da10af3dbd6e610039b0965e8b29c4009b0a"
+   },
+   "stderr": {
+    "retained": "commands/j.stderr.log",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "workingDirectoryRole": "studio repo root (${STUDIO_WT})",
+   "resultSummary": [
+    "81 passed, 1 warning in 78.21s (0:01:18)"
+   ],
+   "note": "STV-T008 import/comparison suites (share the reader's evaluation)."
+  },
+  {
+   "id": "k",
+   "description": "STV-T009 frozen rerun suite (owner.py is shared; T7R2-05)",
+   "argv": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/integration/test_hardware_rerun.py"
+   ],
+   "environmentAdditions": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+   },
+   "startedAt": "2026-11-29T04:43:52.460Z",
+   "finishedAt": "2026-11-29T04:46:44.026Z",
+   "elapsedSeconds": 171.57,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/k.stdout.log",
+    "originalSizeBytes": 697,
+    "originalSha256": "sha256:b90c02d7014a09085a21817523b4b3f3143f7528ac44c6edd9047665e1610033",
+    "retainedSizeBytes": 592,
+    "retainedSha256": "sha256:2c50683305b4945e866ac7f9b6fad5a318edc75392c4d21451c8843d8ecc3eb6"
+   },
+   "stderr": {
+    "retained": "commands/k.stderr.log",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "workingDirectoryRole": "studio repo root (${STUDIO_WT})",
+   "resultSummary": [
+    "23 passed, 1 warning in 170.36s (0:02:50)"
+   ],
+   "note": "STV-T009 frozen rerun suite."
+  }
+ ],
+ "sanitization": "Host prefixes replaced by ${STUDIO_WT}, ${PLATFORM_WT}, ${TMP}, ${RENODE_ROOT}, ${PLAYWRIGHT_BROWSERS_PATH}, ${VSDX_ROOT}, ${HOME}, ${SCRATCH}; the account name by <user>; logs bounded to 256 KiB. Original and retained sizes/SHA-256 are listed per stream. A truncated mount-path prefix wrapped by pytest is replaced by ${MOUNT}.",
+ "reviewFindings": [
+  {
+   "id": "T7R4-01",
+   "disposition": "repaired 3c79ff0b: event-stream reason codes are no longer projected"
+  },
+  {
+   "id": "T7R4-02",
+   "disposition": "repaired 3c79ff0b: finalized root must match the recorded settlement (SOURCE_NOT_IMPLIED / SOURCE_STATE_DISAGREES)"
+  },
+  {
+   "id": "T7R4-03",
+   "disposition": "repaired 3c79ff0b: deleted/emptied recorded root -> invalid, recorded originals are missing"
+  },
+  {
+   "id": "T7R4-04",
+   "disposition": "platform A-006 wording proposed to the orchestrator (README)"
+  },
+  {
+   "id": "T7R4-05",
+   "disposition": "stv-t007-r2/SUPERSEDED.md corrected; stv-t007-r3/SUPERSEDED.md records the r3 manifest corrections"
+  }
+ ],
+ "notRun": [
+  "Commands c (retention/backup/recovery suites), d (provider suites on m2r1-none), e/f/g (typecheck/build/contracts) and h (hardware-artifacts browser spec) were not requested for r4 and not re-run: r4 changes only reader.py and test_hardware_artifacts.py (no frontend, contract, retention or provider change). Their last results are in ../stv-t007-r3/ on 67b758ad.",
+  "Existing STV-T005 browser spec not re-run since r1 (13/13 there); the UI is unchanged.",
+  "Native cancel-before-trace-close through Studio; natively complete trace coverage (A-004 cap); Windows (ADR-0069); full linux-regression-selection (STV-T010); independent review of this successor."
+ ]
+}

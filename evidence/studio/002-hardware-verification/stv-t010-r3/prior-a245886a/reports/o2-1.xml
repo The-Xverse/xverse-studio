@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="154.135" timestamp="2026-11-29T10:34:08.026845+00:00" hostname="host-redacted"><testcase classname="tests.contract.test_renode_verilator_owner" name="test_startup_timeout_uses_one_aggregate_budget" time="25.360"><failure message="assert (180416.857552606 - 180399.783955978) &lt; ((1.5 + 5) + 3)&#10; +  where 180416.857552606 = &lt;built-in function monotonic&gt;()&#10; +    where &lt;built-in function monotonic&gt; = time.monotonic">enrolled = &lt;xverse_studio.providers.renode_verilator.adapter.RenodeVerilatorProvider object at 0x7837eb79e120&gt;
+fake_child = {'FAKE_MODE': 'never-ready', 'FAKE_COPY': '&lt;scratch&gt;-r3/run/tmp/pytest-of-&lt;user&gt;/pytest-6/test_startup_timeout_uses_one_0/copy'}
+tmp_path = PosixPath('&lt;scratch&gt;-r3/run/tmp/pytest-of-&lt;user&gt;/pytest-6/test_startup_timeout_uses_one_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7837eb4f0d60&gt;
+
+    @REQUIRES
+    def test_startup_timeout_uses_one_aggregate_budget(enrolled, fake_child, tmp_path, monkeypatch):
+        monkeypatch.setattr(execution, "STARTUP_SECONDS", 1.5)
+        fake_child["FAKE_MODE"] = "never-ready"
+        root = make_run(enrolled, tmp_path)
+        started = time.monotonic()
+        task = dispatch(enrolled, root)
+        report, facts = finished(enrolled, root, task)
+&gt;       assert time.monotonic() - started &lt; 1.5 + 5 + 3
+E       assert (180416.857552606 - 180399.783955978) &lt; ((1.5 + 5) + 3)
+E        +  where 180416.857552606 = &lt;built-in function monotonic&gt;()
+E        +    where &lt;built-in function monotonic&gt; = time.monotonic
+
+tests/contract/test_renode_verilator_owner.py:667: AssertionError</failure></testcase><testcase classname="tests.integration.test_renode_verilator_execution" name="test_native_direct_renode_run_retains_actual_two_phase_capture[poll-and-irq]" time="64.902"><failure message="AssertionError: {'capture': None, 'childState': 'released', 'cleanup': 'released', 'exitCodeAvailability': 'unsupported-by-public-handle', ...}&#10;assert ('failed' == 'stopped'&#10;  &#10;  - stopped&#10;  + failed)">tmp_path = PosixPath('&lt;scratch&gt;-r3/run/tmp/pytest-of-&lt;user&gt;/pytest-6/test_native_direct_renode_run_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7837ebb2a650&gt;
+case_id = 'poll-and-irq'
+record_testsuite_property = &lt;bound method LogXML.add_global_property of &lt;_pytest.junitxml.LogXML object at 0x7837ed894590&gt;&gt;
+
+    @pytest.mark.parametrize("case_id", ["poll-and-irq", "irq-disconnected"])
+    def test_native_direct_renode_run_retains_actual_two_phase_capture(tmp_path, monkeypatch, case_id,
+                                                                       record_testsuite_property):
+        attempts = []
+        for attempt in range(1, SAMPLING_ATTEMPTS + 1):
+            directory = tmp_path / f"attempt-{attempt}"
+            directory.mkdir()
+            load1 = os.getloadavg()[0]
+&gt;           max_gap = _assert_native_capture_attempt(directory, monkeypatch, case_id)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_renode_verilator_execution.py:512: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('&lt;scratch&gt;-r3/run/tmp/pytest-of-&lt;user&gt;/pytest-6/test_native_direct_renode_run_0/attempt-2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7837ebb2a650&gt;
+case_id = 'poll-and-irq'
+
+    def _assert_native_capture_attempt(tmp_path, monkeypatch, case_id):
+        """One native run with every product and inspection assertion; returns the sampler's largest gap."""
+        final, root, inspection, child_env = _native_run(tmp_path, monkeypatch, case_id, inspect=True)
+        facts = final["runtimeStatus"]["execution"]
+&gt;       assert final["state"] == "stopped" and final["cleanup"] == "complete", facts
+E       AssertionError: {'capture': None, 'childState': 'released', 'cleanup': 'released', 'exitCodeAvailability': 'unsupported-by-public-handle', ...}
+E       assert ('failed' == 'stopped'
+E         
+E         - stopped
+E         + failed)
+
+tests/integration/test_renode_verilator_execution.py:529: AssertionError</failure></testcase><testcase classname="tests.integration.test_renode_verilator_execution" name="test_native_direct_renode_run_retains_actual_two_phase_capture[irq-disconnected]" time="59.775"><failure message="AssertionError: {'capture': {'byteDigest': 'sha256:817f18ac907a047554c1b0d621adce62be7fbde21a13b9d055f4346f6c1827b8', 'code': None, 's...rified'}, 'childState': 'released', 'cleanup': 'released', 'exitCodeAvailability': 'unsupported-by-public-handle', ...}&#10;assert ('failed' == 'stopped'&#10;  &#10;  - stopped&#10;  + failed)">tmp_path = PosixPath('&lt;scratch&gt;-r3/run/tmp/pytest-of-&lt;user&gt;/pytest-6/test_native_direct_renode_run_1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7837e98731d0&gt;
+case_id = 'irq-disconnected'
+record_testsuite_property = &lt;bound method LogXML.add_global_property of &lt;_pytest.junitxml.LogXML object at 0x7837ed894590&gt;&gt;
+
+    @pytest.mark.parametrize("case_id", ["poll-and-irq", "irq-disconnected"])
+    def test_native_direct_renode_run_retains_actual_two_phase_capture(tmp_path, monkeypatch, case_id,
+                                                                       record_testsuite_property):
+        attempts = []
+        for attempt in range(1, SAMPLING_ATTEMPTS + 1):
+            directory = tmp_path / f"attempt-{attempt}"
+            directory.mkdir()
+            load1 = os.getloadavg()[0]
+&gt;           max_gap = _assert_native_capture_attempt(directory, monkeypatch, case_id)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_renode_verilator_execution.py:512: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('&lt;scratch&gt;-r3/run/tmp/pytest-of-&lt;user&gt;/pytest-6/test_native_direct_renode_run_1/attempt-2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7837e98731d0&gt;
+case_id = 'irq-disconnected'
+
+    def _assert_native_capture_attempt(tmp_path, monkeypatch, case_id):
+        """One native run with every product and inspection assertion; returns the sampler's largest gap."""
+        final, root, inspection, child_env = _native_run(tmp_path, monkeypatch, case_id, inspect=True)
+        facts = final["runtimeStatus"]["execution"]
+&gt;       assert final["state"] == "stopped" and final["cleanup"] == "complete", facts
+E       AssertionError: {'capture': {'byteDigest': 'sha256:817f18ac907a047554c1b0d621adce62be7fbde21a13b9d055f4346f6c1827b8', 'code': None, 's...rified'}, 'childState': 'released', 'cleanup': 'released', 'exitCodeAvailability': 'unsupported-by-public-handle', ...}
+E       assert ('failed' == 'stopped'
+E         
+E         - stopped
+E         + failed)
+
+tests/integration/test_renode_verilator_execution.py:529: AssertionError</failure></testcase></testsuite></testsuites>

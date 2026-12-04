@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="166.224" timestamp="2026-11-29T06:52:20.890792+00:00" hostname="host-redacted"><testcase classname="tests.contract.test_autoverse_platform_mode" name="test_public_service_start_cancellation_releases_actual_owned_children" time="166.013"><failure message="assert (167246.688629865 - 167081.47898153) &lt; 10&#10; +  where 167246.688629865 = &lt;built-in function monotonic&gt;()&#10; +    where &lt;built-in function monotonic&gt; = time.monotonic">tmp_path = PosixPath('&lt;scratch&gt;/run1/tmp-d/pytest-of-&lt;user&gt;/pytest-3/test_public_service_start_canc0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7a3938635810&gt;
+
+    def test_public_service_start_cancellation_releases_actual_owned_children(tmp_path, monkeypatch):
+        import xverse_studio.providers.autoverse.execution as callbacks
+        import xverse_studio.providers.autoverse.maestro_worker as worker
+    
+        source = platform_example()["documents"]
+        compiled = XDLAdapter().compile(source)
+        enrolled = installation(tmp_path)
+        snapshot = {"snapshotId": "snap-platform-cancel", "documents": source, "plan": compiled["plan"],
+            "planDigest": compiled["planDigest"], "semanticDigest": compiled["semanticDigest"],
+            "providerIdentity": PlatformProvider(enrolled).descriptor()}
+        root = tmp_path / "worker"
+        root.mkdir()
+        atomic(root / "owner.key", b"x" * 32)
+        atomic(root / "request.json", canonical({"runId": "run-platform-cancel", "operationId": "op-owned-start",
+            "snapshot": snapshot, "nativeInstallation": enrolled, "configuration": platform_configuration(source, compiled)}).encode())
+        demo = PlatformDemo(root)
+        demo.environment = lambda: {}
+        # Explicit external-action substitutions. No simulator/container/native
+        # traffic is claimed. The actual Core, original child and Argus are used.
+        monkeypatch.setattr(callbacks, "verify", lambda _installation: True)
+        monkeypatch.setattr(worker, "current_identity", lambda inst, **_kwargs: inst["identityDigest"])
+        demo.claim_installation = lambda _compiled: None
+        demo.start_router = lambda: demo.launch("router", [sys.executable, "-I", "-c", "import time; time.sleep(120)"])
+        entered = threading.Event()
+        def wait_for_cancellation():
+            entered.set()
+            while True:
+                demo.tick()
+        demo.prepare_simulator = wait_for_cancellation
+        def cancel():
+            assert entered.wait(5)
+            command = {"kind": "cancel", "operationId": "op-owned-cancel"}
+            signature = hmac.new(demo.secret, canonical(command).encode(), hashlib.sha256).hexdigest()
+            atomic(root / "command.json", canonical({**command, "signature": signature}).encode())
+        cancellation = threading.Thread(target=cancel)
+        cancellation.start()
+        started = time.monotonic()
+        try:
+            result = run(demo)
+&gt;           assert time.monotonic() - started &lt; 10
+E           assert (167246.688629865 - 167081.47898153) &lt; 10
+E            +  where 167246.688629865 = &lt;built-in function monotonic&gt;()
+E            +    where &lt;built-in function monotonic&gt; = time.monotonic
+
+tests/contract/test_autoverse_platform_mode.py:126: AssertionError</failure></testcase></testsuite></testsuites>
