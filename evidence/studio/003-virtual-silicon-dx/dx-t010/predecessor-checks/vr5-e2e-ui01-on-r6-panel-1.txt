@@ -1,0 +1,29 @@
+tree: Studio 2a86f60f4cbb613e07f8c4ed6512b83e6f474129 with the r6 panel files (apps/studio-web/src/features/hardware/DeveloperSessionPanel.tsx, apps/studio-web/src/features/hardware/hardware.css from e401f8f5 = 22403ea3) restored for this check only; e2e spec of the candidate (VR5 assertions)
+command: npm run build; npm run test:e2e -- tests/e2e/developer-session.spec.ts -g UI-01
+✓ built in 1.58s
+> xverse-studio-workspace@0.1.0 test:e2e
+> playwright test -c tests/e2e/playwright.config.ts tests/e2e/developer-session.spec.ts -g UI-01
+Running 1 test using 1 worker
+  ✘  1 tests/e2e/developer-session.spec.ts:515:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice (10.6s)
+  1) tests/e2e/developer-session.spec.ts:515:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice 
+    Error: expect(received).toBeGreaterThan(expected)
+    Expected: > 0
+    Received:   0
+      623 |     // VR3-05: an unselected row shows Studio's run record state, in words, and says so.
+      624 |     const otherRows = panel.getByRole("table", { name: "Developer sessions" }).locator("td[data-row-state=run-record]");
+    > 625 |     expect(await otherRows.count()).toBeGreaterThan(0); // VR5 test judgement: the loop below is never vacuous
+          |                                     ^
+      626 |     for (const cell of await otherRows.all()) {
+      627 |       await expect(cell).toHaveAttribute("title", "Studio's run record state");
+      628 |       await expect(cell).toContainText("(run record)");
+        at <VSDX_ROOT>/worktrees/studio-dx/tests/e2e/developer-session.spec.ts:625:37
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/dx-t010-pred-browser/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../scratch/tmp/dx-t010-pred-browser/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/error-context.md
+    Error Context: ../../scratch/tmp/dx-t010-pred-browser/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/error-context.md
+  1 failed
+    tests/e2e/developer-session.spec.ts:515:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice 
+exit=1
+restored: 0 changes
+note: this first check stopped at the immediate otherRows.count() (not auto-waiting, timing-dependent); the spec now uses an auto-waiting not.toHaveCount(0); repeated as -2.

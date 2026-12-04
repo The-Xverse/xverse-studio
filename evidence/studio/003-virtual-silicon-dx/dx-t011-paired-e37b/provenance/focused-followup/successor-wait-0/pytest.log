@@ -1,0 +1,55 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.13, pytest-9.0.2, pluggy-1.7.0 -- <VSDX_ROOT>/worktrees/studio-main-dx/.venv/bin/python
+rootdir: <VSDX_ROOT>/worktrees/studio-main-dx
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/contract/test_dx_cli.py::test_cl13_pending_run_ended_by_attach_timeout_is_terminal_then_fresh FAILED [100%]
+
+=================================== FAILURES ===================================
+_____ test_cl13_pending_run_ended_by_attach_timeout_is_terminal_then_fresh _____
+tests/contract/test_dx_cli.py:880: in test_cl13_pending_run_ended_by_attach_timeout_is_terminal_then_fresh
+    assert second.code == 0, (second.value, second.stderr)
+E   AssertionError: ({'command': 'debug', 'error': {'code': 'DX_STUDIO_UNREACHABLE', 'details': {'method': 'POST', 'path': '/api/v1/runs'}, 'httpStatus': None, 'message': 'The start request got no response; Studio may have created the run. pending.json is kept and the next run/debug resolves it.', ...}, 'exitCode': 4, 'ok': False, ...}, '')
+E   assert 4 == 0
+E    +  where 4 = <test_dx_cli.Result object at 0x7f00f2093750>.code
+----------------------------- Captured stderr call -----------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 46934)
+Traceback (most recent call last):
+  File "<HOME>/.pyenv/versions/3.13.13/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>/.pyenv/versions/3.13.13/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>/.pyenv/versions/3.13.13/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "<HOME>/.pyenv/versions/3.13.13/lib/python3.13/http/server.py", line 449, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "<HOME>/.pyenv/versions/3.13.13/lib/python3.13/http/server.py", line 435, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "<VSDX_ROOT>/worktrees/studio-main-dx/tests/contract/test_dx_cli.py", line 457, in _relay
+    return self._send(status, data, content_type)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<VSDX_ROOT>/worktrees/studio-main-dx/tests/contract/test_dx_cli.py", line 465, in _send
+    self.wfile.write(data)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "<HOME>/.pyenv/versions/3.13.13/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <VSDX_ROOT>/worktrees/studio-main-dx/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: <VSDX_ROOT>/scratch/dx-t011-paired-r3/focused-followup/measurements/successor-wait-0/junit.xml -
+=========================== short test summary info ============================
+FAILED tests/contract/test_dx_cli.py::test_cl13_pending_run_ended_by_attach_timeout_is_terminal_then_fresh
+======================== 1 failed, 1 warning in 30.69s =========================

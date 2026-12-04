@@ -1,0 +1,30 @@
+tree: studio-dx 22403ea3d5dd5bcf495fdedcc1e3dc481c1ab817 + uncommitted DX-T010 edits (VR5 with the 0,3,0 rule, X9R5-01, step 0); HDK 1.1.0; not counted
+✓ built in 1.65s
+build exit=0
+
+    Expected: <= 10
+    Received:    16
+
+      649 |     const headingBox = await panel.locator(".dx-session .section-heading").boundingBox();
+      650 |     const hintBox = await panel.locator("#dx-stop-reason").boundingBox();
+    > 651 |     expect(hintBox!.y - (headingBox!.y + headingBox!.height)).toBeLessThanOrEqual(10);
+          |                                                               ^
+      652 |     // VR5-03: monospace identifiers share one layout (below the label); a placeholder stays inline.
+      653 |     for (const id of ["session.ownerGeneration", "session.runtimeRootName", "session.snapshotId", "session.hdk.manifestDigest"])
+      654 |       await expect(fact(panel, id), id).toHaveClass(/dx-long/);
+        at <VSDX_ROOT>/worktrees/studio-dx/tests/e2e/developer-session.spec.ts:651:63
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/dx-t010-browser/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/dx-t010-browser/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/error-context.md
+
+    Error Context: ../../scratch/tmp/dx-t010-browser/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/error-context.md
+
+  1 failed
+    tests/e2e/developer-session.spec.ts:515:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice 
+  6 did not run
+  15 passed (3.1m)
+e2e exit=1
+note: in this trial the Select-button assertion passed (0,3,0 rule); the hint-gap assertion found 16 px: the .dx-session grid gap (8 px) plus the heading's margin-bottom (8 px). Fixed: the grid gap is the only spacing (heading margin-bottom 0, hint margin 0).

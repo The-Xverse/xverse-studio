@@ -1,0 +1,41 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 tests/e2e/developer-session.spec.ts:510:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice (17.4s)
+
+
+  1) tests/e2e/developer-session.spec.ts:510:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('region', { name: /Developer session · M55 \+ APB3 virtual HDK/ }).locator('[data-fact="session.debug.requested"]')
+    Expected: "attach-allowed"
+    Received: ""
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('region', { name: /Developer session · M55 \+ APB3 virtual HDK/ }).locator('[data-fact="session.debug.requested"]') with timeout 10000ms
+      - waiting for getByRole('region', { name: /Developer session · M55 \+ APB3 virtual HDK/ }).locator('[data-fact="session.debug.requested"]')
+        24 × locator resolved to <dd data-fact="session.debug.requested">attach-allowed</dd>
+           - unexpected value "null"
+
+
+      565 |     await expect(fact(panel, "session.runId")).toHaveText(runId);
+      566 |     // UI-04: requested and observed debug states are separate facts.
+    > 567 |     await expect(fact(panel, "session.debug.requested")).toHaveAttribute("data-token", "attach-allowed");
+          |                                                          ^
+      568 |     await expect(fact(panel, "session.debug.observed")).toHaveAttribute("data-token", "listening");
+      569 |     await expect(fact(panel, "session.debug.cpuState")).toHaveText("not observed by Studio");
+      570 |     await expect(fact(panel, "session.debug.socketPath")).toHaveText(session.debug.attach.socketPath);
+        at <VSDX_ROOT>/worktrees/studio-dx/tests/e2e/developer-session.spec.ts:567:58
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/dx-t009-r2/pred/vr2-e2e-on-bd0cb2a3/out/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/dx-t009-r2/pred/vr2-e2e-on-bd0cb2a3/out/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/error-context.md
+
+    Error Context: ../../scratch/dx-t009-r2/pred/vr2-e2e-on-bd0cb2a3/out/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/error-context.md
+
+  1 failed
+    tests/e2e/developer-session.spec.ts:510:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice 

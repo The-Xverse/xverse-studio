@@ -1,0 +1,163 @@
+#!/bin/bash
+# DX-T009 successor r3 counted evidence run (errata E-28, E-30, E-31) on the committed final candidate, outside every
+# repository. Every counted part runs under the numeric load gate of E-30 (A-002 E2/E2a): it starts only when the host
+# is quiet and load1 and load5 are both <= 6.0 (bounded wait, 3 h); a part during which any 1-minute sample exceeds 8.0
+# is void (retained, labelled, repeated, neither pass nor fail); a sample with another worktree's process or another
+# workload's reservation makes it invalid (retained, labelled, repeated). Verdicts come from the samples only.
+# E-31: a foreign process is any process outside this run's tree whose cwd, executable or arguments point into another
+# worktree under $VSDX_ROOT/worktrees or into $VSDX_ROOT/toolchains (the 024 gate_v2 rule; hostcheck.py), each sample
+# records them by executable and place; the verdict window ends 10 s after a part; the reservation marker is handled by
+# reservation.sh, whose kill check runs first.
+# Parts: PA module until three consecutive valid runs (a void or invalid run resets the count; cap 9); R-1 Studio,
+# R-1 platform, R-1 browser (hardware-verification + developer-session), live L-01/L-16b/L-12/L-17, live L-07/L-11h
+# (each cap 3). A host reservation marker is held for the whole run.
+set -u
+. $VSDX_ROOT/dx-test-env.sh
+KIT=$VSDX_ROOT/scratch/dx-t009-r3/kit
+OUT=$VSDX_ROOT/scratch/dx-t009-r3/run/out
+NATIVE=$PLATFORM_DX_WT/build/dx-t009-r3-sdk-native
+export DX_VSCODE_PROFILE=$VSDX_ROOT/scratch/dx-t009-r1/vscode/profile
+rm -rf "$OUT"; mkdir -p "$OUT"
+cd "$STUDIO_DX_WT"
+export DX_OWN_WORKTREES="studio-dx,platform-dx"
+python3 -I "$KIT/sanitize.py" --self-test > "$OUT/sanitize-self-test.txt" 2>&1; echo $? > "$OUT/sanitize-self-test.exit"
+timeout 120 "$KIT/reservation-check.sh" > "$OUT/reservation-check.txt" 2>&1; echo $? > "$OUT/reservation-check.exit"
+python3 -I "$KIT/gate.py" wait "$OUT/gate-log.txt" run-start 10800; GATE=$?
+python3 -I "$KIT/hostcheck.py" check > "$OUT/quiet-before.txt" 2>&1; echo $? > "$OUT/quiet-before.exit"
+if [ $GATE != 0 ] || [ "$(cat "$OUT/quiet-before.exit")" != 0 ]; then echo "gate not met; not started"; exit 99; fi
+export DX_OWN_RESERVATION="owner: DX-T009 r3 evidence run (studio-dx / platform-dx)
+purpose: counted DX lane evidence run under the E-30/E-31 gate
+started: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+export DX_RESERVATION_PATH="$VSDX_ROOT/HOST-RESERVED"
+. "$KIT/reservation.sh"
+reserve || { echo "reservation present"; exit 98; }
+arm_release
+git rev-parse HEAD > "$OUT/studio-head.txt"
+git status --porcelain --untracked-files=all > "$OUT/studio-status.txt"
+git -C "$PLATFORM_DX_WT" rev-parse HEAD > "$OUT/platform-dx-head.txt"
+git -C "$PLATFORM_DX_WT" status --porcelain --untracked-files=no > "$OUT/platform-dx-status.txt"
+git -C "$PLATFORM_WT" rev-parse HEAD > "$OUT/platform-024-head.txt"
+ls "$XDG_RUNTIME_DIR/xverse-dx" 2>/dev/null | wc -l > "$OUT/runtime-dirs-before.txt"
+date -u +%Y-%m-%dT%H:%M:%SZ > "$OUT/started.txt"
+DX_RUN_PID=$$ python3 -I "$KIT/hostcheck.py" sample "$OUT" "$OUT/.sampler-stop" > "$OUT/host-samples.log" 2>&1 &
+SAMPLER=$!
+{ .venv/bin/python --version; .venv/bin/python -m pytest --version; git --version; node --version; npm --version;
+  npx playwright --version; npx tsc --version; npx vite --version; ls "$PLAYWRIGHT_BROWSERS_PATH"; cmake --version | head -1;
+  ninja --version; arm-none-eabi-gdb --version | head -1; bwrap --version; code --version | head -1;
+  bwrap --dev-bind / / --unshare-net /usr/share/code/bin/code --user-data-dir="$DX_VSCODE_PROFILE/ud" \
+    --extensions-dir="$DX_VSCODE_PROFILE/exts" --list-extensions --show-versions; } > "$OUT/tool-versions.txt" 2>&1
+# Review X9R2-07: the computed VSIX hashes themselves, and their check against the toolchain list.
+(cd "$VSDX_ROOT/toolchains/vscode-extensions-dx" && sha256sum *.vsix) > "$OUT/vsix-sha256.txt" 2>&1
+(cd "$VSDX_ROOT/toolchains/vscode-extensions-dx" && sha256sum -c SHA256SUMS) > "$OUT/vsix-sha256-check.txt" 2>&1
+uv lock --check --offline > "$OUT/uv-lock-check.log" 2>&1; echo $? > "$OUT/uv-lock-check.exit"
+npm run typecheck > "$OUT/typecheck.log" 2>&1; echo $? > "$OUT/typecheck.exit"
+npm run build > "$OUT/build.log" 2>&1; echo $? > "$OUT/build.exit"
+(cd apps/studio-web/dist && find . -type f | sort | xargs sha256sum) > "$OUT/dist-SHA256SUMS"
+
+# One gated attempt of a part: gate wait, run "$@" (with $ATT the attempt directory), verdict. Echoes the verdict.
+attempt() { # part n cmd...
+  local part=$1 n=$2; shift 2
+  ATT="$OUT/$part/attempt-$n"; mkdir -p "$ATT"; export ATT
+  python3 -I "$KIT/gate.py" wait "$OUT/gate-log.txt" "$part-$n" 10800 || { echo gate-timeout > "$ATT/verdict.txt"; echo gate-timeout; return; }
+  local start end
+  start=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  "$@"; echo $? > "$ATT/exit"
+  end=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  sleep 11  # the verdict window ends 10 s after the part (gate.py); wait for that sample
+  python3 -I "$KIT/gate.py" verdict "$OUT/host-samples.log" "$start" "$end" "$ATT/verdict.json" > /dev/null
+  python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["verdict"])' "$ATT/verdict.json" | tee "$ATT/verdict.txt"
+}
+counted() { # part cap cmd...  -> first valid attempt counts
+  local part=$1 cap=$2 n verdict; shift 2
+  for n in $(seq 1 "$cap"); do
+    verdict=$(attempt "$part" "$n" "$@")
+    echo "$part attempt-$n $verdict exit=$(cat "$OUT/$part/attempt-$n/exit" 2>/dev/null)" >> "$OUT/parts.txt"
+    if [ "$verdict" = valid ]; then echo "attempt-$n" > "$OUT/$part/counted.txt"; return; fi
+    [ "$verdict" = gate-timeout ] && break
+  done
+  echo NOT_RUN > "$OUT/$part/counted.txt"
+}
+
+pa_run() {
+  PYTHONDONTWRITEBYTECODE=1 DX_GDB_REMOTELOG_DIR="$ATT/rsp" timeout 3600 .venv/bin/python -m pytest -p no:cacheprovider -rA -v \
+    --basetemp="$TMPDIR/dx-t009r3-pa" --junitxml="$ATT/junit.xml" tests/integration/test_dx_pause_native.py > "$ATT/pytest.log" 2>&1
+  local code=$?
+  if [ $code = 0 ]; then rm -rf "$ATT/rsp"; else cp -a "$TMPDIR/dx-t009r3-pa" "$ATT/basetemp" 2>/dev/null; fi
+  chmod -R u+w "$TMPDIR/dx-t009r3-pa" 2>/dev/null; rm -rf "$TMPDIR/dx-t009r3-pa"
+  return $code
+}
+studio_run() {
+  local sel dx
+  sel=$(python3 -I -c 'import json,sys; print(" ".join(a for a in json.load(open(sys.argv[1])) if a.startswith("tests/")))' "$KIT/s0-argv.json")
+  dx=$(ls tests/contract/test_dx_*.py tests/integration/test_dx_*.py | sort | tr '\n' ' ')
+  PYTHONDONTWRITEBYTECODE=1 DX_RELAY_DIAG_DIR="$ATT/relays" DX_LC16_SECONDS=600 DX_CL17_SECONDS=600 timeout 21600 \
+    .venv/bin/python -m pytest -p no:cacheprovider -rA -v --basetemp="$TMPDIR/dx-t009r3-basetemp" \
+    --junitxml="$ATT/studio-junit.xml" $sel $dx > "$ATT/studio-pytest.log" 2>&1
+  local code=$?
+  chmod -R u+w "$TMPDIR/dx-t009r3-basetemp" 2>/dev/null; rm -rf "$TMPDIR/dx-t009r3-basetemp"
+  return $code
+}
+platform_run() {
+  local sel code
+  (cd "$PLATFORM_DX_WT" && XVERSE_XCOM_TOOLCHAIN=$VSDX_ROOT/toolchains/xcom-prefix-7e6 \
+    XVERSE_XCOM_PACKAGE_MANIFEST=$VSDX_ROOT/toolchains/xcom-packages-7e6/package-manifest.json XVERSE_XCOM_T025_TEST_TOOLCHAIN=/ \
+    cmake -S . -B "$NATIVE" -G Ninja -DBUILD_TESTING=ON > "$ATT/native-configure.log" 2>&1 &&
+    cmake --build "$NATIVE" --target xverse_maestro_public_native_exchange > "$ATT/native-build.log" 2>&1) || return 90
+  sel=$(python3 -I -c 'import json,sys; print(" ".join(a for a in json.load(open(sys.argv[1])) if a.startswith(("tests/","examples/"))))' "$KIT/p0-argv.json")
+  (cd "$PLATFORM_DX_WT" && PYTHONDONTWRITEBYTECODE=1 XVERSE_MPX_NATIVE_EXCHANGE=$NATIVE/tests/maestro_public/native/xverse_maestro_public_native_exchange \
+    XVERSE_RTL_BUILD_DIR=$PLATFORM_WT/build/rtl-verification timeout 10800 .venv/bin/python -m pytest -p no:cacheprovider -rA -v \
+    --basetemp="$TMPDIR/dx-t009r3-platform-basetemp" --junitxml="$ATT/platform-junit.xml" $sel examples/rtl-cosim/virtual-hdk/tests \
+    > "$ATT/platform-pytest.log" 2>&1); code=$?
+  chmod -R u+w "$TMPDIR/dx-t009r3-platform-basetemp" 2>/dev/null; rm -rf "$TMPDIR/dx-t009r3-platform-basetemp" "$NATIVE"
+  return $code
+}
+e2e_run() {
+  DX_SCREENSHOT_DIR="$ATT/screenshots" STUDIO_BROWSER_OUTPUT="$TMPDIR/dx-t009r3-browser" STUDIO_BROWSER_REPORT="$ATT/e2e-report.json" \
+    timeout 7200 npm run test:e2e -- tests/e2e/hardware-verification.spec.ts tests/e2e/developer-session.spec.ts > "$ATT/e2e.log" 2>&1
+  local code=$?; rm -rf "$TMPDIR/dx-t009r3-browser"; return $code
+}
+live_run() {
+  mkdir -p "$ATT/live"
+  "$STUDIO_DX_WT/.venv/bin/python" -I "$KIT/live.py" "$ATT/live" l01-l16b l12 l17 > "$ATT/live.log" 2>&1
+}
+live_vscode_run() {
+  mkdir -p "$ATT/live-vscode"
+  bwrap --dev-bind / / --unshare-net --die-with-parent "$STUDIO_DX_WT/.venv/bin/python" -I "$KIT/live.py" "$ATT/live-vscode" l07 l11h \
+    > "$ATT/live-vscode.log" 2>&1
+}
+
+# PA: three consecutive valid runs (E-28 (4), E-30 (1)).
+valid=0
+for n in $(seq 1 9); do
+  verdict=$(attempt pa "$n" pa_run)
+  echo "pa attempt-$n $verdict exit=$(cat "$OUT/pa/attempt-$n/exit" 2>/dev/null)" >> "$OUT/parts.txt"
+  if [ "$verdict" = valid ]; then
+    if [ "$(cat "$OUT/pa/attempt-$n/exit")" = 0 ]; then valid=$((valid+1)); else echo "pa attempt-$n failed (counted)" >> "$OUT/parts.txt"; break; fi
+  else
+    valid=0
+    [ "$verdict" = gate-timeout ] && break
+  fi
+  if [ $valid = 3 ]; then break; fi
+done
+echo "$valid" > "$OUT/pa/consecutive-valid.txt"
+counted studio 3 studio_run
+counted platform 3 platform_run
+counted e2e 3 e2e_run
+counted live 3 live_run
+counted live-vscode 3 live_vscode_run
+
+date -u +%Y-%m-%dT%H:%M:%SZ > "$OUT/finished.txt"
+git status --porcelain --untracked-files=all > "$OUT/studio-status-after.txt"
+git -C "$PLATFORM_DX_WT" status --porcelain --untracked-files=no > "$OUT/platform-dx-status-after.txt"
+ls "$XDG_RUNTIME_DIR/xverse-dx" 2>/dev/null | wc -l > "$OUT/runtime-dirs-after.txt"
+{ echo "studio-dx-worktree=$(ps -eo args | grep -F "$STUDIO_DX_WT" | grep -v grep | grep -vc shell-snapshots)";
+  echo "dx-t009r3-temporary=$(ps -eo args | grep -F dx-t009r3 | grep -v grep | grep -vc shell-snapshots)";
+  echo "bwrap=$(ps -eo comm | grep -c '^bwrap$')";
+  echo "arm-none-eabi-gdb=$(ps -eo comm | grep -c '^arm-none-eabi-g')";
+  echo "vscode=$(ps -eo args | grep -F /usr/share/code/ | grep -v grep | grep -vc shell-snapshots)";
+  echo "sign-in-remover=$(pgrep -c -f xverse-dx-sign-in-remover || true)";
+  echo "xverse-dx-runtime-dirs-before=$(cat "$OUT/runtime-dirs-before.txt")";
+  echo "xverse-dx-runtime-dirs-after=$(cat "$OUT/runtime-dirs-after.txt")"; } > "$OUT/survivors.txt"
+touch "$OUT/.sampler-stop"; wait $SAMPLER; rm -f "$OUT/.sampler-stop"
+python3 -I "$KIT/hostcheck.py" check > "$OUT/quiet-after.txt" 2>&1; echo $? > "$OUT/quiet-after.exit"
+.venv/bin/python -I "$KIT/assemble.py" "$OUT"

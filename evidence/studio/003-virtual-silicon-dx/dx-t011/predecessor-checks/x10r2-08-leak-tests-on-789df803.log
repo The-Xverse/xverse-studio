@@ -1,0 +1,82 @@
+.FF.F                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_x10r2_08_key_directory_leaks_are_reported_not_removed_silently[module-module teardown: stale runtime key directories] _
+
+tmp_path = PosixPath('<VSDX_ROOT>/scratch/tmp/leaks2/test_x10r2_08_key_directory_le1')
+mode = 'module', report = 'module teardown: stale runtime key directories'
+
+    @pytest.mark.parametrize("mode, report", [("none", None), ("module", "module teardown: stale runtime key directories"),
+                                              ("fallback", "this test left runtime key directories behind"),
+                                              ("runtime", "this test left runtime key directories behind")])
+    def test_x10r2_08_key_directory_leaks_are_reported_not_removed_silently(tmp_path, mode, report):
+        """E-36 (4): a leak at module scope fails the module naming it (it used to be removed silently); a leak under the
+        test runtime base or under the `/tmp/xverse-dx-<euid>` fallback base fails the test that caused it."""
+        (tmp_path / "test_inner.py").write_text(INNER_LEAK_MODULE)
+        base, fallback = tmp_path / "base", tmp_path / "fallback"
+        environment = {**os.environ, "DX_TEST_RUNTIME_BASE": str(base), "INNER_FALLBACK": str(fallback), "INNER_MODE": mode,
+                       "PYTHONPATH": str(Path(N.__file__).parent), "PYTHONDONTWRITEBYTECODE": "1"}
+        environment.pop("XDG_RUNTIME_DIR", None)
+        completed = subprocess.run([sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "-q", "--rootdir", str(tmp_path),
+                                    str(tmp_path / "test_inner.py")], capture_output=True, text=True, timeout=120,
+                                   env=environment, cwd=tmp_path)
+        if report is None:
+            assert completed.returncode == 0, completed.stdout
+            return
+>       assert completed.returncode != 0 and report in completed.stdout, completed.stdout
+E       AssertionError: .                                                                        [100%]
+E         1 passed in 0.03s
+E         
+E       assert (0 != 0)
+E        +  where 0 = CompletedProcess(args=['<VOLUME>/.x-verse-build/virtual-silicon-dx-202611...dout='.                                                                        [100%]\n1 passed in 0.03s\n', stderr='').returncode
+
+tests/contract/test_dx_cli.py:3189: AssertionError
+_ test_x10r2_08_key_directory_leaks_are_reported_not_removed_silently[fallback-this test left runtime key directories behind] _
+
+tmp_path = PosixPath('<VSDX_ROOT>/scratch/tmp/leaks2/test_x10r2_08_key_directory_le2')
+mode = 'fallback', report = 'this test left runtime key directories behind'
+
+    @pytest.mark.parametrize("mode, report", [("none", None), ("module", "module teardown: stale runtime key directories"),
+                                              ("fallback", "this test left runtime key directories behind"),
+                                              ("runtime", "this test left runtime key directories behind")])
+    def test_x10r2_08_key_directory_leaks_are_reported_not_removed_silently(tmp_path, mode, report):
+        """E-36 (4): a leak at module scope fails the module naming it (it used to be removed silently); a leak under the
+        test runtime base or under the `/tmp/xverse-dx-<euid>` fallback base fails the test that caused it."""
+        (tmp_path / "test_inner.py").write_text(INNER_LEAK_MODULE)
+        base, fallback = tmp_path / "base", tmp_path / "fallback"
+        environment = {**os.environ, "DX_TEST_RUNTIME_BASE": str(base), "INNER_FALLBACK": str(fallback), "INNER_MODE": mode,
+                       "PYTHONPATH": str(Path(N.__file__).parent), "PYTHONDONTWRITEBYTECODE": "1"}
+        environment.pop("XDG_RUNTIME_DIR", None)
+        completed = subprocess.run([sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "-q", "--rootdir", str(tmp_path),
+                                    str(tmp_path / "test_inner.py")], capture_output=True, text=True, timeout=120,
+                                   env=environment, cwd=tmp_path)
+        if report is None:
+            assert completed.returncode == 0, completed.stdout
+            return
+>       assert completed.returncode != 0 and report in completed.stdout, completed.stdout
+E       AssertionError: .                                                                        [100%]
+E         1 passed in 0.03s
+E         
+E       assert (0 != 0)
+E        +  where 0 = CompletedProcess(args=['<VOLUME>/.x-verse-build/virtual-silicon-dx-202611...dout='.                                                                        [100%]\n1 passed in 0.03s\n', stderr='').returncode
+
+tests/contract/test_dx_cli.py:3189: AssertionError
+________ test_x10r2_08_the_fallback_base_is_the_products_published_base ________
+
+    def test_x10r2_08_the_fallback_base_is_the_products_published_base():
+>       assert N.fallback_runtime() == Path(f"/tmp/xverse-dx-{os.geteuid()}")
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dx_native' has no attribute 'fallback_runtime'
+
+tests/contract/test_dx_cli.py:3195: AttributeError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <VSDX_ROOT>/worktrees/studio-dx/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/contract/test_dx_cli.py::test_x10r2_08_key_directory_leaks_are_reported_not_removed_silently[module-module teardown: stale runtime key directories]
+FAILED tests/contract/test_dx_cli.py::test_x10r2_08_key_directory_leaks_are_reported_not_removed_silently[fallback-this test left runtime key directories behind]
+FAILED tests/contract/test_dx_cli.py::test_x10r2_08_the_fallback_base_is_the_products_published_base
+3 failed, 2 passed, 88 deselected, 1 warning in 1.77s
+exit=1

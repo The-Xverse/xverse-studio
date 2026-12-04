@@ -1,0 +1,26 @@
+_____ test_cl13_pending_run_ended_by_attach_timeout_is_terminal_then_fresh _____
+
+studio = <test_dx_cli.Studio object at 0x746a2457c1b0>
+ws = <test_dx_cli.Workspace object at 0x746a24338b40>
+proxy = <test_dx_cli.Proxy object at 0x746a243501b0>
+
+    def test_cl13_pending_run_ended_by_attach_timeout_is_terminal_then_fresh(studio, ws, proxy):
+        proxy.rule("POST", r"^/api/v1/runs$", "502-after")
+        first = cli(proxy.credential, ws, "debug", "--attach-timeout", "10")
+        assert first.code == 4 and ws.pending() is not None, first.value
+        (old,) = studio.runs(ws.project["projectId"])
+        ended = studio.wait_terminal(old["runId"], timeout=60)
+>       assert ended["stopReason"] == "attach-timeout"
+E       AssertionError: assert 'ownership-unknown' == 'attach-timeout'
+E         
+E         - attach-timeout
+E         + ownership-unknown
+
+tests/contract/test_dx_cli.py:874: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <VSDX_ROOT>/worktrees/studio-dx/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================

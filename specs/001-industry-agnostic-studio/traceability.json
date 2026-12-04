@@ -2,6 +2,23 @@
   "schema_version": "1.0",
   "feature_id": "001-industry-agnostic-studio",
   "status": "implementation_in_progress",
+  "maintenance_amendments": [
+    {
+      "finding": "DX11-AM-01",
+      "record": "amendments/owned-child-clock.md",
+      "tasks": ["T010", "T021"],
+      "requirements": ["FR-007", "FR-012", "FR-013", "NFR-005"],
+      "source": [
+        "services/studio-api/src/xverse_studio/providers/autoverse/worker.py",
+        "services/studio-api/src/xverse_studio/providers/autoverse/execution.py"
+      ],
+      "tests": [
+        "tests/contract/test_autoverse_cleanup.py",
+        "tests/contract/test_platform_owner.py"
+      ],
+      "verification": "xverse-platform:specs/025-virtual-silicon-dx/review.md"
+    }
+  ],
   "milestones": [
     {
       "id": "M0",

@@ -1,0 +1,5 @@
+# E-37a counted attempt interrupted for inherited argv admission
+
+Studio `06f3caa6eec685ffd8451091ba95ea12e564bf24` and platform `681f8cad9616f7632e168508bf7c11c986db8e6d` started clean. All three dedicated pause attempts and the two earlier failing owner cases passed. The host recovery case failed while preparing its fixture predecessor. Studio recorded Stop with unknown cleanup, and the Core recorded `MPX-START-CANCELLED` plus unknown router cleanup. Before interrupting the run, compare the live test parent's argv digest with the router's recorded digest. They match exactly and differ from the submitted child command.
+
+The inherited nonempty command line is another observed transient from the launch acquisition sequence. Preserve the partial observations, launcher disposition and reservation teardown. Scope a follow-up owning-feature amendment before editing, exercise a controlled inherited-argv observation on an actual owned child, re-record the independent formal inventory, and repeat the paired count on the new exact heads.

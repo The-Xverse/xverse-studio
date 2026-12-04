@@ -1,0 +1,384 @@
+diff -ru ../dx-t010/kit-r1/assemble.py kit/assemble.py
+--- ../dx-t010/kit-r1/assemble.py	2026-12-01 21:54:15.647316360 +0000
++++ kit/assemble.py	2026-12-01 23:46:56.500100090 +0000
+@@ -105,7 +105,7 @@
+ samples = [line for line in (text(out / "host-samples.log") or "").splitlines() if line.strip()]
+ loads = [float(m.group(1)) for line in samples if (m := re.search(r"load=([0-9.]+)", line))]
+ result = {
+-    "schemaVersion": "xverse.dx-evidence-results/1.0", "task": "DX-T010 R-1 Studio repeat (E-34)",
++    "schemaVersion": "xverse.dx-evidence-results/1.0", "task": "DX-T010 successor r1",
+     "studioCandidate": text(out / "studio-head.txt"), "studioTreeClean": text(out / "studio-status.txt") == "",
+     "studioTreeCleanAfter": text(out / "studio-status-after.txt") == "",
+     "platformDx": text(out / "platform-dx-head.txt"), "platformDxTreeClean": text(out / "platform-dx-status.txt") == "",
+diff -ru ../dx-t010/kit-r1/bundle.sh kit/bundle.sh
+--- ../dx-t010/kit-r1/bundle.sh	2026-12-01 23:14:39.255750681 +0000
++++ kit/bundle.sh	2026-12-01 23:46:56.495099931 +0000
+@@ -44,17 +44,17 @@
+ (cd "$B" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c --quiet SHA256SUMS)
+ cd "$STUDIO"
+ git add -f "$REL"
+-git -c user.name=sim -c user.email=sim@localhost commit -q -m "DX-T010 R-1 Studio repeat evidence ($NAME/)
++git -c user.name=sim -c user.email=sim@localhost commit -q -m "DX-T010 successor r1 evidence ($NAME/)
+ 
+ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+ Claude-Session: https://claude.ai/code/session_01X1wxwCvQb3NeUGgvXYmAjz" -- "$REL"
+ COMMIT=$(git rev-parse HEAD)
+ OUTFILE=$REL.tracked-check.txt
+ { echo "commit: $COMMIT"
+-  echo "command (from the Studio repository root): python3 -I $REL/procedures/tracked-check.py $COMMIT evidence/studio/003-virtual-silicon-dx/dx-t009-r1 evidence/studio/003-virtual-silicon-dx/dx-t009-r2 evidence/studio/003-virtual-silicon-dx/dx-t009-r3 evidence/studio/003-virtual-silicon-dx/dx-t009-r4 evidence/studio/003-virtual-silicon-dx/dx-t010 $REL"
++  echo "command (from the Studio repository root): python3 -I $REL/procedures/tracked-check.py $COMMIT evidence/studio/003-virtual-silicon-dx/dx-t009-r1 evidence/studio/003-virtual-silicon-dx/dx-t009-r2 evidence/studio/003-virtual-silicon-dx/dx-t009-r3 evidence/studio/003-virtual-silicon-dx/dx-t009-r4 evidence/studio/003-virtual-silicon-dx/dx-t010 evidence/studio/003-virtual-silicon-dx/dx-t010-r1-studio-repeat $REL"
+   echo "--- output ---"
+   python3 -I "$REL/procedures/tracked-check.py" "$COMMIT" evidence/studio/003-virtual-silicon-dx/dx-t009-r1 \
+-    evidence/studio/003-virtual-silicon-dx/dx-t009-r2 evidence/studio/003-virtual-silicon-dx/dx-t009-r3 evidence/studio/003-virtual-silicon-dx/dx-t009-r4 evidence/studio/003-virtual-silicon-dx/dx-t010 "$REL"
++    evidence/studio/003-virtual-silicon-dx/dx-t009-r2 evidence/studio/003-virtual-silicon-dx/dx-t009-r3 evidence/studio/003-virtual-silicon-dx/dx-t009-r4 evidence/studio/003-virtual-silicon-dx/dx-t010 evidence/studio/003-virtual-silicon-dx/dx-t010-r1-studio-repeat "$REL"
+   echo "exit=$?"; } > "$OUTFILE" 2>&1 || true
+ cat "$OUTFILE"
+ grep -q "^exit=0$" "$OUTFILE"
+diff -ru ../dx-t010/kit-r1/commands.sh kit/commands.sh
+--- ../dx-t010/kit-r1/commands.sh	2026-12-01 21:54:23.773580820 +0000
++++ kit/commands.sh	2026-12-02 08:59:01.853043776 +0000
+@@ -1,5 +1,5 @@
+ #!/bin/bash
+-# DX-T010 R-1 Studio repeat (erratum E-34; kit-r1 = kit + the E-34 window rule) on the same candidate, outside every
++# DX-T010 successor r1 counted run (errata E-34 window rule for every part, E-35) on the r1 candidate, outside every
+ # repository. Every counted part runs under the numeric load gate of E-30 (A-002 E2/E2a): it starts only when the host
+ # is quiet and load1 and load5 are both <= 6.0 (bounded wait, 3 h); a part during which any 1-minute sample exceeds 8.0
+ # is void (retained, labelled, repeated, neither pass nor fail); a sample with another worktree's process or another
+@@ -16,9 +16,9 @@
+ # (each cap 3). A host reservation marker is held for the whole run.
+ set -u
+ . $VSDX_ROOT/dx-test-env.sh
+-KIT=$VSDX_ROOT/scratch/dx-t010/kit-r1
+-OUT=$VSDX_ROOT/scratch/dx-t010/repeat/out
+-NATIVE=$PLATFORM_DX_WT/build/dx-t010-sdk-native
++KIT=$VSDX_ROOT/scratch/dx-t010-r1/kit
++OUT=$VSDX_ROOT/scratch/dx-t010-r1/run/out
++NATIVE=$PLATFORM_DX_WT/build/dx-t010r1-sdk-native
+ export DX_VSCODE_PROFILE=$VSDX_ROOT/scratch/dx-t009-r1/vscode/profile
+ rm -rf "$OUT"; mkdir -p "$OUT"
+ cd "$STUDIO_DX_WT"
+@@ -32,8 +32,8 @@
+ python3 -I "$KIT/gate.py" wait "$OUT/gate-log.txt" run-start 10800 & wait $!; GATE=$?
+ python3 -I "$KIT/hostcheck.py" check > "$OUT/quiet-before.txt" 2>&1 & wait $!; echo $? > "$OUT/quiet-before.exit"
+ if [ $GATE != 0 ] || [ "$(cat "$OUT/quiet-before.exit")" != 0 ]; then echo "gate not met; not started"; exit 99; fi
+-export DX_OWN_RESERVATION="owner: DX-T010 R-1 Studio repeat (studio-dx / platform-dx)
+-purpose: counted R-1 Studio part under the E-30/E-32 gate and the E-34 window rule
++export DX_OWN_RESERVATION="owner: DX-T010 successor r1 evidence run (studio-dx / platform-dx)
++purpose: counted run of every part under the E-30/E-32 gate and the E-34 window rule
+ started: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+ export DX_RESERVATION_PATH="$VSDX_ROOT/HOST-RESERVED"
+ export DX_ABORT_RECORD="$OUT/abort-record.txt"  # E-32: on abort, the stopped process tree and its survivors
+@@ -42,10 +42,10 @@
+ git rev-parse HEAD > "$OUT/studio-head.txt"
+ candidate_check() {  # E-34: the repeat runs on the product trees of Studio f079818f and platform 30a90b028
+   echo "checked: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+-  echo "studio HEAD $(git rev-parse HEAD); diff to f079818f outside evidence/ and specs/ (must be empty):"
+-  git diff --stat f079818f12d9e21674998dfdc1892e7cdc1e80a4 HEAD -- . ':!evidence' ':!specs'; git status --porcelain --untracked-files=all
+-  echo "platform-dx HEAD $(git -C "$PLATFORM_DX_WT" rev-parse HEAD); diff to 30a90b028 outside specs/025-virtual-silicon-dx (must be empty):"
+-  git -C "$PLATFORM_DX_WT" diff --stat 30a90b028dbadfb1ac534d37efc6b0da764ad5ee HEAD -- . ':!specs/025-virtual-silicon-dx'
++  echo "studio HEAD $(git rev-parse HEAD); diff to the r1 candidate 789df803 outside evidence/ and specs/ (must be empty):"
++  git diff --stat 789df8035031b9cedc692fb4339eebfa92a67573 HEAD -- . ':!evidence' ':!specs'; git status --porcelain --untracked-files=all
++  echo "platform-dx HEAD $(git -C "$PLATFORM_DX_WT" rev-parse HEAD); diff to fd14eb83f outside specs/025-virtual-silicon-dx (must be empty):"
++  git -C "$PLATFORM_DX_WT" diff --stat fd14eb83f HEAD -- . ':!specs/025-virtual-silicon-dx'
+   git -C "$PLATFORM_DX_WT" status --porcelain --untracked-files=no
+   echo end
+ }
+@@ -124,12 +124,16 @@
+ 
+ pa_run() {
+   PYTHONDONTWRITEBYTECODE=1 DX_GDB_REMOTELOG_DIR="$ATT/rsp" timeout 3600 .venv/bin/python -m pytest -p no:cacheprovider -rA -v \
+-    --basetemp="$TMPDIR/dx-t010-pa" --junitxml="$ATT/junit.xml" tests/integration/test_dx_pause_native.py > "$ATT/pytest.log" 2>&1
++    --basetemp="$TMPDIR/dx-t010r1-pa" --junitxml="$ATT/junit.xml" tests/integration/test_dx_pause_native.py > "$ATT/pytest.log" 2>&1
+   local code=$?
+-  if [ $code = 0 ]; then rm -rf "$ATT/rsp"; else cp -a "$TMPDIR/dx-t010-pa" "$ATT/basetemp" 2>/dev/null; fi
+-  chmod -R u+w "$TMPDIR/dx-t010-pa" 2>/dev/null; rm -rf "$TMPDIR/dx-t010-pa"
++  date -u +%Y-%m-%dT%H:%M:%SZ > "$ATT/tests-ended.txt"  # E-34 window end (E-35 (9): every part)
+   return $code
+ }
++pa_housekeeping() {  # after the verdict window; a failed attempt's data root is retained outside the bundle input
++  if [ "$(cat "$ATT/exit")" = 0 ]; then rm -rf "$ATT/rsp"; else
++    mkdir -p "$VSDX_ROOT/scratch/dx-t010-r1/retained" && cp -a "$TMPDIR/dx-t010r1-pa" "$VSDX_ROOT/scratch/dx-t010-r1/retained/pa-$(basename "$ATT")" 2>/dev/null; fi
++  chmod -R u+w "$TMPDIR/dx-t010r1-pa" 2>/dev/null; rm -rf "$TMPDIR/dx-t010r1-pa"
++}
+ studio_run() {
+   local sel dx
+   sel=$(python3 -I -c 'import json,sys; print(" ".join(a for a in json.load(open(sys.argv[1])) if a.startswith("tests/")))' "$KIT/s0-argv.json")
+@@ -140,14 +144,14 @@
+   sel="$sel $m2"
+   dx=$(ls tests/contract/test_dx_*.py tests/integration/test_dx_*.py | sort | tr '\n' ' ')
+   PYTHONDONTWRITEBYTECODE=1 DX_RELAY_DIAG_DIR="$ATT/relays" DX_LC16_SECONDS=600 DX_CL17_SECONDS=600 timeout 21600 \
+-    .venv/bin/python -m pytest -p no:cacheprovider -rA -v --basetemp="$TMPDIR/dx-t010-basetemp" \
++    .venv/bin/python -m pytest -p no:cacheprovider -rA -v --basetemp="$TMPDIR/dx-t010r1-basetemp" \
+     --junitxml="$ATT/studio-junit.xml" $sel $dx > "$ATT/studio-pytest.log" 2>&1
+   local code=$?
+   date -u +%Y-%m-%dT%H:%M:%SZ > "$ATT/tests-ended.txt"  # E-34: the verdict window ends here (+ the tail)
+   return $code
+ }
+ studio_housekeeping() {  # E-34: after the verdict window
+-  chmod -R u+w "$TMPDIR/dx-t010-basetemp" 2>/dev/null; rm -rf "$TMPDIR/dx-t010-basetemp"
++  chmod -R u+w "$TMPDIR/dx-t010r1-basetemp" 2>/dev/null; rm -rf "$TMPDIR/dx-t010r1-basetemp"
+ }
+ platform_run() {
+   local sel code
+@@ -158,28 +162,34 @@
+   sel=$(python3 -I -c 'import json,sys; print(" ".join(a for a in json.load(open(sys.argv[1])) if a.startswith(("tests/","examples/"))))' "$KIT/p0-argv.json")
+   (cd "$PLATFORM_DX_WT" && PYTHONDONTWRITEBYTECODE=1 XVERSE_MPX_NATIVE_EXCHANGE=$NATIVE/tests/maestro_public/native/xverse_maestro_public_native_exchange \
+     XVERSE_RTL_BUILD_DIR=$PLATFORM_WT/build/rtl-verification timeout 10800 .venv/bin/python -m pytest -p no:cacheprovider -rA -v \
+-    --basetemp="$TMPDIR/dx-t010-platform-basetemp" --junitxml="$ATT/platform-junit.xml" $sel examples/rtl-cosim/virtual-hdk/tests \
++    --basetemp="$TMPDIR/dx-t010r1-platform-basetemp" --junitxml="$ATT/platform-junit.xml" $sel examples/rtl-cosim/virtual-hdk/tests \
+     > "$ATT/platform-pytest.log" 2>&1); code=$?
+-  chmod -R u+w "$TMPDIR/dx-t010-platform-basetemp" 2>/dev/null; rm -rf "$TMPDIR/dx-t010-platform-basetemp" "$NATIVE"
++  date -u +%Y-%m-%dT%H:%M:%SZ > "$ATT/tests-ended.txt"
+   return $code
+ }
++platform_housekeeping() {
++  chmod -R u+w "$TMPDIR/dx-t010r1-platform-basetemp" 2>/dev/null; rm -rf "$TMPDIR/dx-t010r1-platform-basetemp" "$NATIVE"
++}
+ e2e_run() {
+-  DX_SCREENSHOT_DIR="$ATT/screenshots" STUDIO_BROWSER_OUTPUT="$TMPDIR/dx-t010-browser" STUDIO_BROWSER_REPORT="$ATT/e2e-report.json" \
++  DX_SCREENSHOT_DIR="$ATT/screenshots" STUDIO_BROWSER_OUTPUT="$TMPDIR/dx-t010r1-browser" STUDIO_BROWSER_REPORT="$ATT/e2e-report.json" \
+     timeout 7200 npm run test:e2e -- tests/e2e/hardware-verification.spec.ts tests/e2e/developer-session.spec.ts \
+     tests/e2e/hardware-artifacts.spec.ts tests/e2e/hardware-comparison.spec.ts > "$ATT/e2e.log" 2>&1
+-  local code=$?; rm -rf "$TMPDIR/dx-t010-browser"; return $code
++  local code=$?; date -u +%Y-%m-%dT%H:%M:%SZ > "$ATT/tests-ended.txt"; return $code
+ }
++e2e_housekeeping() { rm -rf "$TMPDIR/dx-t010r1-browser"; }
+ live_run() {
+   mkdir -p "$ATT/live"
+   "$STUDIO_DX_WT/.venv/bin/python" -I "$KIT/live.py" "$ATT/live" l01-l16b l12 l17 > "$ATT/live.log" 2>&1
++  local code=$?; date -u +%Y-%m-%dT%H:%M:%SZ > "$ATT/tests-ended.txt"; return $code
+ }
+ live_vscode_run() {
+   mkdir -p "$ATT/live-vscode"
+   bwrap --dev-bind / / --unshare-net --die-with-parent "$STUDIO_DX_WT/.venv/bin/python" -I "$KIT/live.py" "$ATT/live-vscode" l07 l11h \
+     > "$ATT/live-vscode.log" 2>&1
++  local code=$?; date -u +%Y-%m-%dT%H:%M:%SZ > "$ATT/tests-ended.txt"; return $code
+ }
+ 
+-PARTS=${DX_PARTS:-"studio"}  # E-34: the repeat runs the R-1 Studio part only
++PARTS=${DX_PARTS:-"pa studio platform e2e live live-vscode"}  # E-35 (9): every part
+ want() { case " $PARTS " in *" $1 "*) return 0;; esac; return 1; }
+ # PA: three consecutive valid runs (E-28 (4), E-30 (1)).
+ valid=0
+@@ -195,7 +205,7 @@
+   if [ $valid = 3 ]; then break; fi
+ done
+ want pa && echo "$valid" > "$OUT/pa/consecutive-valid.txt"
+-want studio && counted studio 6 studio_run  # E-34: repeat void attempts, at most 6
++want studio && counted studio 6 studio_run  # E-34 (2) cap 6 for the Studio part
+ want platform && counted platform 3 platform_run
+ want e2e && counted e2e 3 e2e_run
+ want live && counted live 3 live_run
+@@ -208,7 +218,7 @@
+ git -C "$PLATFORM_DX_WT" status --porcelain --untracked-files=no > "$OUT/platform-dx-status-after.txt"
+ ls "$XDG_RUNTIME_DIR/xverse-dx" 2>/dev/null | wc -l > "$OUT/runtime-dirs-after.txt"
+ { echo "studio-dx-worktree=$(ps -eo args | grep -F "$STUDIO_DX_WT" | grep -v grep | grep -vc shell-snapshots)";
+-  echo "dx-t010-temporary=$(ps -eo args | grep -F dx-t010 | grep -v grep | grep -vc shell-snapshots)";
++  echo "run-temporary-outside-run=$(python3 -I "$KIT/hostcheck.py" run-temporaries "$$" "$TMPDIR/dx-t010r1-")";  # E-35 (7), X10-03
+   echo "bwrap=$(ps -eo comm | grep -c '^bwrap$')";
+   echo "arm-none-eabi-gdb=$(ps -eo comm | grep -c '^arm-none-eabi-g')";
+   echo "vscode=$(ps -eo args | grep -F /usr/share/code/ | grep -v grep | grep -vc shell-snapshots)";
+diff -ru ../dx-t010/kit-r1/hostcheck.py kit/hostcheck.py
+--- ../dx-t010/kit-r1/hostcheck.py	2026-12-01 07:57:04.465297013 +0000
++++ kit/hostcheck.py	2026-12-01 23:40:54.764599530 +0000
+@@ -129,6 +129,29 @@
+                   f"procs={listed} external={outside} busy={int(busy)}")
+ 
+ 
++def run_temporaries(run_pid: int, marker: str) -> int:
++    """E-35 (7), review X10-03: processes naming the run's temporary paths that are not in the run's own tree."""
++    own = set()
++    for entry in os.listdir("/proc"):
++        if entry.isdigit() and run_pid in ancestors_of(int(entry)):
++            own.add(int(entry))
++    own |= ancestors_of(run_pid)
++    count = 0
++    for entry in os.listdir("/proc"):
++        if not entry.isdigit() or int(entry) in own or int(entry) == os.getpid():
++            continue
++        try:
++            argv = Path(f"/proc/{entry}/cmdline").read_bytes().decode("utf-8", "replace")
++        except OSError:
++            continue
++        if marker in argv:
++            count += 1
++    return count
++
++
++if sys.argv[1] == "run-temporaries":
++    print(run_temporaries(int(sys.argv[2]), sys.argv[3]))
++    sys.exit(0)
+ if sys.argv[1] == "check":
+     busy, text = line()
+     print(text)
+@@ -146,3 +169,4 @@
+             f"observed: {now()}\nmtime: {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(mtime))}\n---\n{content}")
+         last = (content, mtime)
+     time.sleep(10)
++
+Binary files ../dx-t010/kit-r1/__pycache__/hostcheck.cpython-313.pyc and kit/__pycache__/hostcheck.cpython-313.pyc differ
+diff -ru ../dx-t010/kit-r1/reservation-check.sh kit/reservation-check.sh
+--- ../dx-t010/kit-r1/reservation-check.sh	2026-12-01 13:32:17.791687799 +0000
++++ kit/reservation-check.sh	2026-12-01 23:41:34.405857481 +0000
+@@ -1,5 +1,5 @@
+ #!/bin/bash
+-# Scripted check of reservation.sh (reviews X9R3-04, X9R4-03): a stand-in run reserves a scratch marker and starts child
++# Scripted check of reservation.sh (reviews X9R3-04, X9R4-03, X10-06: a foreign build-root process survives): a stand-in run reserves a scratch marker and starts child
+ # and grandchild processes (long-running processes tagged with a unique argument); it is killed with SIGTERM, SIGINT and SIGHUP or
+ # ends normally. Case "escaped" (DX-T010, review X9R5-03): a grandchild double-forks out of the tree (re-parented) with
+ # its cwd in the studio-dx worktree; only the trap's scan of own-worktree processes can find it. Each case must have created the marker; after an abort no tagged process and no marker may remain; after
+@@ -11,11 +11,18 @@
+ export DX_OWN_RESERVATION="owner: reservation-check
+ started: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+ TAG="dx-reservation-check-$$-$RANDOM"
++export DX_RUN_TAG="check-$RANDOM$RANDOM" DX_RUN_START="$(date +%s)"  # E-35 (4): the stand-in run's tag
+ status=0
++# E-35 (4), review X10-06: a foreign process whose executable is under the build root (not the run's: no tag, its own
++# session, started outside the stand-in) must survive every abort.
++FTAG="dx-reservation-foreign-$$-$RANDOM"
++env -u DX_RUN_TAG setsid "$VSDX_ROOT/toolchains/node-24.22.1/bin/node" -e "setTimeout(() => {}, 600000)" "$FTAG" < /dev/null > /dev/null 2>&1 &
++sleep 1
+ for how in TERM INT HUP escaped normal; do
+   rm -f "$DIR/ready" "$DIR/go"
+   python3 -I -c 'import os, signal, sys
+ signal.signal(signal.SIGINT, signal.SIG_DFL); signal.signal(signal.SIGQUIT, signal.SIG_DFL)
++os.setsid()  # its own session, as start.py gives the real run (setsid)
+ os.execvp("bash", ["bash", "-c", sys.argv[1], "_", *sys.argv[2:]])' \
+     'KIT="$1"; . "$1/reservation.sh"; reserve || exit 98; arm_release
+      python3 -c "import time; time.sleep(300)" "$3" &
+@@ -38,6 +45,10 @@
+   [ "$how" = normal ] || [ "$children" -ge 2 ] || status=1
+   pkill -f -- "$TAG" 2>/dev/null; rm -f "$DX_RESERVATION_PATH"
+ done
++foreign=$(pgrep -fc -- "$FTAG" || true)
++echo "case=foreign-build-root-process survived-every-abort=$([ "$foreign" -ge 1 ] && echo yes || echo no)"
++[ "$foreign" -ge 1 ] || status=1
++pkill -f -- "$FTAG" 2>/dev/null
+ printf 'owner: someone else' > "$DX_RESERVATION_PATH"
+ bash -c '. "$1/reservation.sh"; release' _ "$KIT"
+ kept=$([ -e "$DX_RESERVATION_PATH" ] && echo yes || echo no)
+diff -ru ../dx-t010/kit-r1/reservation.sh kit/reservation.sh
+--- ../dx-t010/kit-r1/reservation.sh	2026-12-01 13:32:00.975163237 +0000
++++ kit/reservation.sh	2026-12-01 23:41:18.804362307 +0000
+@@ -1,5 +1,5 @@
+ # Host reservation marker and abort cleanup of a DX evidence run (errata E-30, E-31, E-32, E-33; reviews X9R3-04, X9R4-03,
+-# X9R5-03).
++# X9R5-03, X10-06).
+ # Sourced by commands.sh. The marker's exact text is $DX_OWN_RESERVATION; it is created exclusively and removed only when
+ # its content is still exactly that text (compared in Python, byte for byte).
+ # On SIGINT/SIGTERM/SIGHUP the trap first stops the run's whole process tree (every descendant of this shell: parts,
+@@ -60,23 +60,41 @@
+             found.append(pid)
+             todo += children.get(pid, [])
+     return [(pid, stat(pid)[1]) for pid in found if stat(pid)]
++RUN_TAG = os.environ.get("DX_RUN_TAG", "")
++RUN_START = float(os.environ.get("DX_RUN_START", "0") or 0)
++BOOT = next(float(line.split()[1]) for line in open("/proc/stat") if line.startswith("btime "))
++TICKS = os.sysconf("SC_CLK_TCK")
++def session_of(pid):
++    try:
++        return int(open(f"/proc/{pid}/stat").read().rsplit(")", 1)[1].split()[3])
++    except (OSError, ValueError, IndexError):
++        return None
++ROOT_SESSION = session_of(root)
++def tagged(pid):
++    try:
++        return bool(RUN_TAG) and f"DX_RUN_TAG={RUN_TAG}".encode() in open(f"/proc/{pid}/environ", "rb").read().split(b"\0")
++    except OSError:
++        return False
+ def escaped(known):
+-    """Processes outside the tree placed in an own worktree or the build root (gate_v2 placement)."""
++    """E-35 (4), review X10-06: outside the tree, only processes proven to be the run's: the run tag in their
++    environment, the run's session, or an own-worktree placement and a start after the run began. A process placed
++    only by an executable under the build root is recorded, never signalled."""
+     ancestors = hostcheck.ancestors_of(root)
+-    found = []
++    ours, unplaced = [], []
+     for entry in os.listdir("/proc"):
+         if not entry.isdigit():
+             continue
+         pid = int(entry)
+         if pid == ME or pid in ancestors or any(pid == item[0] for item in known):
+             continue
++        info = stat(pid)
++        if not info:
++            continue
+         try:
+             argv = [part.decode("utf-8", "replace") for part in open(f"/proc/{pid}/cmdline", "rb").read().split(b"\0") if part]
+             cwd = os.readlink(f"/proc/{pid}/cwd")
+         except OSError:
+-            continue
+-        if not argv or os.path.basename(argv[0].split(" ")[0])[:40] in hostcheck.HELPERS:
+-            continue
++            argv, cwd = [], ""
+         where = None
+         if cwd.startswith(hostcheck.WORKTREES):
+             where = hostcheck.worktree_of(cwd)
+@@ -84,13 +102,19 @@
+             hit = next((arg for arg in argv if hostcheck.WORKTREES in arg), None)
+             if hit is not None:
+                 where = hostcheck.worktree_of(hit[hit.index(hostcheck.WORKTREES):])
+-            elif argv[0].startswith(hostcheck.TOOLCHAINS) or argv[0].startswith(hostcheck.ROOT_TEXT):
++            elif argv and (argv[0].startswith(hostcheck.TOOLCHAINS) or argv[0].startswith(hostcheck.ROOT_TEXT)):
+                 where = "toolchain"
+-        if where in hostcheck.OWN or where == "toolchain":
+-            info = stat(pid)
+-            if info:
+-                found.append(((pid, info[1]), f"{name(pid)}@{where}"))
+-    return found
++        started_after = BOOT + int(info[1]) / TICKS >= RUN_START
++        helper = bool(argv) and os.path.basename(argv[0].split(" ")[0])[:40] in hostcheck.HELPERS
++        if tagged(pid):
++            ours.append(((pid, info[1]), f"{name(pid)}@run-tag"))
++        elif ROOT_SESSION is not None and session_of(pid) == ROOT_SESSION:
++            ours.append(((pid, info[1]), f"{name(pid)}@run-session"))
++        elif where in hostcheck.OWN and started_after and not helper:
++            ours.append(((pid, info[1]), f"{name(pid)}@{where}"))
++        elif where == "toolchain" and not helper:
++            unplaced.append(f"{name(pid)}@toolchain")
++    return ours, unplaced
+ def stop(identities):
+     for identity in identities:
+         if alive(identity):
+@@ -111,7 +135,7 @@
+ left = stop(first)
+ late = [i for i in tree() if i not in first]
+ left += stop(late)
+-outside = escaped(first + late)
++outside, unplaced = escaped(first + late)
+ left += stop([item[0] for item in outside])
+ time.sleep(1)
+ everything = first + late + [item[0] for item in outside] + tree()
+@@ -119,8 +143,10 @@
+ with open(record, "a") as stream:
+     stream.write(f"abort-stop started: {started}\nprocesses signalled (names): {' '.join(names_before) or '-'}\n"
+                  f"started during the stop (names): {' '.join(sorted(n for n in (name(i[0]) for i in late) if n)) or '-'}\n"
+-                 f"outside the tree, placed in own worktrees or the build root (name@place): "
++                 f"outside the tree, proven the run's (name@reason, stopped): "
+                  f"{' '.join(sorted(item[1] for item in outside)) or '-'}\n"
++                 f"build-root processes not proven the run's (name@place, recorded, not signalled): "
++                 f"{' '.join(sorted(unplaced)) or '-'}\n"
+                  f"needed SIGKILL after 30 s (count): {len(left)}\nsurvivors after SIGKILL (names): {' '.join(survivors) or 'none'}\n"
+                  f"finished: {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}\n")
+ PY
+diff -ru ../dx-t010/kit-r1/start.py kit/start.py
+--- ../dx-t010/kit-r1/start.py	2026-12-01 13:32:48.509646217 +0000
++++ kit/start.py	2026-12-01 23:41:18.804362307 +0000
+@@ -8,6 +8,7 @@
+ """
+ 
+ import os
++import secrets
+ import signal
+ import subprocess
+ import sys
+@@ -21,6 +22,9 @@
+ 
+ def main():
+     script, out = sys.argv[1], sys.argv[2]
++    # E-35 (4): the run tag and start time that let the abort trap prove a process is the run's
++    os.environ["DX_RUN_TAG"] = secrets.token_hex(8)
++    os.environ["DX_RUN_START"] = str(time.time())
+     child = subprocess.Popen(["bash", script], preexec_fn=defaults)
+     with open(os.path.join(os.path.dirname(out.rstrip("/")), "run-pid.txt"), "w") as stream:
+         stream.write(f"{child.pid}\n")  # for an abort trial only (scratch; never part of a bundle)

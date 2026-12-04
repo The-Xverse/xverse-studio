@@ -1,0 +1,64 @@
+{
+ "mode": "failing",
+ "checks": {
+  "started": false,
+  "activeSession": null
+ },
+ "tasks": [
+  {
+   "name": "configure sample",
+   "exitCode": 0
+  },
+  {
+   "name": "build firmware-v1",
+   "exitCode": 2
+  }
+ ],
+ "taskStarts": [
+  "configure sample",
+  "build firmware-v1"
+ ],
+ "stops": [],
+ "repl": [],
+ "extensions": [
+  "marus25.cortex-debug@1.12.1",
+  "mcu-debug.debug-tracker-vscode@0.0.15",
+  "mcu-debug.memory-view@0.0.24",
+  "mcu-debug.peripheral-viewer@1.4.6",
+  "mcu-debug.rtos-views@0.0.7"
+ ],
+ "events": [
+  {
+   "t": 152,
+   "step": "cortex-debug activated",
+   "version": "1.12.1"
+  },
+  {
+   "t": 348,
+   "task": "start",
+   "name": "configure sample"
+  },
+  {
+   "t": 791,
+   "task": "end",
+   "name": "configure sample",
+   "exitCode": 0
+  },
+  {
+   "t": 810,
+   "task": "start",
+   "name": "build firmware-v1"
+  },
+  {
+   "t": 1127,
+   "task": "end",
+   "name": "build firmware-v1",
+   "exitCode": 2
+  },
+  {
+   "t": 1128,
+   "step": "startDebugging",
+   "started": false
+  }
+ ]
+}

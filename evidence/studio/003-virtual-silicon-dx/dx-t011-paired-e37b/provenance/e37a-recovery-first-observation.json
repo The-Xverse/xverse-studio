@@ -1,0 +1,96 @@
+{
+  "argus": {
+    "evidenceReasons": [
+      "ARGUS2-REASON-WRITER-STATE"
+    ],
+    "evidenceStatus": "incomplete",
+    "writerState": "failed"
+  },
+  "core": {
+    "cleanup": "unknown",
+    "evidenceWriter": "failed",
+    "failureCode": "MPX-START-CANCELLED",
+    "state": "unknown"
+  },
+  "events": [
+    {
+      "kind": "run-start-requested",
+      "operation": null,
+      "outcome": null,
+      "phaseId": null
+    },
+    {
+      "kind": "phase-intent",
+      "operation": "prepare",
+      "outcome": null,
+      "phaseId": "carla-router-prepare"
+    },
+    {
+      "kind": "phase-outcome",
+      "operation": "prepare",
+      "outcome": "prepared",
+      "phaseId": "carla-router-prepare"
+    },
+    {
+      "kind": "phase-intent",
+      "operation": "prepare",
+      "outcome": null,
+      "phaseId": "carla-server-prepare"
+    },
+    {
+      "kind": "run-cleanup-requested",
+      "operation": null,
+      "outcome": null,
+      "phaseId": null
+    },
+    {
+      "kind": "cleanup-intent",
+      "operation": "prepare",
+      "outcome": null,
+      "phaseId": "carla-server-prepare"
+    },
+    {
+      "kind": "cleanup-outcome",
+      "operation": "prepare",
+      "outcome": "released",
+      "phaseId": "carla-server-prepare"
+    },
+    {
+      "kind": "cleanup-intent",
+      "operation": "prepare",
+      "outcome": null,
+      "phaseId": "carla-router-prepare"
+    },
+    {
+      "kind": "cleanup-outcome",
+      "operation": "prepare",
+      "outcome": "unknown",
+      "phaseId": "carla-router-prepare"
+    },
+    {
+      "kind": "run-terminal",
+      "operation": null,
+      "outcome": "unknown",
+      "phaseId": null
+    }
+  ],
+  "studio": {
+    "cleanup": "unknown",
+    "cleanupResources": [
+      {
+        "kind": "process",
+        "phaseId": "carla-router-prepare",
+        "resourceId": "router",
+        "status": "unknown"
+      }
+    ],
+    "commandResults": {
+      "op-owned-cancel": {
+        "platformStopOperationId": null,
+        "status": "unknown"
+      }
+    },
+    "reason": null,
+    "state": "stopped"
+  }
+}

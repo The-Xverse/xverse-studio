@@ -1,0 +1,16 @@
+
+> xverse-studio-workspace@0.1.0 test:e2e
+> playwright test -c tests/e2e/playwright.config.ts tests/e2e/developer-session.spec.ts
+
+
+Running 7 tests using 1 worker
+
+  ✓  1 tests/e2e/developer-session.spec.ts:302:5 › UI-11 xverse-dx studio --open signs a browser without a session in through /dx/sign-in under Studio's CSP (840ms)
+  ✓  2 tests/e2e/developer-session.spec.ts:382:5 › UI-02 UI-03 UI-09 a completed run session: opened by the exact link printed by xverse-dx studio (project only) and selected in the panel; lane badge, identities, lane status (6.9s)
+  ✓  3 tests/e2e/developer-session.spec.ts:485:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice (11.4s)
+  ✓  4 tests/e2e/developer-session.spec.ts:596:5 › UI-05 a Stop pressed on a stale view sends no request and says so (6.5s)
+  ✓  5 tests/e2e/developer-session.spec.ts:635:5 › UI-07 a formal reference project keeps the unchanged hardware verification panel (no lane badge, no developer panel) (2.2s)
+  ✓  6 tests/e2e/developer-session.spec.ts:656:5 › UI-08 an invalid deep link shows a notice and selects nothing (7.8s)
+  ✓  7 tests/e2e/developer-session.spec.ts:704:5 › UI-09 a stranded run and a fenced developer owner are shown with the restart remedy (launcher SIGKILL during a session, relaunch) (8.9s)
+
+  7 passed (47.3s)

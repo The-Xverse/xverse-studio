@@ -1,0 +1,36 @@
+tree: Studio b7c0172d8b1578e154a3e8f3be4298b399152530 with the r6 panel files (apps/studio-web/src/features/hardware/DeveloperSessionPanel.tsx, apps/studio-web/src/features/hardware/hardware.css from e401f8f5 = 22403ea3) restored for this check only; e2e spec of the candidate (VR5 assertions)
+command: npm run build; npm run test:e2e -- tests/e2e/developer-session.spec.ts -g UI-01
+✓ built in 1.59s
+> xverse-studio-workspace@0.1.0 test:e2e
+> playwright test -c tests/e2e/playwright.config.ts tests/e2e/developer-session.spec.ts -g UI-01
+Running 1 test using 1 worker
+  ✘  1 tests/e2e/developer-session.spec.ts:515:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice (20.5s)
+  1) tests/e2e/developer-session.spec.ts:515:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice 
+    Error: expect(locator).not.toHaveCount(expected) failed
+    Locator:  getByRole('region', { name: /Developer session · M55 \+ APB3 virtual HDK/ }).getByRole('table', { name: 'Developer sessions' }).locator('td[data-row-state=run-record]')
+    Expected: not 0
+    Received: 0
+    Timeout:  10000ms
+    Call log:
+      - Expect "not toHaveCount" getByRole('region', { name: /Developer session · M55 \+ APB3 virtual HDK/ }).getByRole('table', { name: 'Developer sessions' }).locator('td[data-row-state=run-record]') with timeout 10000ms
+      - waiting for getByRole('region', { name: /Developer session · M55 \+ APB3 virtual HDK/ }).getByRole('table', { name: 'Developer sessions' }).locator('td[data-row-state=run-record]')
+        24 × locator resolved to 0 elements
+           - unexpected value "0"
+      623 |     // VR3-05: an unselected row shows Studio's run record state, in words, and says so.
+      624 |     const otherRows = panel.getByRole("table", { name: "Developer sessions" }).locator("td[data-row-state=run-record]");
+    > 625 |     await expect(otherRows).not.toHaveCount(0); // VR5 test judgement: the loop below is never vacuous (auto-waiting)
+          |                                 ^
+      626 |     for (const cell of await otherRows.all()) {
+      627 |       await expect(cell).toHaveAttribute("title", "Studio's run record state");
+      628 |       await expect(cell).toContainText("(run record)");
+        at <VSDX_ROOT>/worktrees/studio-dx/tests/e2e/developer-session.spec.ts:625:33
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/dx-t010-pred-browser/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../scratch/tmp/dx-t010-pred-browser/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/error-context.md
+    Error Context: ../../scratch/tmp/dx-t010-pred-browser/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/error-context.md
+  1 failed
+    tests/e2e/developer-session.spec.ts:515:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice 
+exit=1
+restored: 0 changes
+note: the r6 check with -g UI-01 has one session row only (the other row of the full spec comes from an earlier test), so the count assertion is order-dependent; replaced by: run-record cells == table rows - 1 (exactly one selected row). Repeated as -3.

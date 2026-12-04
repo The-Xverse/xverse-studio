@@ -1,0 +1,812 @@
+{
+  "capabilityDigest": "sha256:4c2e2d42e6b7a8d6f75dc9f1852bd7b3b1e9b8ce79ea2bb7187a175e048a10d8",
+  "contributingDocuments": [
+    "xdl/component.xdl.json",
+    "xdl/system.xdl.json",
+    "xdl/deployment.xdl.json",
+    "xdl/scenario.xdl.json",
+    "xdl/experiment-lite-profile.xdl.json",
+    "xdl/rtl-verification-profile.xdl.json"
+  ],
+  "diagnostics": [
+    {
+      "code": "RTL_OWNER_RECOVERY_REQUIRED",
+      "message": "The reference installation cannot accept another run now: OWNER_UNAVAILABLE",
+      "reason": "OWNER_UNAVAILABLE",
+      "remediation": "Retain claims and evidence; use explicit host maintenance before another run.",
+      "severity": "error"
+    }
+  ],
+  "dimensions": {
+    "artifacts": "available",
+    "authority": "available",
+    "backend": "available",
+    "capabilities": "compatible",
+    "clocks": "compatible",
+    "evidenceScope": "firmware_rtl_reference",
+    "model": "valid",
+    "observations": "unknown",
+    "ownership": "blocked",
+    "provider": "available",
+    "resources": "blocked",
+    "target": "available"
+  },
+  "expiresAt": 1796110118.3119633,
+  "limits": {
+    "maxCleanupSeconds": 5,
+    "maxConcurrentRuns": 1,
+    "maxDurationSeconds": 30,
+    "maxRetainedClaims": 128,
+    "maxStartupSeconds": 10
+  },
+  "planDigest": "sha256:84cbc32b4fcf00e9629afa5b714def3e705238dde07a4ed58808abe6be905fdb",
+  "planPreview": {
+    "compiler": {
+      "apiVersions": [
+        "xverse.io/xdl/v1alpha1"
+      ],
+      "compilerPlanVersion": "1",
+      "package": "xverse-xdl",
+      "revision": "ba3439a7fe110c818aa370f5477dd4f07aeae45c",
+      "scope": "offline_validation_and_declared_intent_compilation",
+      "version": "0.4.0"
+    },
+    "contributingDocuments": [
+      "xdl/component.xdl.json",
+      "xdl/system.xdl.json",
+      "xdl/deployment.xdl.json",
+      "xdl/scenario.xdl.json",
+      "xdl/experiment-lite-profile.xdl.json",
+      "xdl/rtl-verification-profile.xdl.json"
+    ],
+    "plan": {
+      "acceptanceIntent": "Run the admitted firmware and RTL with the selected fixed case; static readiness alone cannot satisfy acceptance.",
+      "bindings": [
+        {
+          "artifactRefs": [
+            {
+              "artifactKind": "firmware",
+              "digest": "sha256:0945be9ea768b0b12e466097697bea590062af332de65270e45b0758a72f43ef",
+              "id": "firmware",
+              "maturity": "prototype",
+              "sourceRef": "urn:xverse:artifact:sha256:0945be9ea768b0b12e466097697bea590062af332de65270e45b0758a72f43ef",
+              "version": "1.0.0"
+            },
+            {
+              "artifactKind": "model",
+              "digest": "sha256:d0849549db44ba72e5f8ea0d992fd8a17bdbc4d0b04f1adbdbdf886aa02be2e3",
+              "id": "model",
+              "maturity": "prototype",
+              "sourceRef": "urn:xverse:artifact:sha256:d0849549db44ba72e5f8ea0d992fd8a17bdbc4d0b04f1adbdbdf886aa02be2e3",
+              "version": "1.0.0"
+            },
+            {
+              "artifactKind": "data",
+              "digest": "sha256:d084f20ce1f6fd504182c2d0b026b556d6874f96fba98817cc1e52daace964d2",
+              "id": "receipt",
+              "maturity": "prototype",
+              "sourceRef": "urn:xverse:artifact:sha256:d084f20ce1f6fd504182c2d0b026b556d6874f96fba98817cc1e52daace964d2",
+              "version": "1.0.0"
+            }
+          ],
+          "collection": "devices",
+          "delivery": "staged",
+          "id": "cpu-binding",
+          "logicalRef": {
+            "apiVersion": "xverse.io/xdl/v1alpha1",
+            "element": "cpu",
+            "kind": "System",
+            "name": "m55-reference",
+            "namespace": "org.xverse.studio.rtl",
+            "uri": "xdl://org.xverse.studio.rtl/system/m55-reference"
+          },
+          "protocolBinding": null,
+          "realizationClass": "simulated",
+          "resourceIds": [],
+          "retry": null,
+          "targetClass": "process",
+          "targetId": "rtl-process-target"
+        },
+        {
+          "artifactRefs": [
+            {
+              "artifactKind": "firmware",
+              "digest": "sha256:0945be9ea768b0b12e466097697bea590062af332de65270e45b0758a72f43ef",
+              "id": "firmware",
+              "maturity": "prototype",
+              "sourceRef": "urn:xverse:artifact:sha256:0945be9ea768b0b12e466097697bea590062af332de65270e45b0758a72f43ef",
+              "version": "1.0.0"
+            }
+          ],
+          "collection": "componentInstances",
+          "delivery": "staged",
+          "id": "firmware-binding",
+          "logicalRef": {
+            "apiVersion": "xverse.io/xdl/v1alpha1",
+            "element": "firmware",
+            "kind": "System",
+            "name": "m55-reference",
+            "namespace": "org.xverse.studio.rtl",
+            "uri": "xdl://org.xverse.studio.rtl/system/m55-reference"
+          },
+          "protocolBinding": null,
+          "realizationClass": "simulated",
+          "resourceIds": [],
+          "retry": null,
+          "targetClass": "process",
+          "targetId": "rtl-process-target"
+        },
+        {
+          "artifactRefs": [
+            {
+              "artifactKind": "model",
+              "digest": "sha256:d0849549db44ba72e5f8ea0d992fd8a17bdbc4d0b04f1adbdbdf886aa02be2e3",
+              "id": "model",
+              "maturity": "prototype",
+              "sourceRef": "urn:xverse:artifact:sha256:d0849549db44ba72e5f8ea0d992fd8a17bdbc4d0b04f1adbdbdf886aa02be2e3",
+              "version": "1.0.0"
+            }
+          ],
+          "collection": "devices",
+          "delivery": "staged",
+          "id": "ip-binding",
+          "logicalRef": {
+            "apiVersion": "xverse.io/xdl/v1alpha1",
+            "element": "ip",
+            "kind": "System",
+            "name": "m55-reference",
+            "namespace": "org.xverse.studio.rtl",
+            "uri": "xdl://org.xverse.studio.rtl/system/m55-reference"
+          },
+          "protocolBinding": null,
+          "realizationClass": "simulated",
+          "resourceIds": [],
+          "retry": null,
+          "targetClass": "process",
+          "targetId": "rtl-process-target"
+        }
+      ],
+      "components": [
+        {
+          "componentRef": null,
+          "declaredParameters": [],
+          "instanceId": null,
+          "modelRefs": [],
+          "nodeId": null,
+          "scope": "system"
+        },
+        {
+          "componentRef": {
+            "apiVersion": "xverse.io/xdl/v1alpha1",
+            "kind": "Component",
+            "name": "reference-firmware",
+            "namespace": "org.xverse.studio.rtl",
+            "uri": "xdl://org.xverse.studio.rtl/component/reference-firmware"
+          },
+          "declaredParameters": [],
+          "instanceId": "firmware",
+          "modelRefs": [],
+          "nodeId": "mcu",
+          "scope": "component-instance"
+        }
+      ],
+      "dependencyOrder": [
+        {
+          "id": "mcu",
+          "kind": "node",
+          "owner": "system",
+          "rank": 0
+        },
+        {
+          "id": "firmware",
+          "kind": "component-instance",
+          "owner": "system",
+          "rank": 1
+        },
+        {
+          "id": "run-reference",
+          "kind": "step",
+          "owner": "scenario",
+          "rank": 2
+        }
+      ],
+      "digest": {
+        "algorithm": "sha256",
+        "value": "84cbc32b4fcf00e9629afa5b714def3e705238dde07a4ed58808abe6be905fdb"
+      },
+      "faultSchedule": [],
+      "flows": [],
+      "generator": {
+        "task": "XDL1",
+        "version": "0.1.0"
+      },
+      "initialConditions": {
+        "caseId": "poll-and-irq",
+        "reset": "reference-contract"
+      },
+      "lifecycleIntent": [
+        {
+          "actionKind": "start",
+          "dependsOn": [],
+          "duration": null,
+          "parameters": [],
+          "phase": "start",
+          "schedule": {
+            "atTicks": 0,
+            "declaredAt": 0,
+            "declaredUnit": "ns",
+            "tolerance": null
+          },
+          "stepId": "run-reference",
+          "targetRef": {
+            "apiVersion": "xverse.io/xdl/v1alpha1",
+            "element": "cpu",
+            "kind": "System",
+            "name": "m55-reference",
+            "namespace": "org.xverse.studio.rtl",
+            "uri": "xdl://org.xverse.studio.rtl/system/m55-reference"
+          },
+          "timeDomainId": "host-observation"
+        }
+      ],
+      "limitations": [
+        "Reference-only contract; requires independently enrolled native artifacts.",
+        "Static compilation is not execution or runtime acceptance.",
+        "CPU instruction model is not cycle-accurate.",
+        "No mapping between host, requested virtual time and RTL cycles."
+      ],
+      "metrics": [
+        {
+          "acceptance": "Apply the fixed case oracle to both complete snapshots; retain lifecycle, cleanup and integrity independently.",
+          "calculationRef": "urn:xverse:verification:reference-oracle:v1",
+          "metricId": "reference-case-assessment",
+          "observerIds": [
+            "hardware-capture"
+          ],
+          "status": "reference-only",
+          "timeDomainIds": [
+            "host-observation"
+          ],
+          "unitSemantics": "case-assessment-and-firmware-verdict"
+        }
+      ],
+      "nonReadiness": {
+        "claim": "declared-intent-validation-only",
+        "compatibilityOrParity": false,
+        "executableArtifactAvailability": false,
+        "liveReadiness": false,
+        "runtimeFitness": false,
+        "statement": "This resolved plan records declared intent validation only; it is not evidence of executable artifact availability, runtime fitness, live readiness, compatibility, parity, certification, or execution."
+      },
+      "observers": [
+        {
+          "collection": "componentInstances",
+          "evidenceSinkRef": "urn:xverse:hardware-argus:1.0",
+          "observerId": "hardware-capture",
+          "payloadPolicy": {
+            "payloadSchema": "urn:xverse:hardware-capture:1.0",
+            "unitSemantics": "unsigned-32-bit-words"
+          },
+          "samplingIntent": "Capture all seven contract words after requested virtual intervals of 100ms and 110ms; host receipt time is separate.",
+          "targetRef": {
+            "apiVersion": "xverse.io/xdl/v1alpha1",
+            "element": "firmware",
+            "kind": "System",
+            "name": "m55-reference",
+            "namespace": "org.xverse.studio.rtl",
+            "uri": "xdl://org.xverse.studio.rtl/system/m55-reference"
+          },
+          "timeDomainId": "host-observation"
+        }
+      ],
+      "parameters": [],
+      "planVersion": "1",
+      "profile": {
+        "namespace": "io.xverse.experiment",
+        "resource": {
+          "apiVersion": "xverse.io/xdl/v1alpha1",
+          "kind": "Profile",
+          "name": "experiment-lite",
+          "namespace": "org.xverse.studio.rtl",
+          "uri": "xdl://org.xverse.studio.rtl/profile/experiment-lite",
+          "version": "0.1.0"
+        },
+        "resourceDigest": {
+          "algorithm": "sha256",
+          "value": "43ae3547095b46c773af832e9097221464f029a5da10879a9e72be4b46050307"
+        },
+        "schemaRef": "https://xverse.io/profiles/experiment-lite/v0.1/schema.json",
+        "schemaVersion": "0.1"
+      },
+      "provenance": {
+        "inputSemanticDigest": {
+          "algorithm": "sha256",
+          "value": "5f847a1eae3b1aa1c5769fae0f5ced88677bf431e50e1879ba3679bd31b434fb"
+        },
+        "resources": [
+          {
+            "apiVersion": "xverse.io/xdl/v1alpha1",
+            "kind": "Component",
+            "name": "reference-firmware",
+            "namespace": "org.xverse.studio.rtl",
+            "semanticDigest": {
+              "algorithm": "sha256",
+              "value": "f46cb54cb50283f14e413458647a783af31713a7097c7af4a6847da21144cefe"
+            },
+            "uri": "xdl://org.xverse.studio.rtl/component/reference-firmware",
+            "version": "1.0.0"
+          },
+          {
+            "apiVersion": "xverse.io/xdl/v1alpha1",
+            "kind": "Deployment",
+            "name": "local-reference",
+            "namespace": "org.xverse.studio.rtl",
+            "semanticDigest": {
+              "algorithm": "sha256",
+              "value": "e54d1a9ae0c97ab8dd72858078182549aa2397b41d093d0baab11d1a78dc8aa8"
+            },
+            "uri": "xdl://org.xverse.studio.rtl/deployment/local-reference",
+            "version": "1.0.0"
+          },
+          {
+            "apiVersion": "xverse.io/xdl/v1alpha1",
+            "kind": "Profile",
+            "name": "experiment-lite",
+            "namespace": "org.xverse.studio.rtl",
+            "semanticDigest": {
+              "algorithm": "sha256",
+              "value": "43ae3547095b46c773af832e9097221464f029a5da10879a9e72be4b46050307"
+            },
+            "uri": "xdl://org.xverse.studio.rtl/profile/experiment-lite",
+            "version": "0.1.0"
+          },
+          {
+            "apiVersion": "xverse.io/xdl/v1alpha1",
+            "kind": "Scenario",
+            "name": "reference-case",
+            "namespace": "org.xverse.studio.rtl",
+            "semanticDigest": {
+              "algorithm": "sha256",
+              "value": "582e8333aba628a69eaeff1fdb5a3a1582da2c8e0f2b4ccc9616bca88a82a2f5"
+            },
+            "uri": "xdl://org.xverse.studio.rtl/scenario/reference-case",
+            "version": "1.0.0"
+          },
+          {
+            "apiVersion": "xverse.io/xdl/v1alpha1",
+            "kind": "System",
+            "name": "m55-reference",
+            "namespace": "org.xverse.studio.rtl",
+            "semanticDigest": {
+              "algorithm": "sha256",
+              "value": "abf47bc86dc0bd469a9a7d0c12b30f7b5f563695d2116cc8adbc4eb8e383ff6e"
+            },
+            "uri": "xdl://org.xverse.studio.rtl/system/m55-reference",
+            "version": "1.0.0"
+          }
+        ]
+      },
+      "seed": {
+        "unitSemantics": "fixed-no-random-stimulus",
+        "value": 0
+      },
+      "selection": {
+        "deployment": {
+          "apiVersion": "xverse.io/xdl/v1alpha1",
+          "kind": "Deployment",
+          "name": "local-reference",
+          "namespace": "org.xverse.studio.rtl",
+          "semanticDigest": {
+            "algorithm": "sha256",
+            "value": "e54d1a9ae0c97ab8dd72858078182549aa2397b41d093d0baab11d1a78dc8aa8"
+          },
+          "uri": "xdl://org.xverse.studio.rtl/deployment/local-reference",
+          "version": "1.0.0"
+        },
+        "scenario": {
+          "apiVersion": "xverse.io/xdl/v1alpha1",
+          "kind": "Scenario",
+          "name": "reference-case",
+          "namespace": "org.xverse.studio.rtl",
+          "semanticDigest": {
+            "algorithm": "sha256",
+            "value": "582e8333aba628a69eaeff1fdb5a3a1582da2c8e0f2b4ccc9616bca88a82a2f5"
+          },
+          "uri": "xdl://org.xverse.studio.rtl/scenario/reference-case",
+          "version": "1.0.0"
+        },
+        "staticReadiness": {
+          "xdl://org.xverse.studio.rtl/deployment/local-reference": "Ready"
+        },
+        "system": {
+          "apiVersion": "xverse.io/xdl/v1alpha1",
+          "kind": "System",
+          "name": "m55-reference",
+          "namespace": "org.xverse.studio.rtl",
+          "semanticDigest": {
+            "algorithm": "sha256",
+            "value": "abf47bc86dc0bd469a9a7d0c12b30f7b5f563695d2116cc8adbc4eb8e383ff6e"
+          },
+          "uri": "xdl://org.xverse.studio.rtl/system/m55-reference",
+          "version": "1.0.0"
+        }
+      },
+      "status": "resolved",
+      "timeDomains": [
+        {
+          "canonicalUnit": "tick",
+          "clockClass": "monotonic",
+          "epoch": "backend-task-entry",
+          "id": "host-observation",
+          "monotonic": true,
+          "rate": "nanoseconds",
+          "usedBy": [
+            "step:run-reference",
+            "observer:hardware-capture"
+          ]
+        }
+      ],
+      "timeMappings": []
+    },
+    "planDigest": "sha256:84cbc32b4fcf00e9629afa5b714def3e705238dde07a4ed58808abe6be905fdb",
+    "revision": 3,
+    "scope": "declared_intent_only",
+    "selection": {
+      "deploymentRef": "xdl://org.xverse.studio.rtl/deployment/local-reference",
+      "scenarioRef": "xdl://org.xverse.studio.rtl/scenario/reference-case",
+      "systemRef": "xdl://org.xverse.studio.rtl/system/m55-reference"
+    },
+    "semanticDigest": "sha256:5f847a1eae3b1aa1c5769fae0f5ced88677bf431e50e1879ba3679bd31b434fb",
+    "snapshotDigest": "sha256:42cfb7efcba1def556da2c4fe2e8119d961a459ac68c99ffbd9335fc5606e456",
+    "snapshotId": "snap-a34ed251-af6d-4752-a130-6d90ee1b09c1"
+  },
+  "preflightId": "pf-5aa9bc79-d1d2-4eaa-be07-ffa9ef82a391",
+  "providerId": "renode.verilator",
+  "providerIdentity": {
+    "architectures": [
+      "x86_64"
+    ],
+    "available": true,
+    "capabilityRecords": [
+      {
+        "authorityRequirements": [
+          "native-backend-owned",
+          "exclusive-reference-installation"
+        ],
+        "kind": "start",
+        "legalStates": [
+          "ready"
+        ],
+        "maxDurationSeconds": 30,
+        "parametersSchema": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+        },
+        "physicalEffects": false,
+        "targetClass": "process"
+      },
+      {
+        "authorityRequirements": [
+          "native-backend-owned",
+          "exclusive-reference-installation"
+        ],
+        "kind": "stop",
+        "legalStates": [
+          "running",
+          "preparing",
+          "ready",
+          "paused"
+        ],
+        "maxDurationSeconds": 30,
+        "parametersSchema": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+        },
+        "physicalEffects": false,
+        "targetClass": "process"
+      },
+      {
+        "authorityRequirements": [
+          "native-backend-owned",
+          "exclusive-reference-installation"
+        ],
+        "kind": "cancel",
+        "legalStates": [
+          "running",
+          "preparing",
+          "ready",
+          "paused"
+        ],
+        "maxDurationSeconds": 30,
+        "parametersSchema": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+        },
+        "physicalEffects": false,
+        "targetClass": "process"
+      }
+    ],
+    "clockDomains": [
+      "host-monotonic"
+    ],
+    "contractVersion": "1.0",
+    "discoveryVersion": "1.0",
+    "evidenceScope": "firmware_rtl_reference",
+    "hardwareVerification": {
+      "caseIds": [
+        "poll-and-irq",
+        "irq-disconnected"
+      ],
+      "contractRefs": [
+        "urn:xverse:verification:m55-apb3-reference:v1"
+      ],
+      "contractVersion": "1.0",
+      "enrolledBuilds": [
+        {
+          "approvedToolIdentityDigest": "sha256:e0cb4e3dbb6641ba31b5053dff8fe9bffff0c41737cf57df05df2794245b7003",
+          "buildReceipt": {
+            "sha256": "sha256:d084f20ce1f6fd504182c2d0b026b556d6874f96fba98817cc1e52daace964d2",
+            "sizeBytes": 36310,
+            "uri": "urn:xverse:artifact:sha256:d084f20ce1f6fd504182c2d0b026b556d6874f96fba98817cc1e52daace964d2"
+          },
+          "bundleManifestDigest": "sha256:bd16d028daf022357e6fefe03a1a2897ede63de1bbe4f21dbac04f9f495fd1a1",
+          "contractRef": "urn:xverse:verification:m55-apb3-reference:v1",
+          "dirtyDiffDigest": null,
+          "enrollmentId": "rtl-enrollment-d743a380e7c801e17f8adbb7cceb3dfee6e5a08a6d1b68d619bfbf6b4ac8b18c",
+          "firmwareArtifact": {
+            "sha256": "sha256:0945be9ea768b0b12e466097697bea590062af332de65270e45b0758a72f43ef",
+            "sizeBytes": 31400,
+            "uri": "urn:xverse:artifact:sha256:0945be9ea768b0b12e466097697bea590062af332de65270e45b0758a72f43ef"
+          },
+          "modelArtifact": {
+            "sha256": "sha256:d0849549db44ba72e5f8ea0d992fd8a17bdbc4d0b04f1adbdbdf886aa02be2e3",
+            "sizeBytes": 2314144,
+            "uri": "urn:xverse:artifact:sha256:d0849549db44ba72e5f8ea0d992fd8a17bdbc4d0b04f1adbdbdf886aa02be2e3"
+          },
+          "rtlSourceDigest": "sha256:caf0a80bb9980e7f3f6efe8b6bdab6764e33d2f43d8cb6f3e454fc9c43d329ec",
+          "sourceProvenance": {
+            "sha256": "sha256:92903d270e69bf2bf4b37b2ba4dfec8c6630c55da6220a25e3618b4adbc57b0c",
+            "sizeBytes": 7375,
+            "uri": "urn:xverse:artifact:sha256:92903d270e69bf2bf4b37b2ba4dfec8c6630c55da6220a25e3618b4adbc57b0c"
+          },
+          "sourceRevision": "0f7a50b3bfb5eb90713f409c93348029b27a46a8",
+          "traceCapability": "none",
+          "verificationReceiptDigest": "sha256:03aa502b97c4bfa6ef956fa0161d9bb90fcaef4f1241eb16230a2e411c41580f"
+        }
+      ],
+      "enrollmentSetDigest": "sha256:e06d154d90a23b50b3c8248eea4af8b9d167ff5a0477ed838d71b3a17ce9c61f",
+      "externalComparison": false,
+      "installationDigest": "sha256:8c66272411bc4b92c181c1591eeaef9a370ad906927cb53e6921c774ef12f6eb",
+      "profileNamespace": "io.xverse.verification.rtl",
+      "resultSchema": "xverse.hardware-result/1.0",
+      "traceFormats": [
+        "none"
+      ]
+    },
+    "hostCompatible": true,
+    "hostExecutionClass": "native-process",
+    "implementationDigest": "sha256:9009702edf78351d7c5049abcba2e2f6c695197ee163748fee676bb7c881175a",
+    "installationDigest": "sha256:8c66272411bc4b92c181c1591eeaef9a370ad906927cb53e6921c774ef12f6eb",
+    "limitations": [
+      "Reference-only M55/APB3 contract on Linux x86_64; no other SoC, user IP, cycle accuracy or Palladium equivalence.",
+      "Execution is a single direct Renode process owned by the native backend; no pause, step, reset or live writes.",
+      "Firmware verdict and case assessment are distinct from lifecycle, cleanup and integrity outcomes.",
+      "After a backend restart, earlier claims fence new runs until each is retired by explicit host maintenance through the public SDK recovery retirement; M1 has no Studio surface for it and capacity is never restored."
+    ],
+    "limits": {
+      "maxCleanupSeconds": 5,
+      "maxConcurrentRuns": 1,
+      "maxDurationSeconds": 30,
+      "maxRetainedClaims": 128,
+      "maxStartupSeconds": 10
+    },
+    "maturity": "prototype",
+    "name": "Renode + Verilator M55/APB3 reference",
+    "operations": [
+      "start",
+      "stop",
+      "cancel"
+    ],
+    "providerId": "renode.verilator",
+    "providerVersion": "0.1.0",
+    "realizationClasses": [
+      "simulated"
+    ],
+    "supportedHostOS": [
+      "Linux"
+    ],
+    "supportedXdlVersions": [
+      "xverse.io/xdl/v1alpha1"
+    ],
+    "targetClasses": [
+      "process"
+    ]
+  },
+  "readiness": {
+    "artifacts": {
+      "facts": {
+        "artifactBindings": [
+          {
+            "id": "firmware",
+            "sha256": "sha256:0945be9ea768b0b12e466097697bea590062af332de65270e45b0758a72f43ef",
+            "uri": "urn:xverse:artifact:sha256:0945be9ea768b0b12e466097697bea590062af332de65270e45b0758a72f43ef"
+          },
+          {
+            "id": "model",
+            "sha256": "sha256:d0849549db44ba72e5f8ea0d992fd8a17bdbc4d0b04f1adbdbdf886aa02be2e3",
+            "uri": "urn:xverse:artifact:sha256:d0849549db44ba72e5f8ea0d992fd8a17bdbc4d0b04f1adbdbdf886aa02be2e3"
+          },
+          {
+            "id": "receipt",
+            "sha256": "sha256:d084f20ce1f6fd504182c2d0b026b556d6874f96fba98817cc1e52daace964d2",
+            "uri": "urn:xverse:artifact:sha256:d084f20ce1f6fd504182c2d0b026b556d6874f96fba98817cc1e52daace964d2"
+          }
+        ],
+        "enrollmentId": "rtl-enrollment-d743a380e7c801e17f8adbb7cceb3dfee6e5a08a6d1b68d619bfbf6b4ac8b18c"
+      },
+      "message": "The selected artifact tuple is one tuple of the current independent enrollment.",
+      "status": "available"
+    },
+    "authority": {
+      "message": "A host-bound permit is created only by trusted backend admission of the authenticated start; no project field supplies authority.",
+      "status": "available"
+    },
+    "backend": {
+      "message": "The native Studio control service is available.",
+      "status": "available"
+    },
+    "capabilities": {
+      "facts": {
+        "caseId": "poll-and-irq",
+        "trace": {
+          "format": "none"
+        }
+      },
+      "message": "Every executable field is compared with the finite reference mapping; unsupported edits block execution.",
+      "status": "compatible"
+    },
+    "clocks": {
+      "facts": {
+        "ipHz": 1000000,
+        "requestedVirtualTimeNs": [
+          100000000,
+          110000000
+        ],
+        "sourceMapping": "none"
+      },
+      "message": "Requested virtual intervals, RTL cycles and host receipt time remain separate; no mapping between them is claimed.",
+      "status": "compatible"
+    },
+    "model": {
+      "message": "Authoritative XDL compilation is evaluated separately from live readiness.",
+      "status": "valid"
+    },
+    "observations": {
+      "facts": {
+        "budgets": [],
+        "diagnostics": [],
+        "items": [
+          {
+            "clockDomain": "host-observation",
+            "evidenceSink": {
+              "status": "declared",
+              "value": "urn:xverse:hardware-argus:1.0"
+            },
+            "intrusiveness": {
+              "status": "not_declared",
+              "value": null
+            },
+            "observerId": "hardware-capture",
+            "payloadSchema": {
+              "status": "declared",
+              "value": "urn:xverse:hardware-capture:1.0"
+            },
+            "resourceCost": {
+              "quantities": [],
+              "status": "not_declared"
+            },
+            "retention": {
+              "status": "not_declared",
+              "value": null
+            },
+            "sampling": {
+              "status": "declared",
+              "value": "Capture all seven contract words after requested virtual intervals of 100ms and 110ms; host receipt time is separate."
+            },
+            "targetRef": {
+              "apiVersion": "xverse.io/xdl/v1alpha1",
+              "element": "firmware",
+              "kind": "System",
+              "name": "m55-reference",
+              "namespace": "org.xverse.studio.rtl"
+            },
+            "units": {
+              "status": "declared",
+              "value": "unsigned-32-bit-words"
+            }
+          }
+        ],
+        "itemsComplete": true,
+        "limitations": [
+          "Only declared cost dimensions are counted; undeclared CPU, memory, retention and timing costs remain unknown.",
+          "Costs and intrusiveness are provider declarations, not measured effects or execution authority. No unit conversion is inferred."
+        ],
+        "maxObservers": null,
+        "observationAdmissionVersion": "1.0",
+        "observerCount": 1,
+        "status": "not_declared"
+      },
+      "message": "Declared observation bounds checked; undeclared resource-cost dimensions remain unknown.",
+      "status": "unknown"
+    },
+    "ownership": {
+      "facts": {
+        "nativeOwner": "unavailable"
+      },
+      "message": "The native owner is unavailable; no new run can be admitted.",
+      "status": "blocked"
+    },
+    "provider": {
+      "facts": {
+        "enrollmentSetDigest": "sha256:e06d154d90a23b50b3c8248eea4af8b9d167ff5a0477ed838d71b3a17ce9c61f",
+        "implementationDigest": "sha256:9009702edf78351d7c5049abcba2e2f6c695197ee163748fee676bb7c881175a",
+        "installationDigest": "sha256:8c66272411bc4b92c181c1591eeaef9a370ad906927cb53e6921c774ef12f6eb"
+      },
+      "message": "The enrolled reference installation matches its trust record, runtime and implementation.",
+      "status": "available"
+    },
+    "resources": {
+      "facts": {
+        "activeRuns": 0,
+        "executionCapacity": {
+          "maximum": 128,
+          "remaining": 128,
+          "used": 0
+        },
+        "maxConcurrentRuns": 1
+      },
+      "message": "OWNER_UNAVAILABLE",
+      "status": "blocked"
+    },
+    "target": {
+      "facts": {
+        "hostId": "studio-rtl-8c66272411bc4b92c181c1591eeaef9a",
+        "logicalUnits": [
+          "xdl://org.xverse.studio.rtl/system/m55-reference#cpu",
+          "xdl://org.xverse.studio.rtl/system/m55-reference#firmware",
+          "xdl://org.xverse.studio.rtl/system/m55-reference#ip"
+        ],
+        "phases": [
+          "fw-prepare",
+          "fw-start",
+          "ip-prepare",
+          "ip-start",
+          "cpu-prepare",
+          "cpu-start",
+          "cpu-ready",
+          "fw-ready",
+          "ip-ready"
+        ],
+        "realizationClass": "simulated",
+        "targetClass": "process",
+        "targetId": "rtl-process-target"
+      },
+      "message": "One process target bound to this host's enrolled provider.",
+      "status": "available"
+    }
+  },
+  "readinessVersion": "1.0",
+  "revision": 3,
+  "selection": {
+    "deploymentRef": "xdl://org.xverse.studio.rtl/deployment/local-reference",
+    "scenarioRef": "xdl://org.xverse.studio.rtl/scenario/reference-case",
+    "systemRef": "xdl://org.xverse.studio.rtl/system/m55-reference"
+  },
+  "semanticDigest": "sha256:5f847a1eae3b1aa1c5769fae0f5ced88677bf431e50e1879ba3679bd31b434fb",
+  "snapshotDigest": "sha256:42cfb7efcba1def556da2c4fe2e8119d961a459ac68c99ffbd9335fc5606e456",
+  "snapshotId": "snap-a34ed251-af6d-4752-a130-6d90ee1b09c1",
+  "status": "blocked"
+}

@@ -62,9 +62,12 @@ import {
 import { FrozenInputs } from "../features/results/FrozenInputs";
 import {
   HardwareVerificationPanel,
+  declaresDeveloperProfile,
   declaresHardwareProfile,
+  hardwareLane,
   type HardwareHold,
 } from "../features/hardware/HardwareVerificationPanel";
+import { DeveloperSessionPanel } from "../features/hardware/DeveloperSessionPanel";
 import { hardwareResultSupported } from "../features/hardware/HardwareResultsPanel";
 import {
   RunDivergenceBadge,
@@ -132,6 +135,32 @@ type ProjectIntent = {
   workspaceSequence: number;
 };
 type ProjectRequestError = Error & { requestedProjectId?: string };
+/**
+ * Deep link `/?project=<id>&run=<id>` (platform 025 design.md §7.11, written by `xverse-dx studio`).
+ * It only selects: the parameters are removed from the address at once, nothing is started or
+ * stopped, and an unknown or mismatched link selects nothing and shows a notice.
+ */
+type DeepLink = { projectId: string; runId: string };
+const DEEP_LINK_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
+const DEEP_LINK_INVALID =
+  "The link names a project or session that is not available on this Studio; nothing was selected.";
+function takeDeepLink(): DeepLink | null {
+  const params = new URLSearchParams(window.location.search);
+  if (!params.has("project") && !params.has("run")) return null;
+  const link = {
+    projectId: params.get("project") || "",
+    runId: params.get("run") || "",
+  };
+  params.delete("project");
+  params.delete("run");
+  const rest = params.toString();
+  window.history.replaceState(
+    window.history.state,
+    "",
+    window.location.pathname + (rest ? "?" + rest : "") + window.location.hash,
+  );
+  return link;
+}
 export default function App() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null),
     [csrf, setCsrf] = useState("");
@@ -196,6 +225,8 @@ export default function App() {
     projectLoadSequence = useRef(0),
     workspaceInteractionSequence = useRef(0),
     streamIdentity = useRef("");
+  const deepLink = useRef<DeepLink | null | undefined>(undefined);
+  if (deepLink.current === undefined) deepLink.current = takeDeepLink();
   const latestProject = useRef(project);
   function setProject(value: Project | null) {
     latestProject.current = value;
@@ -589,9 +620,43 @@ export default function App() {
     setProviders(items<Data>(d));
     setCapabilities(cap);
     if (!sameProjectIntent(context)) return;
+    const link = deepLink.current;
+    deepLink.current = null;
+    if (link) {
+      await openDeepLink(link, items<Project>(p), items<CatalogEntry>(c));
+      return;
+    }
     const saved = localStorage.getItem("studio.projectId");
     if (saved && items<Project>(p).some((p) => p.projectId === saved))
       await loadProject(saved, items<CatalogEntry>(c));
+  }
+  async function openDeepLink(
+    link: DeepLink,
+    known: Project[],
+    knownCatalog: CatalogEntry[],
+  ) {
+    if (
+      !DEEP_LINK_ID.test(link.projectId) ||
+      (link.runId !== "" && !DEEP_LINK_ID.test(link.runId)) ||
+      !known.some((item) => item.projectId === link.projectId)
+    ) {
+      setNotice(DEEP_LINK_INVALID);
+      return;
+    }
+    if (link.runId) {
+      const linked = await api<Run>(`/runs/${encodeURIComponent(link.runId)}`).catch(
+        () => undefined,
+      );
+      if (!linked || linked.projectId !== link.projectId) {
+        setNotice(DEEP_LINK_INVALID);
+        return;
+      }
+      localStorage.setItem("studio.lastRun." + link.projectId, link.runId);
+    }
+    const loaded = await loadProject(link.projectId, knownCatalog);
+    // A linked developer session is shown where it is observed: the Deployment view's developer panel.
+    if (loaded && link.runId && declaresDeveloperProfile(loaded))
+      setView("Deployment");
   }
   useEffect(() => {
     let active = true;
@@ -665,6 +730,7 @@ export default function App() {
   const projection = useMemo(() => projectDisplay(project), [project]);
   // Attached by the admitted RTL-verification Profile contract, not by blueprint or industry name.
   const hardwareProfile = useMemo(() => declaresHardwareProfile(project), [project]);
+  const developerProfile = useMemo(() => hardwareLane(project) === "developer", [project]);
   const {
       divergence,
       snapshot: runSnapshot,
@@ -1816,7 +1882,24 @@ export default function App() {
                   />
                 ) : view === "Deployment" ? (
                   <>
-                    {hardwareProfile && (
+                    {developerProfile ? (
+                      <DeveloperSessionPanel
+                        project={project}
+                        run={run}
+                        doAction={doAction}
+                        onSelectRun={(selectedRun) => {
+                          localStorage.setItem(
+                            "studio.lastRun." + project.projectId,
+                            selectedRun.runId,
+                          );
+                          if (project.projectId === selectedProjectRef.current) {
+                            setRun(selectedRun);
+                            lastRun.current = selectedRun.runId;
+                            localStorage.setItem("studio.lastRun", selectedRun.runId);
+                          }
+                        }}
+                      />
+                    ) : hardwareProfile && (
                       <HardwareVerificationPanel
                         project={project}
                         catalog={catalog}

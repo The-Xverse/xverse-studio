@@ -1,0 +1,196 @@
+{
+  "findings": [
+    "before runtime accounting: test-runtime-base-key-dirs=1",
+    "before runtime accounting: test-runtime-base-module-dirs=1",
+    "after runtime accounting: test-runtime-base-key-dirs=1",
+    "after runtime accounting: test-runtime-base-module-dirs=1",
+    "Studio has an unexpected failing test",
+    "platform: suite was not fully green"
+  ],
+  "hostSamples": {
+    "busySamples": 0,
+    "count": 713,
+    "load1Max": 4.13,
+    "load1Min": 0.93,
+    "samplesAbove8": 0
+  },
+  "parts": {
+    "e2e": {
+      "attempts": [
+        [
+          "attempt-1",
+          "valid",
+          "0"
+        ]
+      ],
+      "counted": "attempt-1",
+      "result": {
+        "exit": "0",
+        "playwright": {
+          "notPassed": [],
+          "totals": {
+            "failed": 0,
+            "interrupted": 0,
+            "passed": 30,
+            "skipped": 0,
+            "tests": 30,
+            "timedOut": 0
+          }
+        },
+        "verdict": "valid"
+      }
+    },
+    "live": {
+      "attempts": [
+        [
+          "attempt-1",
+          "valid",
+          "0"
+        ]
+      ],
+      "counted": "attempt-1",
+      "result": {
+        "exit": "0",
+        "live": {
+          "l01-l16b": {
+            "failedChecks": [],
+            "pass": true
+          },
+          "l12": {
+            "failedChecks": [],
+            "pass": true
+          },
+          "l17": {
+            "failedChecks": [],
+            "pass": true
+          }
+        },
+        "verdict": "valid"
+      }
+    },
+    "live-vscode": {
+      "attempts": [
+        [
+          "attempt-1",
+          "valid",
+          "0"
+        ]
+      ],
+      "counted": "attempt-1",
+      "result": {
+        "exit": "0",
+        "live": {
+          "l07": {
+            "failedChecks": [],
+            "pass": true
+          },
+          "l11h": {
+            "failedChecks": [],
+            "pass": true
+          }
+        },
+        "verdict": "valid"
+      }
+    },
+    "pa": {
+      "attempts": [
+        [
+          "attempt-1",
+          "valid",
+          "0"
+        ],
+        [
+          "attempt-2",
+          "valid",
+          "0"
+        ],
+        [
+          "attempt-3",
+          "valid",
+          "0"
+        ]
+      ],
+      "counted": null,
+      "pause": [
+        "PA-RESULT {\"case\": \"PA-01\", \"elf\": \"firmware-probe\", \"pBase1\": 3, \"pBase2\": 3}",
+        "PA-RESULT {\"case\": \"PA-01\", \"elf\": \"firmware-probe-live-irq\", \"pBase1\": 3, \"pBase2\": 3}",
+        "PA-RESULT {\"case\": \"PA-02\", \"pBase1\": 3, \"pHalt\": 3}",
+        "PA-RESULT {\"case\": \"PA-03\", \"words\": {\"irqCount\": 1, \"mailboxResult\": 3, \"stage\": 8, \"verdictWord\": 1611489293}}",
+        "PA-RESULT {\"case\": \"PA-04\", \"pBase1\": 3, \"pRead\": 1}",
+        "PA-RESULT {\"case\": \"PA-05\", \"classification\": \"time-driven\", \"pBase1\": 3, \"pDelay\": 1}",
+        "PA-RESULT {\"case\": \"PA-06\", \"classification\": \"qualified\", \"mode\": \"instructionStep\", \"pBase1\": 3, \"pStep\": 3, \"passedLoad\": true, \"passedStore\": true, \"steps\": 58, \"words\": {\"irqCount\": 1, \"mailboxResult\": 3, \"stage\": 8, \"verdictWord\": 1611489293}}",
+        "PA-RESULT {\"case\": \"PA-07\", \"classification\": \"qualified\", \"handlerHits\": 1, \"ispr0\": 1, \"mode\": \"pendingIrqHalt\", \"pBase1\": 3, \"pPend\": 3, \"words\": {\"irqCount\": 1, \"mailboxResult\": 3, \"stage\": 8, \"verdictWord\": 1611489293}}",
+        "PA-RESULT {\"case\": \"PA-08\", \"classification\": \"unsupported\", \"handlerEntries\": 0, \"mode\": \"stepWithPendingIrq\", \"pBase1\": 3, \"pIrqStep\": 3, \"steps\": 400, \"words\": {\"irqCount\": 1, \"mailboxResult\": 3, \"stage\": 8, \"verdictWord\": 1611489293}}",
+        "PA-RESULT {\"case\": \"PA-09\", \"loaded\": \"0x58565254\", \"pBase1\": 3, \"words\": {\"irqCount\": 1, \"mailboxResult\": 3, \"stage\": 8, \"verdictWord\": 1611489293}}"
+      ]
+    },
+    "platform": {
+      "attempts": [
+        [
+          "attempt-1",
+          "valid",
+          "1"
+        ]
+      ],
+      "counted": "attempt-1",
+      "result": {
+        "exit": "1",
+        "junit": {
+          "notPassed": [
+            {
+              "id": "tests.maestro_public.test_recovery::test_unknown_cleanup_cannot_be_retired",
+              "status": "failed"
+            }
+          ],
+          "totals": {
+            "failed": 1,
+            "passed": 206,
+            "skipped": 0,
+            "tests": 207
+          }
+        },
+        "verdict": "valid"
+      }
+    },
+    "studio": {
+      "attempts": [
+        [
+          "attempt-1",
+          "valid",
+          "1"
+        ]
+      ],
+      "counted": "attempt-1",
+      "result": {
+        "exit": "1",
+        "junit": {
+          "notPassed": [
+            {
+              "id": "tests.integration.test_preflight::test_ready_preflight_advertises_independent_facts_and_exact_frozen_plan",
+              "status": "failed"
+            },
+            {
+              "id": "tests.contract.test_dx_cli::test_cl13_pending_run_ended_by_attach_timeout_is_terminal_then_fresh",
+              "status": "failed"
+            }
+          ],
+          "totals": {
+            "failed": 2,
+            "passed": 1236,
+            "skipped": 0,
+            "tests": 1238
+          }
+        },
+        "relays": {
+          "cliRequestsOnUnprovedConnections": 1,
+          "connections": 37,
+          "foreignRequests": 3,
+          "foreignWithCredential": 0,
+          "relays": 17,
+          "violations": 1
+        },
+        "verdict": "valid"
+      }
+    }
+  }
+}

@@ -1,0 +1,1002 @@
+{
+ "mode": "normal",
+ "checks": {
+  "started": true,
+  "firstStopFrame": {
+   "name": "vectors@0x00000000",
+   "function": "vectors",
+   "line": 0,
+   "id": 4096
+  },
+  "firstStopMailbox": [
+   "0x00000000",
+   "0x00000000",
+   "0x00000000",
+   "0x00000000"
+  ],
+  "mainFrame": {
+   "name": "main@0x00000144",
+   "function": "main",
+   "line": 85,
+   "source": "<VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/l07-copy/sample-workspace/src/main.c",
+   "id": 4096
+  },
+  "stepFrame": {
+   "name": "main@0x0000014a",
+   "function": "main",
+   "line": 86,
+   "source": "<VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/l07-copy/sample-workspace/src/main.c",
+   "id": 4096
+  },
+  "irqHits": 1,
+  "terminated": true
+ },
+ "tasks": [
+  {
+   "name": "configure sample",
+   "exitCode": 0
+  },
+  {
+   "name": "build firmware-v1",
+   "exitCode": 0
+  },
+  {
+   "name": "xverse-dx: debug session",
+   "exitCode": 0
+  },
+  {
+   "name": "xverse-dx: stop session",
+   "exitCode": 0
+  }
+ ],
+ "taskStarts": [
+  "configure sample",
+  "build firmware-v1",
+  "xverse-dx: debug session",
+  "xverse-dx: stop session"
+ ],
+ "stops": [
+  {
+   "reason": "attach",
+   "threadId": 1,
+   "allThreadsStopped": true
+  },
+  {
+   "reason": "breakpoint",
+   "threadId": 1,
+   "allThreadsStopped": true
+  },
+  {
+   "reason": "step",
+   "threadId": 1,
+   "allThreadsStopped": true
+  },
+  {
+   "reason": "breakpoint",
+   "threadId": 1,
+   "allThreadsStopped": true
+  }
+ ],
+ "repl": [
+  {
+   "expression": "x/4wx 0x20000000",
+   "response": {
+    "result": "{\"output\":\"\",\"token\":19,\"outOfBandRecord\":[],\"resultRecords\":{\"resultClass\":\"done\",\"results\":[]}}",
+    "variablesReference": 0
+   },
+   "output": "0x20000000:\t0x00000000\t0x00000000\t0x00000000\t0x00000000\n"
+  }
+ ],
+ "extensions": [
+  "marus25.cortex-debug@1.12.1",
+  "mcu-debug.debug-tracker-vscode@0.0.15",
+  "mcu-debug.memory-view@0.0.24",
+  "mcu-debug.peripheral-viewer@1.4.6",
+  "mcu-debug.rtos-views@0.0.7"
+ ],
+ "events": [
+  {
+   "t": 108,
+   "step": "cortex-debug activated",
+   "version": "1.12.1"
+  },
+  {
+   "t": 363,
+   "task": "start",
+   "name": "configure sample"
+  },
+  {
+   "t": 813,
+   "task": "end",
+   "name": "configure sample",
+   "exitCode": 0
+  },
+  {
+   "t": 829,
+   "task": "start",
+   "name": "build firmware-v1"
+  },
+  {
+   "t": 1194,
+   "task": "end",
+   "name": "build firmware-v1",
+   "exitCode": 0
+  },
+  {
+   "t": 1229,
+   "task": "start",
+   "name": "xverse-dx: debug session"
+  },
+  {
+   "t": 5680,
+   "task": "end",
+   "name": "xverse-dx: debug session",
+   "exitCode": 0
+  },
+  {
+   "t": 5693,
+   "dap": "request",
+   "command": "initialize"
+  },
+  {
+   "t": 5737,
+   "dap": "response",
+   "command": "initialize",
+   "success": true
+  },
+  {
+   "t": 5738,
+   "dap": "request",
+   "command": "attach"
+  },
+  {
+   "t": 5739,
+   "dap": "output",
+   "category": "stdout",
+   "output": "Cortex-Debug: VSCode debugger extension version 1.12.1 git(652d042). Usage info: https://github.com/Marus/cortex-debug#usage"
+  },
+  {
+   "t": 5746,
+   "dap": "output",
+   "category": "stderr",
+   "output": "Reading symbols from <VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/armtc/arm-none-eabi-objdump --syms -C -h -w <VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/l07-copy/sample-workspace/.xverse-dx/session/firmware.elf\n"
+  },
+  {
+   "t": 5749,
+   "dap": "output",
+   "category": "stderr",
+   "output": "Reading symbols from <VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/armtc/arm-none-eabi-nm --defined-only -S -l -C -p <VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/l07-copy/sample-workspace/.xverse-dx/session/firmware.elf\n"
+  },
+  {
+   "t": 5752,
+   "dap": "output",
+   "category": "stderr",
+   "output": "Launching GDB: <VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/armtc/arm-none-eabi-gdb -q --interpreter=mi2 -nx -iex \"set remotetimeout 30\"\n"
+  },
+  {
+   "t": 5752,
+   "dap": "output",
+   "category": "stdout",
+   "output": "    IMPORTANT: Set \"showDevDebugOutput\": \"raw\" in \"launch.json\" to see verbose GDB transactions here. Very helpful to debug issues or report problems\n"
+  },
+  {
+   "t": 5755,
+   "dap": "event",
+   "event": "custom-event-ports-done"
+  },
+  {
+   "t": 5758,
+   "dap": "output",
+   "category": "stderr",
+   "output": "Finished reading symbols from objdump: Time: 11 ms\n"
+  },
+  {
+   "t": 5758,
+   "dap": "output",
+   "category": "stderr",
+   "output": "Finished reading symbols from nm: Time: 9 ms\n"
+  },
+  {
+   "t": 5873,
+   "dap": "output",
+   "category": "console",
+   "output": "Output radix now set to decimal 10, hex a, octal 12.\n"
+  },
+  {
+   "t": 5873,
+   "dap": "output",
+   "category": "console",
+   "output": "Input radix now set to decimal 10, hex a, octal 12.\n"
+  },
+  {
+   "t": 5875,
+   "dap": "event",
+   "event": "custom-event-post-start-server"
+  },
+  {
+   "t": 6126,
+   "dap": "event",
+   "event": "thread"
+  },
+  {
+   "t": 6228,
+   "dap": "request",
+   "command": "threads"
+  },
+  {
+   "t": 6229,
+   "dap": "response",
+   "command": "threads",
+   "success": true
+  },
+  {
+   "t": 6356,
+   "dap": "output",
+   "category": "console",
+   "output": "0x00000000 in vectors ()\n"
+  },
+  {
+   "t": 6356,
+   "dap": "output",
+   "category": "console",
+   "output": "Program stopped, probably due to a reset and/or halt issued by debugger\n"
+  },
+  {
+   "t": 6552,
+   "dap": "output",
+   "category": "stdout",
+   "output": "Starting emulation...\r\n"
+  },
+  {
+   "t": 6552,
+   "dap": "output",
+   "category": "stdout",
+   "output": "\r\n"
+  },
+  {
+   "t": 6553,
+   "dap": "event",
+   "event": "initialized"
+  },
+  {
+   "t": 6553,
+   "dap": "event",
+   "event": "custom-event-post-start-gdb"
+  },
+  {
+   "t": 6553,
+   "dap": "response",
+   "command": "attach",
+   "success": true
+  },
+  {
+   "t": 6554,
+   "dap": "request",
+   "command": "setFunctionBreakpoints",
+   "arguments": {
+    "breakpoints": []
+   }
+  },
+  {
+   "t": 6554,
+   "dap": "request",
+   "command": "setInstructionBreakpoints"
+  },
+  {
+   "t": 6554,
+   "dap": "request",
+   "command": "setDataBreakpoints"
+  },
+  {
+   "t": 6555,
+   "dap": "response",
+   "command": "setFunctionBreakpoints",
+   "success": true,
+   "body": {
+    "breakpoints": []
+   }
+  },
+  {
+   "t": 6555,
+   "dap": "response",
+   "command": "setInstructionBreakpoints",
+   "success": true
+  },
+  {
+   "t": 6556,
+   "dap": "response",
+   "command": "setDataBreakpoints",
+   "success": true
+  },
+  {
+   "t": 6594,
+   "step": "startDebugging",
+   "started": true
+  },
+  {
+   "t": 6626,
+   "dap": "request",
+   "command": "get-arguments"
+  },
+  {
+   "t": 6627,
+   "dap": "response",
+   "command": "get-arguments",
+   "success": true
+  },
+  {
+   "t": 6629,
+   "dap": "request",
+   "command": "configurationDone"
+  },
+  {
+   "t": 6630,
+   "dap": "response",
+   "command": "configurationDone",
+   "success": true
+  },
+  {
+   "t": 6630,
+   "dap": "request",
+   "command": "threads"
+  },
+  {
+   "t": 6631,
+   "dap": "response",
+   "command": "threads",
+   "success": true
+  },
+  {
+   "t": 6731,
+   "dap": "event",
+   "event": "continued"
+  },
+  {
+   "t": 6731,
+   "dap": "event",
+   "event": "stopped",
+   "body": {
+    "reason": "attach",
+    "threadId": 1,
+    "allThreadsStopped": true
+   }
+  },
+  {
+   "t": 6731,
+   "dap": "event",
+   "event": "custom-stop"
+  },
+  {
+   "t": 6732,
+   "dap": "request",
+   "command": "threads"
+  },
+  {
+   "t": 6732,
+   "dap": "request",
+   "command": "stackTrace"
+  },
+  {
+   "t": 6864,
+   "dap": "response",
+   "command": "stackTrace",
+   "success": true,
+   "body": {
+    "stackFrames": [
+     {
+      "id": 4096,
+      "line": 0,
+      "column": 0,
+      "name": "vectors@0x00000000",
+      "instructionPointerReference": "0x00000000"
+     }
+    ]
+   }
+  },
+  {
+   "t": 6865,
+   "dap": "request",
+   "command": "evaluate",
+   "arguments": {
+    "expression": "x/4wx 0x20000000",
+    "context": "repl",
+    "frameId": 4096
+   }
+  },
+  {
+   "t": 6949,
+   "dap": "response",
+   "command": "threads",
+   "success": true
+  },
+  {
+   "t": 6950,
+   "dap": "request",
+   "command": "stackTrace"
+  },
+  {
+   "t": 6994,
+   "dap": "output",
+   "category": "console",
+   "output": "0x20000000:\t0x00000000\t0x00000000\t0x00000000\t0x00000000\n"
+  },
+  {
+   "t": 6994,
+   "dap": "response",
+   "command": "evaluate",
+   "success": true,
+   "body": {
+    "result": "{\"output\":\"\",\"token\":19,\"outOfBandRecord\":[],\"resultRecords\":{\"resultClass\":\"done\",\"results\":[]}}",
+    "variablesReference": 0
+   }
+  },
+  {
+   "t": 6994,
+   "dap": "response",
+   "command": "stackTrace",
+   "success": true,
+   "body": {
+    "stackFrames": [
+     {
+      "id": 4096,
+      "line": 0,
+      "column": 0,
+      "name": "vectors@0x00000000",
+      "instructionPointerReference": "0x00000000"
+     }
+    ]
+   }
+  },
+  {
+   "t": 7498,
+   "dap": "request",
+   "command": "setFunctionBreakpoints",
+   "arguments": {
+    "breakpoints": [
+     {
+      "name": "main"
+     }
+    ]
+   }
+  },
+  {
+   "t": 7501,
+   "dap": "response",
+   "command": "setFunctionBreakpoints",
+   "success": true,
+   "body": {
+    "breakpoints": [
+     {
+      "source": {
+       "path": "<VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/l07-copy/sample-workspace/src/main.c",
+       "name": "main"
+      },
+      "line": 85,
+      "instructionReference": "0x00000144",
+      "id": 1,
+      "verified": true
+     }
+    ]
+   }
+  },
+  {
+   "t": 8998,
+   "dap": "request",
+   "command": "continue",
+   "arguments": {
+    "threadId": 1
+   }
+  },
+  {
+   "t": 8999,
+   "dap": "event",
+   "event": "continued"
+  },
+  {
+   "t": 9000,
+   "dap": "event",
+   "event": "custom-continued"
+  },
+  {
+   "t": 9000,
+   "dap": "response",
+   "command": "continue",
+   "success": true
+  },
+  {
+   "t": 9142,
+   "dap": "output",
+   "category": "console",
+   "output": "\n"
+  },
+  {
+   "t": 9142,
+   "dap": "output",
+   "category": "console",
+   "output": "Breakpoint 1, main () at <VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/l07-copy/sample-workspace/src/main.c:85\n"
+  },
+  {
+   "t": 9142,
+   "dap": "output",
+   "category": "console",
+   "output": "85\t{\n"
+  },
+  {
+   "t": 9143,
+   "dap": "event",
+   "event": "stopped",
+   "body": {
+    "reason": "breakpoint",
+    "threadId": 1,
+    "allThreadsStopped": true
+   }
+  },
+  {
+   "t": 9143,
+   "dap": "event",
+   "event": "custom-stop"
+  },
+  {
+   "t": 9143,
+   "dap": "request",
+   "command": "threads"
+  },
+  {
+   "t": 9144,
+   "dap": "request",
+   "command": "stackTrace"
+  },
+  {
+   "t": 9224,
+   "dap": "response",
+   "command": "stackTrace",
+   "success": true,
+   "body": {
+    "stackFrames": [
+     {
+      "id": 4096,
+      "source": {
+       "name": "<VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/l07-copy/sample-workspace/src/main.c",
+       "path": "<VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/l07-copy/sample-workspace/src/main.c",
+       "sourceReference": 0
+      },
+      "line": 85,
+      "column": 0,
+      "name": "main@0x00000144",
+      "instructionPointerReference": "0x00000144"
+     }
+    ]
+   }
+  },
+  {
+   "t": 9226,
+   "dap": "request",
+   "command": "next",
+   "arguments": {
+    "threadId": 1
+   }
+  },
+  {
+   "t": 9305,
+   "dap": "response",
+   "command": "threads",
+   "success": true
+  },
+  {
+   "t": 9307,
+   "dap": "request",
+   "command": "stackTrace"
+  },
+  {
+   "t": 9349,
+   "dap": "event",
+   "event": "continued"
+  },
+  {
+   "t": 9350,
+   "dap": "event",
+   "event": "custom-continued"
+  },
+  {
+   "t": 9350,
+   "dap": "response",
+   "command": "next",
+   "success": true
+  },
+  {
+   "t": 9393,
+   "dap": "response",
+   "command": "stackTrace",
+   "success": false,
+   "message": "Failed to get Stack Trace: Selected thread is running. (from stack-list-frames --thread 1 0 19)",
+   "body": {
+    "stackFrames": [],
+    "totalFrames": 0,
+    "error": {
+     "id": 12,
+     "format": "Failed to get Stack Trace: Selected thread is running. (from stack-list-frames --thread 1 0 19)",
+     "showUser": true
+    }
+   }
+  },
+  {
+   "t": 9566,
+   "dap": "event",
+   "event": "stopped",
+   "body": {
+    "reason": "step",
+    "threadId": 1,
+    "allThreadsStopped": true
+   }
+  },
+  {
+   "t": 9567,
+   "dap": "event",
+   "event": "custom-stop"
+  },
+  {
+   "t": 9567,
+   "dap": "request",
+   "command": "threads"
+  },
+  {
+   "t": 9568,
+   "dap": "request",
+   "command": "stackTrace"
+  },
+  {
+   "t": 9648,
+   "dap": "response",
+   "command": "stackTrace",
+   "success": true,
+   "body": {
+    "stackFrames": [
+     {
+      "id": 4096,
+      "source": {
+       "name": "<VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/l07-copy/sample-workspace/src/main.c",
+       "path": "<VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/l07-copy/sample-workspace/src/main.c",
+       "sourceReference": 0
+      },
+      "line": 86,
+      "column": 0,
+      "name": "main@0x0000014a",
+      "instructionPointerReference": "0x0000014a"
+     }
+    ]
+   }
+  },
+  {
+   "t": 9650,
+   "dap": "request",
+   "command": "setFunctionBreakpoints",
+   "arguments": {
+    "breakpoints": [
+     {
+      "name": "main"
+     },
+     {
+      "name": "IP_IRQHandler"
+     }
+    ]
+   }
+  },
+  {
+   "t": 9730,
+   "dap": "response",
+   "command": "threads",
+   "success": true
+  },
+  {
+   "t": 9731,
+   "dap": "request",
+   "command": "stackTrace"
+  },
+  {
+   "t": 9812,
+   "dap": "response",
+   "command": "setFunctionBreakpoints",
+   "success": true,
+   "body": {
+    "breakpoints": [
+     {
+      "source": {
+       "path": "<VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/l07-copy/sample-workspace/src/main.c",
+       "name": "main"
+      },
+      "line": 85,
+      "instructionReference": "0x00000144",
+      "id": 2,
+      "verified": true
+     },
+     {
+      "source": {
+       "path": "<VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/l07-copy/sample-workspace/src/main.c",
+       "name": "IP_IRQHandler"
+      },
+      "line": 75,
+      "instructionReference": "0x0000010c",
+      "id": 3,
+      "verified": true
+     }
+    ]
+   }
+  },
+  {
+   "t": 9813,
+   "dap": "response",
+   "command": "stackTrace",
+   "success": true,
+   "body": {
+    "stackFrames": [
+     {
+      "id": 4096,
+      "source": {
+       "name": "<VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/l07-copy/sample-workspace/src/main.c",
+       "path": "<VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/l07-copy/sample-workspace/src/main.c",
+       "sourceReference": 0
+      },
+      "line": 86,
+      "column": 0,
+      "name": "main@0x0000014a",
+      "instructionPointerReference": "0x0000014a"
+     }
+    ]
+   }
+  },
+  {
+   "t": 11151,
+   "dap": "request",
+   "command": "continue",
+   "arguments": {
+    "threadId": 1
+   }
+  },
+  {
+   "t": 11153,
+   "dap": "event",
+   "event": "continued"
+  },
+  {
+   "t": 11153,
+   "dap": "event",
+   "event": "custom-continued"
+  },
+  {
+   "t": 11153,
+   "dap": "response",
+   "command": "continue",
+   "success": true
+  },
+  {
+   "t": 11410,
+   "dap": "output",
+   "category": "console",
+   "output": "\n"
+  },
+  {
+   "t": 11411,
+   "dap": "output",
+   "category": "console",
+   "output": "Breakpoint 3, IP_IRQHandler () at <VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/l07-copy/sample-workspace/src/main.c:75\n"
+  },
+  {
+   "t": 11411,
+   "dap": "output",
+   "category": "console",
+   "output": "75\t{\n"
+  },
+  {
+   "t": 11411,
+   "dap": "event",
+   "event": "stopped",
+   "body": {
+    "reason": "breakpoint",
+    "threadId": 1,
+    "allThreadsStopped": true
+   }
+  },
+  {
+   "t": 11411,
+   "dap": "event",
+   "event": "custom-stop"
+  },
+  {
+   "t": 11412,
+   "dap": "request",
+   "command": "threads"
+  },
+  {
+   "t": 11412,
+   "dap": "request",
+   "command": "stackTrace"
+  },
+  {
+   "t": 11534,
+   "dap": "output",
+   "category": "stderr",
+   "output": "warning: Invalid state, unable to determine sp alias, assuming msp.\n"
+  },
+  {
+   "t": 11534,
+   "dap": "output",
+   "category": "stderr",
+   "output": "warning: Could not fetch required XPSR content.  Further unwinding is impossible.\n"
+  },
+  {
+   "t": 11534,
+   "dap": "response",
+   "command": "stackTrace",
+   "success": true,
+   "body": {
+    "stackFrames": [
+     {
+      "id": 4096,
+      "source": {
+       "name": "<VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/l07-copy/sample-workspace/src/main.c",
+       "path": "<VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/l07-copy/sample-workspace/src/main.c",
+       "sourceReference": 0
+      },
+      "line": 75,
+      "column": 0,
+      "name": "IP_IRQHandler@0x0000010c",
+      "instructionPointerReference": "0x0000010c"
+     }
+    ]
+   }
+  },
+  {
+   "t": 11535,
+   "step": "stop",
+   "frame": {
+    "name": "IP_IRQHandler@0x0000010c",
+    "function": "IP_IRQHandler",
+    "line": 75,
+    "source": "<VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/l07-copy/sample-workspace/src/main.c",
+    "id": 4096
+   }
+  },
+  {
+   "t": 11535,
+   "dap": "request",
+   "command": "continue",
+   "arguments": {
+    "threadId": 1
+   }
+  },
+  {
+   "t": 11615,
+   "dap": "response",
+   "command": "threads",
+   "success": true
+  },
+  {
+   "t": 11616,
+   "dap": "event",
+   "event": "continued"
+  },
+  {
+   "t": 11616,
+   "dap": "event",
+   "event": "custom-continued"
+  },
+  {
+   "t": 11616,
+   "dap": "response",
+   "command": "continue",
+   "success": true
+  },
+  {
+   "t": 11617,
+   "dap": "request",
+   "command": "stackTrace"
+  },
+  {
+   "t": 11617,
+   "dap": "response",
+   "command": "stackTrace",
+   "success": true,
+   "body": {
+    "stackFrames": [
+     {
+      "id": 4096,
+      "source": null,
+      "line": 0,
+      "column": 0,
+      "name": "cortex-debug-dummy"
+     }
+    ],
+    "totalFrames": 1
+   }
+  },
+  {
+   "t": 19543,
+   "dap": "request",
+   "command": "disconnect"
+  },
+  {
+   "t": 19628,
+   "dap": "output",
+   "category": "console",
+   "output": "\nProgram\n"
+  },
+  {
+   "t": 19629,
+   "dap": "output",
+   "category": "console",
+   "output": " received signal SIGINT, Interrupt.\n"
+  },
+  {
+   "t": 19758,
+   "dap": "output",
+   "category": "console",
+   "output": "0x000000ee in halt_with_verdict (verdict=1611489293) at <VSDX_ROOT>/scratch/tmp/dx-t011-live-d77fb2ca/l07-copy/sample-workspace/src/main.c:64\n"
+  },
+  {
+   "t": 19758,
+   "dap": "output",
+   "category": "console",
+   "output": "64\t        __asm volatile(\"wfi\");\n"
+  },
+  {
+   "t": 19799,
+   "dap": "event",
+   "event": "thread"
+  },
+  {
+   "t": 19800,
+   "dap": "output",
+   "category": "console",
+   "output": "[Inferior 1 (Remote target) detached]\n"
+  },
+  {
+   "t": 20252,
+   "dap": "output",
+   "category": "stderr",
+   "output": "kill failed for -1117750Error: kill ESRCH\n"
+  },
+  {
+   "t": 20253,
+   "dap": "output",
+   "category": "stdout",
+   "output": "GDB session ended. exit-code: -1\n"
+  },
+  {
+   "t": 20253,
+   "dap": "response",
+   "command": "disconnect",
+   "success": true
+  },
+  {
+   "t": 20262,
+   "dap": "event",
+   "event": "terminated"
+  },
+  {
+   "t": 20317,
+   "task": "start",
+   "name": "xverse-dx: stop session"
+  },
+  {
+   "t": 20360,
+   "dap": "exit",
+   "code": 0
+  },
+  {
+   "t": 20360,
+   "dap": "error",
+   "error": "Error: read error"
+  },
+  {
+   "t": 20782,
+   "task": "end",
+   "name": "xverse-dx: stop session",
+   "exitCode": 0
+  },
+  {
+   "t": 20784,
+   "step": "debug session terminated",
+   "name": "X-Verse DX: attach (M55 + RTL reference HDK)"
+  }
+ ]
+}

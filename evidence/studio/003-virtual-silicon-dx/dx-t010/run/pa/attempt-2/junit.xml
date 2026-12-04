@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="8" time="563.775" timestamp="2026-12-01T15:19:46.977888+00:00" hostname="HOST-REDACTED"><testcase classname="tests.integration.test_dx_pause_native" name="test_pa01_unhalted_baselines_are_equal" time="21.158" /><testcase classname="tests.integration.test_dx_pause_native" name="test_pa02_pa03_breakpoint_halt_and_halt_across_the_irq" time="12.232" /><testcase classname="tests.integration.test_dx_pause_native" name="test_pa04_opted_in_debugger_reads_advance_the_rtl" time="9.337" /><testcase classname="tests.integration.test_dx_pause_native" name="test_pa05_clocking_model" time="4.926" /><testcase classname="tests.integration.test_dx_pause_native" name="test_pa06_instruction_step_across_mmio" time="86.588" /><testcase classname="tests.integration.test_dx_pause_native" name="test_pa07_halt_with_a_pending_irq" time="212.921"><failure message="AssertionError: {'assessment': {'caseAssessment': 'not_assessed', 'firmwareVerdict': 'not_assessed'}, 'cleanup': 'released', 'debug': {'attach': None, 'cpuState': 'not-observed', 'mmioPolicy': 'refuse', 'observed': 'attached', ...}, 'evidence': {'integrity': 'valid', 'sourceId': 'dx-e58a07dc3c5a5641eddd7ae794c48405', 'status': 'complete'}, ...}&#10;assert 'unavailable' == 'observed'&#10;  &#10;  - observed&#10;  + unavailable">launcher = &lt;dx_native.Launcher object at 0x7cdc6c23f380&gt;
+fw = {'firmware-probe': b'\x7fELF\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00(\x00\x01\x00\x00\x00e\x00\x00\x00...\x00\x00\x00\x00\x8d\x83\x00\x00\xaf\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00', ...}
+baselines = {'firmware-probe': [{'irqCount': 1, 'mailboxResult': 3, 'stage': 8, 'verdictWord': 1611489293}, {'irqCount': 1, 'mailb...3, 'stage': 8, 'verdictWord': 1611489293}, {'irqCount': 1, 'mailboxResult': 3, 'stage': 8, 'verdictWord': 1611489293}]}
+
+    def test_pa07_halt_with_a_pending_irq(launcher, fw, baselines):
+        p_base = baselines["firmware-probe"][0]["mailboxResult"]
+        debug = Debug(launcher, fw, "firmware-probe")
+        debug.cli("monitor start")
+        debug.run_to("dx_probe_irq_pending")
+        time.sleep(2)
+        debug.cli("mem 0xe000e200 0xe000e204 ro")
+        result, _lines = debug.mi("-data-read-memory-bytes 0xe000e200 4")
+        ispr0 = int.from_bytes(bytes.fromhex(re.search(r'contents="([0-9a-f]+)"', result).group(1)), "little")
+        hits = 0
+        debug.mi("-break-insert IP_IRQHandler")
+        debug.mi("-exec-continue")
+        stopped, _lines = debug.gdb.wait_stopped(30)
+        while stopped and "IP_IRQHandler" in stopped:
+            hits += 1
+            debug.mi("-exec-continue")
+            stopped, _lines = debug.gdb.wait_stopped(3)
+        if stopped is None:
+            debug.mi("-exec-interrupt")
+            debug.gdb.wait_stopped(10)
+&gt;       words, _final = debug.finish()
+                        ^^^^^^^^^^^^^^
+
+tests/integration/test_dx_pause_native.py:262: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;test_dx_pause_native.Debug object at 0x7cdc6c070510&gt;
+
+    def finish(self):
+        """Delete breakpoints, continue to the end, stop the session; returns the at-stop words."""
+        self.mi("-break-delete")
+        self.mi("-exec-continue")
+        time.sleep(2.0)
+        self.launcher.command(self.run_id, "stop")
+        final = self.launcher.wait_terminal(self.run_id)
+        self.gdb.close()
+&gt;       assert final["observation"]["status"] == "observed", final
+E       AssertionError: {'assessment': {'caseAssessment': 'not_assessed', 'firmwareVerdict': 'not_assessed'}, 'cleanup': 'released', 'debug': {'attach': None, 'cpuState': 'not-observed', 'mmioPolicy': 'refuse', 'observed': 'attached', ...}, 'evidence': {'integrity': 'valid', 'sourceId': 'dx-e58a07dc3c5a5641eddd7ae794c48405', 'status': 'complete'}, ...}
+E       assert 'unavailable' == 'observed'
+E         
+E         - observed
+E         + unavailable
+
+tests/integration/test_dx_pause_native.py:163: AssertionError</failure></testcase><testcase classname="tests.integration.test_dx_pause_native" name="test_pa08_step_with_an_enabled_pending_irq" time="202.475" /><testcase classname="tests.integration.test_dx_pause_native" name="test_pa09_no_partial_apb_transfer_is_observable" time="13.884" /></testsuite></testsuites>

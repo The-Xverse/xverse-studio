@@ -1,0 +1,112 @@
+{
+  "checks": [
+    {
+      "check": "L-07 preparation: ide-init --write --merge-tasks",
+      "expected": [
+        0,
+        true
+      ],
+      "observed": [
+        0,
+        true
+      ],
+      "pass": true
+    },
+    {
+      "check": "L-12 build firmware-v1",
+      "expected": 0,
+      "observed": 0,
+      "pass": true
+    },
+    {
+      "check": "L-12 firmware-v1 run",
+      "expected": [
+        "run-completed",
+        "released",
+        {
+          "irqCount": 1,
+          "mailboxResult": 591751049,
+          "stage": 8,
+          "verdictWord": 1611489293
+        }
+      ],
+      "observed": [
+        "run-completed",
+        "released",
+        {
+          "irqCount": 1,
+          "mailboxResult": 591751049,
+          "stage": 8,
+          "verdictWord": 1611489293
+        }
+      ],
+      "pass": true
+    },
+    {
+      "check": "L-12 build firmware-v2",
+      "expected": 0,
+      "observed": 0,
+      "pass": true
+    },
+    {
+      "check": "L-12 firmware-v2 run",
+      "expected": [
+        "run-completed",
+        "released",
+        {
+          "irqCount": 1,
+          "mailboxResult": 591751049,
+          "stage": 8,
+          "verdictWord": 1611489293
+        }
+      ],
+      "observed": [
+        "run-completed",
+        "released",
+        {
+          "irqCount": 1,
+          "mailboxResult": 591751049,
+          "stage": 8,
+          "verdictWord": 1611489293
+        }
+      ],
+      "pass": true
+    },
+    {
+      "check": "L-12 distinct firmware digests",
+      "expected": true,
+      "observed": true,
+      "pass": true
+    },
+    {
+      "check": "L-12 same HDK manifest, model and installation digest",
+      "expected": true,
+      "observed": true,
+      "pass": true
+    },
+    {
+      "check": "L-12 two runs",
+      "expected": true,
+      "observed": true,
+      "pass": true
+    },
+    {
+      "check": "L-12 no build process under the launcher during the runs",
+      "expected": [],
+      "observed": [],
+      "pass": true
+    },
+    {
+      "check": "L-12 both runs visible in Studio (browser; screenshots)",
+      "expected": 0,
+      "observed": 0,
+      "pass": true
+    }
+  ],
+  "pass": true,
+  "procedure": "l12",
+  "runs": {
+    "firmware-v1": "run-fa8613a8-d573-40bc-965a-7aa17019b56f",
+    "firmware-v2": "run-b88572a7-99c4-458e-95f9-192446d2799c"
+  }
+}

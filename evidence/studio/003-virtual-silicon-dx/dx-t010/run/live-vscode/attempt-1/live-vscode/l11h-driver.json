@@ -1,0 +1,531 @@
+{
+ "mode": "hold",
+ "checks": {
+  "started": true,
+  "firstStopFrame": {
+   "name": "vectors@0x00000000",
+   "function": "vectors",
+   "line": 0,
+   "id": 4096
+  },
+  "firstStopMailbox": [
+   "0x00000000",
+   "0x00000000",
+   "0x00000000",
+   "0x00000000"
+  ],
+  "terminatedAfterMs": 11232
+ },
+ "tasks": [
+  {
+   "name": "configure sample",
+   "exitCode": 0
+  },
+  {
+   "name": "build firmware-v1",
+   "exitCode": 0
+  },
+  {
+   "name": "xverse-dx: debug session",
+   "exitCode": 0
+  },
+  {
+   "name": "xverse-dx: stop session",
+   "exitCode": 4
+  }
+ ],
+ "taskStarts": [
+  "configure sample",
+  "build firmware-v1",
+  "xverse-dx: debug session",
+  "xverse-dx: stop session"
+ ],
+ "stops": [
+  {
+   "reason": "attach",
+   "threadId": 1,
+   "allThreadsStopped": true
+  }
+ ],
+ "repl": [
+  {
+   "expression": "x/4wx 0x20000000",
+   "response": {
+    "result": "{\"output\":\"\",\"token\":19,\"outOfBandRecord\":[],\"resultRecords\":{\"resultClass\":\"done\",\"results\":[]}}",
+    "variablesReference": 0
+   },
+   "output": "0x20000000:\t0x00000000\t0x00000000\t0x00000000\t0x00000000\n"
+  }
+ ],
+ "extensions": [
+  "marus25.cortex-debug@1.12.1",
+  "mcu-debug.debug-tracker-vscode@0.0.15",
+  "mcu-debug.memory-view@0.0.24",
+  "mcu-debug.peripheral-viewer@1.4.6",
+  "mcu-debug.rtos-views@0.0.7"
+ ],
+ "events": [
+  {
+   "t": 220,
+   "step": "cortex-debug activated",
+   "version": "1.12.1"
+  },
+  {
+   "t": 374,
+   "task": "start",
+   "name": "configure sample"
+  },
+  {
+   "t": 820,
+   "task": "end",
+   "name": "configure sample",
+   "exitCode": 0
+  },
+  {
+   "t": 843,
+   "task": "start",
+   "name": "build firmware-v1"
+  },
+  {
+   "t": 1199,
+   "task": "end",
+   "name": "build firmware-v1",
+   "exitCode": 0
+  },
+  {
+   "t": 1230,
+   "task": "start",
+   "name": "xverse-dx: debug session"
+  },
+  {
+   "t": 5637,
+   "task": "end",
+   "name": "xverse-dx: debug session",
+   "exitCode": 0
+  },
+  {
+   "t": 5654,
+   "dap": "request",
+   "command": "initialize"
+  },
+  {
+   "t": 5701,
+   "dap": "response",
+   "command": "initialize",
+   "success": true
+  },
+  {
+   "t": 5702,
+   "dap": "request",
+   "command": "attach"
+  },
+  {
+   "t": 5703,
+   "dap": "output",
+   "category": "stdout",
+   "output": "Cortex-Debug: VSCode debugger extension version 1.12.1 git(652d042). Usage info: https://github.com/Marus/cortex-debug#usage"
+  },
+  {
+   "t": 5705,
+   "dap": "output",
+   "category": "stderr",
+   "output": "Reading symbols from <VSDX_ROOT>/scratch/tmp/dx-t010-live-dfc4e9e8/armtc/arm-none-eabi-objdump --syms -C -h -w <VSDX_ROOT>/scratch/tmp/dx-t010-live-dfc4e9e8/l11h-copy/sample-workspace/.xverse-dx/session/firmware.elf\n"
+  },
+  {
+   "t": 5710,
+   "dap": "output",
+   "category": "stderr",
+   "output": "Reading symbols from <VSDX_ROOT>/scratch/tmp/dx-t010-live-dfc4e9e8/armtc/arm-none-eabi-nm --defined-only -S -l -C -p <VSDX_ROOT>/scratch/tmp/dx-t010-live-dfc4e9e8/l11h-copy/sample-workspace/.xverse-dx/session/firmware.elf\n"
+  },
+  {
+   "t": 5713,
+   "dap": "output",
+   "category": "stderr",
+   "output": "Launching GDB: <VSDX_ROOT>/scratch/tmp/dx-t010-live-dfc4e9e8/armtc/arm-none-eabi-gdb -q --interpreter=mi2 -nx -iex \"set remotetimeout 30\"\n"
+  },
+  {
+   "t": 5714,
+   "dap": "output",
+   "category": "stdout",
+   "output": "    IMPORTANT: Set \"showDevDebugOutput\": \"raw\" in \"launch.json\" to see verbose GDB transactions here. Very helpful to debug issues or report problems\n"
+  },
+  {
+   "t": 5718,
+   "dap": "event",
+   "event": "custom-event-ports-done"
+  },
+  {
+   "t": 5722,
+   "dap": "output",
+   "category": "stderr",
+   "output": "Finished reading symbols from objdump: Time: 17 ms\n"
+  },
+  {
+   "t": 5722,
+   "dap": "output",
+   "category": "stderr",
+   "output": "Finished reading symbols from nm: Time: 12 ms\n"
+  },
+  {
+   "t": 5816,
+   "dap": "output",
+   "category": "console",
+   "output": "Output radix now set to decimal 10, hex a, octal 12.\n"
+  },
+  {
+   "t": 5817,
+   "dap": "output",
+   "category": "console",
+   "output": "Input radix now set to decimal 10, hex a, octal 12.\n"
+  },
+  {
+   "t": 5818,
+   "dap": "event",
+   "event": "custom-event-post-start-server"
+  },
+  {
+   "t": 6104,
+   "dap": "event",
+   "event": "thread"
+  },
+  {
+   "t": 6183,
+   "dap": "output",
+   "category": "console",
+   "output": "0x00000000 in vectors ()\n"
+  },
+  {
+   "t": 6183,
+   "dap": "output",
+   "category": "console",
+   "output": "Program stopped, probably due to a reset and/or halt issued by debugger\n"
+  },
+  {
+   "t": 6206,
+   "dap": "request",
+   "command": "threads"
+  },
+  {
+   "t": 6207,
+   "dap": "response",
+   "command": "threads",
+   "success": true
+  },
+  {
+   "t": 6336,
+   "dap": "output",
+   "category": "stdout",
+   "output": "Starting emulation...\r\n"
+  },
+  {
+   "t": 6337,
+   "dap": "output",
+   "category": "stdout",
+   "output": "\r\n"
+  },
+  {
+   "t": 6337,
+   "dap": "event",
+   "event": "initialized"
+  },
+  {
+   "t": 6337,
+   "dap": "event",
+   "event": "custom-event-post-start-gdb"
+  },
+  {
+   "t": 6337,
+   "dap": "response",
+   "command": "attach",
+   "success": true
+  },
+  {
+   "t": 6338,
+   "dap": "request",
+   "command": "setFunctionBreakpoints",
+   "arguments": {
+    "breakpoints": []
+   }
+  },
+  {
+   "t": 6338,
+   "dap": "request",
+   "command": "setInstructionBreakpoints"
+  },
+  {
+   "t": 6338,
+   "dap": "request",
+   "command": "setDataBreakpoints"
+  },
+  {
+   "t": 6338,
+   "dap": "response",
+   "command": "setFunctionBreakpoints",
+   "success": true,
+   "body": {
+    "breakpoints": []
+   }
+  },
+  {
+   "t": 6339,
+   "dap": "response",
+   "command": "setInstructionBreakpoints",
+   "success": true
+  },
+  {
+   "t": 6339,
+   "dap": "response",
+   "command": "setDataBreakpoints",
+   "success": true
+  },
+  {
+   "t": 6380,
+   "step": "startDebugging",
+   "started": true
+  },
+  {
+   "t": 6399,
+   "dap": "request",
+   "command": "get-arguments"
+  },
+  {
+   "t": 6400,
+   "dap": "response",
+   "command": "get-arguments",
+   "success": true
+  },
+  {
+   "t": 6402,
+   "dap": "request",
+   "command": "configurationDone"
+  },
+  {
+   "t": 6402,
+   "dap": "response",
+   "command": "configurationDone",
+   "success": true
+  },
+  {
+   "t": 6404,
+   "dap": "request",
+   "command": "threads"
+  },
+  {
+   "t": 6404,
+   "dap": "response",
+   "command": "threads",
+   "success": true
+  },
+  {
+   "t": 6503,
+   "dap": "event",
+   "event": "continued"
+  },
+  {
+   "t": 6504,
+   "dap": "event",
+   "event": "stopped",
+   "body": {
+    "reason": "attach",
+    "threadId": 1,
+    "allThreadsStopped": true
+   }
+  },
+  {
+   "t": 6504,
+   "dap": "event",
+   "event": "custom-stop"
+  },
+  {
+   "t": 6505,
+   "dap": "request",
+   "command": "threads"
+  },
+  {
+   "t": 6506,
+   "dap": "request",
+   "command": "stackTrace"
+  },
+  {
+   "t": 6600,
+   "dap": "response",
+   "command": "stackTrace",
+   "success": true,
+   "body": {
+    "stackFrames": [
+     {
+      "id": 4096,
+      "line": 0,
+      "column": 0,
+      "name": "vectors@0x00000000",
+      "instructionPointerReference": "0x00000000"
+     }
+    ]
+   }
+  },
+  {
+   "t": 6601,
+   "dap": "request",
+   "command": "evaluate",
+   "arguments": {
+    "expression": "x/4wx 0x20000000",
+    "context": "repl",
+    "frameId": 4096
+   }
+  },
+  {
+   "t": 6725,
+   "dap": "response",
+   "command": "threads",
+   "success": true
+  },
+  {
+   "t": 6726,
+   "dap": "request",
+   "command": "stackTrace"
+  },
+  {
+   "t": 6809,
+   "dap": "output",
+   "category": "console",
+   "output": "0x20000000:\t0x00000000\t0x00000000\t0x00000000\t0x00000000\n"
+  },
+  {
+   "t": 6809,
+   "dap": "response",
+   "command": "evaluate",
+   "success": true,
+   "body": {
+    "result": "{\"output\":\"\",\"token\":19,\"outOfBandRecord\":[],\"resultRecords\":{\"resultClass\":\"done\",\"results\":[]}}",
+    "variablesReference": 0
+   }
+  },
+  {
+   "t": 6809,
+   "dap": "response",
+   "command": "stackTrace",
+   "success": true,
+   "body": {
+    "stackFrames": [
+     {
+      "id": 4096,
+      "line": 0,
+      "column": 0,
+      "name": "vectors@0x00000000",
+      "instructionPointerReference": "0x00000000"
+     }
+    ]
+   }
+  },
+  {
+   "t": 7310,
+   "step": "attached; waiting for the controller"
+  },
+  {
+   "t": 7612,
+   "step": "launcher killed; Continue"
+  },
+  {
+   "t": 7614,
+   "dap": "request",
+   "command": "continue",
+   "arguments": {
+    "threadId": 1
+   }
+  },
+  {
+   "t": 7616,
+   "dap": "event",
+   "event": "continued"
+  },
+  {
+   "t": 7617,
+   "dap": "event",
+   "event": "custom-continued"
+  },
+  {
+   "t": 7617,
+   "dap": "response",
+   "command": "continue",
+   "success": true
+  },
+  {
+   "t": 8622,
+   "dap": "output",
+   "category": "stderr",
+   "output": "Fatal Python error: _enter_buffered_busy: could not acquire lock for <_io.BufferedReader name='<stdin>'> at interpreter shutdown, possibly due to daemon threads\n"
+  },
+  {
+   "t": 8623,
+   "dap": "output",
+   "category": "stderr",
+   "output": "Python runtime state: finalizing (tstate=0x000074560ef97608)\n"
+  },
+  {
+   "t": 8623,
+   "dap": "output",
+   "category": "stderr",
+   "output": "\n"
+  },
+  {
+   "t": 8623,
+   "dap": "output",
+   "category": "stderr",
+   "output": "Current thread 0x000074560f0dbb80 (most recent call first):\n"
+  },
+  {
+   "t": 8623,
+   "dap": "output",
+   "category": "stderr",
+   "output": "  <no Python frame>\n"
+  },
+  {
+   "t": 8694,
+   "dap": "output",
+   "category": "stderr",
+   "output": "GDB session ended unexpectedly. exit-code: none, signal: SIGABRT\n"
+  },
+  {
+   "t": 8704,
+   "dap": "event",
+   "event": "terminated"
+  },
+  {
+   "t": 8705,
+   "dap": "request",
+   "command": "disconnect"
+  },
+  {
+   "t": 10706,
+   "dap": "output",
+   "category": "stderr",
+   "output": "GDB never responded to an interrupt request. Trying to end session anyways\n"
+  },
+  {
+   "t": 10767,
+   "task": "start",
+   "name": "xverse-dx: stop session"
+  },
+  {
+   "t": 10812,
+   "dap": "exit",
+   "code": 0
+  },
+  {
+   "t": 10812,
+   "dap": "error",
+   "error": "Error: read error"
+  },
+  {
+   "t": 11225,
+   "task": "end",
+   "name": "xverse-dx: stop session",
+   "exitCode": 4
+  },
+  {
+   "t": 11232,
+   "step": "debug session terminated",
+   "name": "X-Verse DX: attach (M55 + RTL reference HDK)"
+  }
+ ]
+}

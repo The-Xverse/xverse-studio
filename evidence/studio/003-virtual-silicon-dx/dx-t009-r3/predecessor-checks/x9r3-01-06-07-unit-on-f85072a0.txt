@@ -1,0 +1,19 @@
+tree: Studio cb489318b3fc291c000d658089da6b969d507679 working tree with services/studio-api/src/xverse_studio_dx/provider/session_templates.py replaced by its content at f85072a0 (git show f85072a0:<path>); the tests are the r3 candidate's
+command: .venv/bin/python -m pytest -p no:cacheprovider -q tests/contract/test_dx_session_templates.py -k "x9r3_01 or x9r3_06 or x9r3_07"
+---
+E       AssertionError: assert (b'+$g#67' == b'+'
+E         
+E         Use -v to get more diff)
+E       AssertionError: assert (b'$QStartNoAckMode#b0', b'') == (b'', b'')
+E         
+E         At index 0 diff: b'$QStartNoAckMode#b0' != b''
+E         Use -v to get more diff
+E           AssertionError: assert (b'-', b'') == (b'', b'')
+E             
+E             At index 0 diff: b'-' != b''
+E             Use -v to get more diff
+FAILED tests/contract/test_dx_session_templates.py::test_r3_x9r3_01_an_ack_of_an_unsolicited_stub_packet_does_not_close_the_transaction
+FAILED tests/contract/test_dx_session_templates.py::test_r3_x9r3_01_an_ack_of_an_unsolicited_stub_packet_does_not_close_the_transaction
+FAILED tests/contract/test_dx_session_templates.py::test_r3_x9r3_06_a_copy_of_qstartnoackmode_before_gdbs_ack_of_the_ok_is_not_relayed
+FAILED tests/contract/test_dx_session_templates.py::test_r3_x9r3_07_naks_while_the_reply_is_late_are_dropped_and_the_reply_still_closes
+3 failed, 46 deselected, 1 warning in 0.24s

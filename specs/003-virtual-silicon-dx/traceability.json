@@ -1,0 +1,1074 @@
+{
+  "schemaVersion": 1,
+  "featureId": "003-virtual-silicon-dx",
+  "documentRole": "additive_Studio_allocation",
+  "status": "e38_local_main_delivery_with_accepted_residuals",
+  "e38CliRecovery": {
+    "finding": "DX11-AM-05",
+    "task": "DX-T011",
+    "requirements": ["DX-FR-004", "DX-FR-010", "DX-FR-013"],
+    "acceptance": ["DX-AC16a", "DX-AC16f"],
+    "contract": "xverse-platform/specs/025-virtual-silicon-dx/contracts/cli.md",
+    "test": "tests/contract/test_dx_cli.py::test_cl36_pending_unknown_current_owner_is_kept_until_adoption",
+    "adverseVerification": "evidence/studio/003-virtual-silicon-dx/dx-t011-paired-e37b/",
+    "qualifiedEvidence": "evidence/studio/003-virtual-silicon-dx/dx-t011-paired-e38/",
+    "evidenceCommit": "910f17061682d9c0e5350e079c4f324c22cfedaf",
+    "studioTested": "a55f73fb0e1322e20213c4573b227aef0cdf5475",
+    "platformTested": "9b471a35d855413649aee0b05f3d98491e9bcdd2",
+    "acceptanceRequest": "xverse-platform/specs/025-virtual-silicon-dx/evidence/dx-t011-e38/acceptance-request.md",
+    "platformDeliveryCommit": "01f265e3b9695d6bf00925f0adc2f60155a59979",
+    "acceptanceDecision": "xverse-platform/specs/025-virtual-silicon-dx/evidence/dx-t011-e38-delivery/acceptance-decision.json",
+    "assembledVerification": "xverse-platform/specs/025-virtual-silicon-dx/evidence/dx-t011-e38-delivery/assembled-main.json",
+    "deliveryManifestSha256": "4792d5bbbb3e551f8f65f987b1bda2d30044c0f82145b625d88302274779f47a"
+  },
+  "authoredOn": "2026-11-28",
+  "implementationStarted": true,
+  "independentReviewPerformed": false,
+  "canonical": {
+    "repository": "The-Xverse/xverse-platform",
+    "feature": "025-virtual-silicon-dx",
+    "designPath": "specs/025-virtual-silicon-dx/design.md",
+    "allowlistPath": "specs/025-virtual-silicon-dx/implementation-files.json",
+    "traceabilityPath": "specs/025-virtual-silicon-dx/traceability.json",
+    "sharedRequirementsDuplicated": false
+  },
+  "baseline": {
+    "studio": "ed193be7bfc261cb9b9dd70bedd66e8786f447ed (records M1 code d2f11311cf6058de34a0d9e4f2f7fb9376d305d3; rebase at DX-T003 step 0)",
+    "platformPin": "ba3439a7fe110c818aa370f5477dd4f07aeae45c (unchanged by 025)",
+    "rebasedAtDxT003": {
+      "before": "42778e4e3f8e378929b862ed543b6de9621fadb1",
+      "onto": "ed193be7bfc261cb9b9dd70bedd66e8786f447ed",
+      "after": "b0549f38b9eb3f97797cf1f7ae6fab2ffbde82c7",
+      "conflicts": "none"
+    }
+  },
+  "preserve": [
+    "specs/001-industry-agnostic-studio (T001-T100)",
+    "specs/002-hardware-verification-workbench (STV-T001..T010)",
+    "services/studio-api/src/xverse_studio/** (entire formal-inventory package; DX code lives in services/studio-api/src/xverse_studio_dx/)"
+  ],
+  "tasks": [
+    {
+      "id": "DX-T001",
+      "canonical": "xverse-platform/specs/025-virtual-silicon-dx/tasks.md#dx-t001",
+      "status": "authored_pending_review",
+      "studioFiles": [],
+      "requirements": [
+        "DX-FR-001",
+        "DX-FR-013"
+      ],
+      "acceptance": [
+        "DX-AC01",
+        "DX-AC13",
+        "DX-AC16a",
+        "DX-AC16b",
+        "DX-AC16d",
+        "DX-AC16e",
+        "DX-AC16f"
+      ]
+    },
+    {
+      "id": "DX-T002",
+      "canonical": "xverse-platform/specs/025-virtual-silicon-dx/tasks.md#dx-t002",
+      "status": "authored_pending_review",
+      "studioFiles": [],
+      "requirements": [
+        "DX-FR-001",
+        "DX-FR-002",
+        "DX-FR-003",
+        "DX-FR-004",
+        "DX-FR-005",
+        "DX-FR-006",
+        "DX-FR-007",
+        "DX-FR-008",
+        "DX-FR-010",
+        "DX-FR-013"
+      ],
+      "acceptance": [
+        "DX-AC01",
+        "DX-AC02",
+        "DX-AC03",
+        "DX-AC04",
+        "DX-AC05",
+        "DX-AC06",
+        "DX-AC07",
+        "DX-AC08",
+        "DX-AC09",
+        "DX-AC10",
+        "DX-AC11",
+        "DX-AC12",
+        "DX-AC13",
+        "DX-AC16a",
+        "DX-AC16b",
+        "DX-AC16c",
+        "DX-AC16d",
+        "DX-AC16e",
+        "DX-AC16f",
+        "DX-AC17"
+      ]
+    },
+    {
+      "id": "DX-T003",
+      "canonical": "xverse-platform/specs/025-virtual-silicon-dx/tasks.md#dx-t003",
+      "studioFiles": [],
+      "requirements": [
+        "DX-FR-002",
+        "DX-FR-007",
+        "DX-FR-013",
+        "DX-FR-014"
+      ],
+      "acceptance": [
+        "DX-AC01",
+        "DX-AC02",
+        "DX-AC07",
+        "DX-AC09",
+        "DX-AC12",
+        "DX-AC16a",
+        "DX-AC16b",
+        "DX-AC16d",
+        "DX-AC16e",
+        "DX-AC16f"
+      ],
+      "status": "successor_r3_pending_affected_review",
+      "studioStep0": {
+        "rebase": "b0549f38b9eb3f97797cf1f7ae6fab2ffbde82c7 on ed193be7bfc261cb9b9dd70bedd66e8786f447ed",
+        "selection": "024 Studio selection (81 node IDs) + five 024 M1 Studio test files: 402 passed, 1 failed (known base failure A-002 signature A2-K5, test_preflight.py::test_ready_preflight_advertises_independent_facts_and_exact_frozen_plan), 0 skipped",
+        "browser": "tests/e2e/hardware-verification.spec.ts: 13 passed, 0 skipped",
+        "evidence": "xverse-platform/specs/025-virtual-silicon-dx/evidence/dx-t003/README.md"
+      },
+      "platformSuccessor": {
+        "codeCommit": "3057ef029b6f957c5c1a0db180cb1305d4b2a71f",
+        "reviews": "rounds 1 (0/1/9), 2 (0/1/3) and 3 (0/1/2) repaired",
+        "stagingHdkManifestDigest": "sha256:08262d0a74e3036cb10501e27951c8428895ea797b9bc471bc3ad1d9835f8eb6",
+        "evidence": "xverse-platform/specs/025-virtual-silicon-dx/evidence/dx-t003-r3/README.md"
+      }
+    },
+    {
+      "id": "DX-T004",
+      "canonical": "xverse-platform/specs/025-virtual-silicon-dx/tasks.md#dx-t004",
+      "status": "successor_r4_pending_focused_re_review",
+      "studioFiles": [
+        "services/studio-api/pyproject.toml",
+        "services/studio-api/src/xverse_studio_dx/__init__.py",
+        "services/studio-api/src/xverse_studio_dx/api.py",
+        "services/studio-api/src/xverse_studio_dx/launcher.py",
+        "services/studio-api/src/xverse_studio_dx/local_client.py",
+        "services/studio-api/src/xverse_studio_dx/provider/__init__.py",
+        "services/studio-api/src/xverse_studio_dx/provider/adapter.py",
+        "services/studio-api/src/xverse_studio_dx/provider/dev_xdl.py",
+        "services/studio-api/src/xverse_studio_dx/provider/evidence.py",
+        "services/studio-api/src/xverse_studio_dx/provider/firmware.py",
+        "services/studio-api/src/xverse_studio_dx/provider/hdk.py",
+        "services/studio-api/src/xverse_studio_dx/provider/policy.py",
+        "services/studio-api/src/xverse_studio_dx/provider/preparation.py",
+        "services/studio-api/src/xverse_studio_dx/provider/roots.py",
+        "services/studio-api/src/xverse_studio_dx/reference_contract.py",
+        "services/studio-api/src/xverse_studio_dx/schemas/cli-output.schema.json",
+        "services/studio-api/src/xverse_studio_dx/schemas/debug-readiness.schema.json",
+        "services/studio-api/src/xverse_studio_dx/schemas/dev-policy.schema.json",
+        "services/studio-api/src/xverse_studio_dx/schemas/dev-session-parameters.schema.json",
+        "services/studio-api/src/xverse_studio_dx/schemas/hdk-manifest.schema.json",
+        "services/studio-api/src/xverse_studio_dx/schemas/hdk-trust.schema.json",
+        "tests/contract/test_dx_boundaries.py",
+        "tests/contract/test_dx_elf_admission.py",
+        "tests/contract/test_dx_firmware_retention.py",
+        "tests/contract/test_dx_launcher.py",
+        "tests/contract/test_dx_local_client.py",
+        "tests/contract/test_dx_policy_hdk.py",
+        "tests/contract/test_dx_preparation.py",
+        "tests/contract/test_dx_reference_contract.py",
+        "tests/contract/test_dx_router.py",
+        "tests/contract/test_dx_studio_seams.py",
+        "tests/integration/test_dx_formal_preservation.py"
+      ],
+      "requirements": [
+        "DX-FR-001",
+        "DX-FR-002",
+        "DX-FR-003",
+        "DX-FR-004",
+        "DX-FR-009",
+        "DX-FR-010",
+        "DX-FR-011",
+        "DX-FR-012"
+      ],
+      "acceptance": [
+        "DX-AC01",
+        "DX-AC02",
+        "DX-AC03",
+        "DX-AC04",
+        "DX-AC05",
+        "DX-AC08",
+        "DX-AC11",
+        "DX-AC12",
+        "DX-AC13",
+        "DX-AC14",
+        "DX-AC15",
+        "DX-AC16a",
+        "DX-AC16c",
+        "DX-AC16f",
+        "DX-AC17"
+      ],
+      "implementation": {
+        "step0": "evidence/studio/003-virtual-silicon-dx/dx-t004-pre-dx-formal-identity.json (commit 7d5c8d25; formal implementationDigest sha256:9009702edf78351d7c5049abcba2e2f6c695197ee163748fee676bb7c881175a)",
+        "commits": [
+          "7d5c8d25",
+          "5696d47c",
+          "b8041983",
+          "0a572cdd",
+          "3c992fc6",
+          "3b3dcbac",
+          "827cd358",
+          "865c6cae",
+          "d3ff1c84",
+          "c2ec62a0"
+        ],
+        "candidate": "d3ff1c84a32d8e1272e963b60a9ebe3ec098b105",
+        "verification": "one session with DX-T006 r1 on d3ff1c84: 335 passed, 0 failed, 0 skipped (LA 31, BD 4, CN 12, SC 12, SCH 6, RC 1, LC 24 incl. LC-16 600 s, PH 24, E 24, FR 8, DP 11, FP 4, successor regression cases 33, DX-T006 groups); uv lock --check passes",
+        "hdkManifestDigest": "sha256:08262d0a74e3036cb10501e27951c8428895ea797b9bc471bc3ad1d9835f8eb6",
+        "evidence": "evidence/studio/003-virtual-silicon-dx/dx-t004-r3/README.md",
+        "deviations": [
+          "SC-03 mutation 405 on plain Studio",
+          "LC-12 CSRF value inherent in Studio session record",
+          "LC-19 behavioral script comparison",
+          "LA-09 reference-run event stream"
+        ],
+        "supersededEvidence": "evidence/studio/003-virtual-silicon-dx/dx-t004-r2/ (candidate 3b3dcbac), dx-t004-r1/ (0a572cdd), dx-t004/ (r0, b8041983)",
+        "errata": [
+          "E-3 platform 99cc13e6d: debug-readiness.schema.json runtimeRootName pattern = runtime-roots.md section 2 grammar",
+          "E-4..E-8 platform b9b501f0d: SC-03 reading, LC-19 behavior comparison, issuer write-ahead, fail-closed store reads, signals and dx_close",
+          "E-14 platform d6d62e38b: E-6/E-7/E-8 corrected (pre-serve signal window, issuer hygiene, per-read bound), seam CN-12"
+        ],
+        "latestRunEvidence": "evidence/studio/003-virtual-silicon-dx/dx-t005-r1/README.md (candidate 3baba317, X4R3-01 list lock)"
+      }
+    },
+    {
+      "id": "DX-T005",
+      "canonical": "xverse-platform/specs/025-virtual-silicon-dx/tasks.md#dx-t005",
+      "status": "successor_r5_pending_focused_re_review",
+      "studioFiles": [
+        "services/studio-api/src/xverse_studio_dx/cli/__init__.py",
+        "services/studio-api/src/xverse_studio_dx/cli/client.py",
+        "services/studio-api/src/xverse_studio_dx/cli/main.py",
+        "services/studio-api/src/xverse_studio_dx/cli/workspace.py",
+        "tests/contract/test_dx_cli.py"
+      ],
+      "requirements": [
+        "DX-FR-004",
+        "DX-FR-010",
+        "DX-FR-014"
+      ],
+      "acceptance": [
+        "DX-AC04",
+        "DX-AC05",
+        "DX-AC08",
+        "DX-AC11",
+        "DX-AC12",
+        "DX-AC16c",
+        "DX-AC17"
+      ],
+      "evidence": "evidence/studio/003-virtual-silicon-dx/dx-t005-r5/README.md",
+      "candidate": "eec562914da25114f142e2febfd4766f54338370",
+      "commits": [
+        "177f73c0",
+        "33ea19a9",
+        "c2ec62a0",
+        "807bb5f4",
+        "92c14c79",
+        "a244e138",
+        "3baba317",
+        "a9010a14",
+        "9d1433ea",
+        "b72b0824",
+        "f961c350",
+        "5355dc49",
+        "f821e078",
+        "288f9f5f",
+        "0c40de57"
+      ],
+      "results": "evidence by DX-T009 r4's run on eec56291 (dx-t009-r4/): R-1 Studio 849 passed, 1 failed (A2-K5 base), 0 skipped; E-28/E-30/E-31/E-32 edit cli/main.py, cli/workspace.py",
+      "errata": [
+        "E-16",
+        "E-17",
+        "E-18 (d82ea9d67)",
+        "E-19 (e480db3a3)",
+        "E-22 (0cdce15ff)",
+        "E-25 (d3450e9c5)",
+        "E-26 (9a2dd1132)",
+        "E-28 (11c6a9c2c, 2381493f6)",
+        "E-30 (470f7f886)",
+        "E-31 (76fbb069f)",
+        "E-32 (fe864a066)"
+      ],
+      "supersededEvidence": [
+        "evidence/studio/003-virtual-silicon-dx/dx-t005/ (candidate 33ea19a9)",
+        "evidence/studio/003-virtual-silicon-dx/dx-t005-r1/ (candidate 3baba317)",
+        "evidence/studio/003-virtual-silicon-dx/dx-t005-r2/ (candidate b72b08247ccf3e300a3da81bb7e4e3b6ea0eb299)",
+        "evidence/studio/003-virtual-silicon-dx/dx-t005-r3/ (candidate a8191cf38e17414c523896bdfe1d1b9817659b65)",
+        "evidence/studio/003-virtual-silicon-dx/dx-t005-r4/ (candidate 9932f3147fbe12059fe765e2327cbfb204c625da; evidence of r4)"
+      ],
+      "openItems": [
+        "X5R3-02 NSS-enumeration residual (accepted, E-22)"
+      ],
+      "evidenceRun": "evidence/studio/003-virtual-silicon-dx/dx-t009-r4/README.md"
+    },
+    {
+      "id": "DX-T006",
+      "canonical": "xverse-platform/specs/025-virtual-silicon-dx/tasks.md#dx-t006",
+      "status": "successor_r2_pending_focused_re_review",
+      "studioFiles": [
+        "services/studio-api/src/xverse_studio_dx/api.py",
+        "services/studio-api/src/xverse_studio_dx/launcher.py",
+        "services/studio-api/src/xverse_studio_dx/provider/adapter.py",
+        "services/studio-api/src/xverse_studio_dx/provider/evidence.py",
+        "services/studio-api/src/xverse_studio_dx/provider/owner.py",
+        "services/studio-api/src/xverse_studio_dx/provider/qualification.py",
+        "services/studio-api/src/xverse_studio_dx/provider/roots.py",
+        "services/studio-api/src/xverse_studio_dx/provider/sandbox.py",
+        "services/studio-api/src/xverse_studio_dx/provider/session.py",
+        "services/studio-api/src/xverse_studio_dx/provider/session_templates.py",
+        "tests/contract/test_dx_firmware_retention.py",
+        "tests/contract/test_dx_launcher.py",
+        "tests/contract/test_dx_owner.py",
+        "tests/contract/test_dx_roots.py",
+        "tests/contract/test_dx_session_templates.py",
+        "tests/integration/test_dx_evidence.py",
+        "tests/integration/test_dx_formal_preservation.py",
+        "tests/integration/test_dx_isolation_native.py",
+        "tests/integration/test_dx_mmio_native.py",
+        "tests/integration/test_dx_pause_native.py",
+        "tests/integration/test_dx_session_native.py",
+        "tests/contract/test_dx_preparation.py"
+      ],
+      "requirements": [
+        "DX-FR-006",
+        "DX-FR-007",
+        "DX-FR-008",
+        "DX-FR-010",
+        "DX-FR-011"
+      ],
+      "acceptance": [
+        "DX-AC07",
+        "DX-AC08",
+        "DX-AC09",
+        "DX-AC10",
+        "DX-AC11",
+        "DX-AC12",
+        "DX-AC13",
+        "DX-AC14",
+        "DX-AC16c",
+        "DX-AC17"
+      ],
+      "evidence": "evidence/studio/003-virtual-silicon-dx/dx-t006-r1/README.md",
+      "candidate": "d3ff1c84a32d8e1272e963b60a9ebe3ec098b105",
+      "results": "335 passed, 0 failed, 0 skipped (every DX-T004 and DX-T006 case, natively where native)",
+      "supersededEvidence": "evidence/studio/003-virtual-silicon-dx/dx-t006/ (candidate 62fbc180)",
+      "errata": [
+        "E-9",
+        "E-10",
+        "E-11",
+        "E-12",
+        "E-13",
+        "E-15"
+      ],
+      "latestRunEvidence": "evidence/studio/003-virtual-silicon-dx/dx-t005-r1/README.md (candidate 3baba317, X6R2-01..03 in 07628360)"
+    },
+    {
+      "id": "DX-T007",
+      "canonical": "xverse-platform/specs/025-virtual-silicon-dx/tasks.md#dx-t007",
+      "status": "successor_r3_pending_focused_re_review",
+      "studioFiles": [
+        "services/studio-api/src/xverse_studio_dx/cli/ide.py",
+        "services/studio-api/src/xverse_studio_dx/cli/main.py",
+        "services/studio-api/src/xverse_studio_dx/cli/workspace.py",
+        "tests/contract/test_dx_cli.py",
+        "tests/contract/test_dx_ide_templates.py"
+      ],
+      "requirements": [
+        "DX-FR-005",
+        "DX-FR-008",
+        "DX-FR-014"
+      ],
+      "acceptance": [
+        "DX-AC06",
+        "DX-AC07",
+        "DX-AC10",
+        "DX-AC12"
+      ],
+      "evidence": "evidence/studio/003-virtual-silicon-dx/dx-t007-r3/README.md",
+      "candidate": "eec562914da25114f142e2febfd4766f54338370",
+      "commits": [
+        "3776ca2b",
+        "7a49be7a",
+        "cbbc31c4",
+        "a87da133",
+        "a8191cf3",
+        "2cca210d",
+        "7297f797",
+        "f821e078",
+        "8e528c6e",
+        "0c40de57"
+      ],
+      "results": "evidence by DX-T009 r4's run on eec56291 (dx-t009-r4/): R-1 Studio 849 passed, 1 failed (A2-K5 base), 0 skipped; E-28/E-30/E-31/E-32 edit cli/main.py, cli/workspace.py, cli/ide.py and test_dx_ide_templates.py (E-32 (1), remotetimeout)",
+      "errata": [
+        "E-20 (e480db3a3)",
+        "E-23 (0cdce15ff)",
+        "E-25 (d3450e9c5)",
+        "E-26 (9a2dd1132)",
+        "E-28 (11c6a9c2c, 2381493f6)",
+        "E-30 (470f7f886)",
+        "E-31 (76fbb069f)",
+        "E-32 (fe864a066)"
+      ],
+      "openItems": [
+        "r0 quiet-host statement withdrawn (X7-04); r0 RR-01 failure under host load (not isolated; cause not established)",
+        "X7-06 remainder without a dedicated case: E-20 (1) negative argv[0] path, (3) --merge-tasks without --write and a strict tasks.json of another shape, (4) .vscode file mode, (6) GDB fallback, (7) name shortening, (8) --new-project ignored, --irq-disconnected, a symbolic-link .vscode/launch.json, doctor with tracked and stale findings together",
+        "SIGKILL/power loss: a partially written .vscode file is treated as user-modified (E-25 residual)"
+      ],
+      "supersededEvidence": [
+        "evidence/studio/003-virtual-silicon-dx/dx-t007/ (candidate 7a49be7a699022c0a05261e9fbf38a5e0053905b)",
+        "evidence/studio/003-virtual-silicon-dx/dx-t007-r1/ (candidate a8191cf38e17414c523896bdfe1d1b9817659b65)",
+        "evidence/studio/003-virtual-silicon-dx/dx-t007-r2/ (candidate 9932f3147fbe12059fe765e2327cbfb204c625da; evidence of r2)"
+      ],
+      "evidenceRun": "evidence/studio/003-virtual-silicon-dx/dx-t009-r4/README.md"
+    },
+    {
+      "id": "DX-T008",
+      "canonical": "xverse-platform/specs/025-virtual-silicon-dx/tasks.md#dx-t008",
+      "status": "successor_r7_in_DX-T010_pending_visual_re_review",
+      "studioFiles": [
+        "apps/studio-web/src/app/App.tsx",
+        "apps/studio-web/src/features/hardware/DeveloperSessionPanel.tsx",
+        "apps/studio-web/src/features/hardware/HardwareVerificationPanel.tsx",
+        "apps/studio-web/src/features/hardware/dxApi.ts",
+        "apps/studio-web/src/features/hardware/hardware.css",
+        "tests/contract/test_dx_ui_types.py",
+        "tests/e2e/developer-session.spec.ts"
+      ],
+      "requirements": [
+        "DX-FR-008",
+        "DX-FR-009",
+        "DX-FR-011"
+      ],
+      "acceptance": [
+        "DX-AC05",
+        "DX-AC10",
+        "DX-AC11",
+        "DX-AC12",
+        "DX-AC13",
+        "DX-AC14",
+        "DX-AC17"
+      ],
+      "evidence": "evidence/studio/003-virtual-silicon-dx/dx-t010/README.md",
+      "candidate": "eec562914da25114f142e2febfd4766f54338370",
+      "commits": [
+        "5eb9c0d3",
+        "200e2f13",
+        "6a28545b",
+        "8fb5a96d",
+        "bb285387",
+        "9932f314",
+        "42d07801",
+        "1e9e88ec",
+        "0f5d86ab",
+        "9cadbb8d",
+        "5ee4afdf",
+        "e401f8f5"
+      ],
+      "results": "r6 on eec56291 (DX-T009 r4 run): developer-session 9, hardware-verification 13 passed; screenshots run/e2e/attempt-1/screenshots/",
+      "errata": [
+        "E-21 (032006b1c)",
+        "E-24 (01848a61f)",
+        "E-26 (9a2dd1132)",
+        "E-29 (11c6a9c2c, 2381493f6)",
+        "E-30 (470f7f886)",
+        "E-31 (76fbb069f)",
+        "E-32 (fe864a066)"
+      ],
+      "openItems": [
+        "visual re-review of dx-t009-r4 screenshots pending"
+      ],
+      "supersededEvidence": [
+        "evidence/studio/003-virtual-silicon-dx/dx-t008/ (candidate 200e2f13240602ff03af594d48abeed267471440)",
+        "evidence/studio/003-virtual-silicon-dx/dx-t008-r1/ (candidate 9932f3147fbe12059fe765e2327cbfb204c625da; evidence of r1)",
+        "evidence/studio/003-virtual-silicon-dx/dx-t008-r2/ (README only; its evidence was DX-T009 on 65a41843)",
+        "evidence/studio/003-virtual-silicon-dx/dx-t009-r1/ (candidate bd0cb2a3)",
+        "evidence/studio/003-virtual-silicon-dx/dx-t009-r2/ (candidate 9cadbb8d)",
+        "evidence/studio/003-virtual-silicon-dx/dx-t009-r3/ (candidate 5ee4afdf)"
+      ],
+      "visualReviewFinal": {
+        "report": "evidence/reviews/dx-t008-visual-review-round5.md",
+        "counts": "0/0/4",
+        "findings": "VR5-01..04, carried into DX-T010"
+      }
+    },
+    {
+      "id": "DX-T009",
+      "canonical": "xverse-platform/specs/025-virtual-silicon-dx/tasks.md#dx-t009",
+      "status": "closed_review_rounds_1_to_5_m1_basis_dx_t009_r4",
+      "studioFiles": [
+        "services/studio-api/src/xverse_studio_dx/cli/ide.py",
+        "services/studio-api/src/xverse_studio_dx/cli/main.py",
+        "services/studio-api/src/xverse_studio_dx/cli/workspace.py",
+        "services/studio-api/src/xverse_studio_dx/provider/__init__.py",
+        "services/studio-api/src/xverse_studio_dx/provider/qualification.py",
+        "services/studio-api/src/xverse_studio_dx/provider/sandbox.py",
+        "services/studio-api/src/xverse_studio_dx/provider/session_templates.py",
+        "tests/contract/test_dx_cli.py",
+        "tests/contract/test_dx_ide_templates.py",
+        "tests/contract/test_dx_session_templates.py",
+        "tests/dx_native.py",
+        "tests/integration/test_dx_isolation_native.py",
+        "tests/integration/test_dx_pause_native.py",
+        "tests/integration/test_dx_session_native.py"
+      ],
+      "requirements": [
+        "DX-FR-001",
+        "DX-FR-007",
+        "DX-FR-009",
+        "DX-FR-010",
+        "DX-FR-011",
+        "DX-FR-013",
+        "DX-FR-014"
+      ],
+      "acceptance": [
+        "DX-AC01",
+        "DX-AC02",
+        "DX-AC03",
+        "DX-AC04",
+        "DX-AC05",
+        "DX-AC06",
+        "DX-AC07",
+        "DX-AC08",
+        "DX-AC09",
+        "DX-AC10",
+        "DX-AC11",
+        "DX-AC12",
+        "DX-AC13",
+        "DX-AC14",
+        "DX-AC16a",
+        "DX-AC16b",
+        "DX-AC16c",
+        "DX-AC16d",
+        "DX-AC16e",
+        "DX-AC17"
+      ],
+      "evidence": "evidence/studio/003-virtual-silicon-dx/dx-t009-r4/README.md",
+      "candidate": "eec562914da25114f142e2febfd4766f54338370",
+      "commits": [
+        "65a41843",
+        "734d6096",
+        "757bf05f",
+        "bd0cb2a3",
+        "ec8268bc",
+        "f85072a0",
+        "3d88e1bd",
+        "7c9b618d",
+        "d2cc2b3d",
+        "b15a5006",
+        "eec56291"
+      ],
+      "results": "r4 on eec56291 + platform fe864a066, 2026-12-01T08:40-12:47Z, every counted attempt valid under the E-30/E-32 gate (exact gate_v2 rule, 0 busy samples; 2 void Studio attempts repeated): PA attempts 1-3 8/8 identical; R-1 Studio 849 passed, 1 failed (A2-K5 base), 0 skipped; platform 207; browser 22; L-01/L-16b/L-12/L-17/L-07/L-11h passed",
+      "errata": [
+        "E-27 (60e1cb682)",
+        "E-28 (b0b19933b, 11c6a9c2c, 2381493f6)",
+        "E-30 (470f7f886)",
+        "E-31 (76fbb069f)",
+        "E-32 (fe864a066)"
+      ],
+      "acceptance_results": {
+        "PASS": [
+          "DX-AC01",
+          "DX-AC02",
+          "DX-AC03",
+          "DX-AC04",
+          "DX-AC05",
+          "DX-AC06",
+          "DX-AC07",
+          "DX-AC08",
+          "DX-AC10",
+          "DX-AC11",
+          "DX-AC12",
+          "DX-AC13",
+          "DX-AC14",
+          "DX-AC16b",
+          "DX-AC16c",
+          "DX-AC17"
+        ],
+        "UNSUPPORTED": [
+          "DX-AC09"
+        ],
+        "FAIL": [
+          "DX-AC16a"
+        ],
+        "NOT_RUN_expected": [
+          "DX-AC16d"
+        ],
+        "PENDING": [
+          "DX-AC16e"
+        ]
+      },
+      "openItems": [
+        "A2-K5 base failure until the M2 rebase (DX-T010); probabilistic 024 baseline test of r3 (024 owner; to the user via the coordinator)",
+        "DX-AC09 UNSUPPORTED to the user in the DX acceptance request",
+        "a stub stall longer than remotetimeout (30 s) behaves as plain GDB connected to Renode",
+        "reaper lock window (fail closed)",
+        "cli/ide.py and test_dx_ide_templates.py admission for DX-T009 recorded after the r4 edit (E-32 (10))",
+        "r4 aborted counted run 1: trap waited for a command substitution; PA processes stopped by hand (disclosed in dx-t009-r4/README.md)",
+        "SIGINT/SIGHUP caveat (E-33 (6)): a shell started with SIGINT or SIGHUP ignored cannot trap them; start.py starts each counted run with default dispositions; SIGTERM is the documented stop"
+      ],
+      "supersededEvidence": [
+        "evidence/studio/003-virtual-silicon-dx/dx-t009/ (candidate 65a41843)",
+        "evidence/studio/003-virtual-silicon-dx/dx-t009-r1/ (candidate bd0cb2a3; PA run 2 void under E-30)",
+        "evidence/studio/003-virtual-silicon-dx/dx-t009-r2/ (candidate 9cadbb8d; overlap verdict not established)",
+        "evidence/studio/003-virtual-silicon-dx/dx-t009-r3/ (candidate 5ee4afdf; corrections in SUPERSEDED.md)"
+      ],
+      "reviewClosure": {
+        "closedBy": "coordinator",
+        "closedOn": "2026-12-01",
+        "reviewRounds": [
+          {
+            "round": 1,
+            "report": "evidence/reviews/dx-t009-review-round1.md",
+            "counts": "0/2/7"
+          },
+          {
+            "round": 2,
+            "report": "evidence/reviews/dx-t009-review-round2.md",
+            "counts": "0/2/6"
+          },
+          {
+            "round": 3,
+            "report": "evidence/reviews/dx-t009-review-round3.md",
+            "counts": "0/3/5"
+          },
+          {
+            "round": 4,
+            "report": "evidence/reviews/dx-t009-review-round4.md",
+            "counts": "0/1/6"
+          },
+          {
+            "round": 5,
+            "report": "evidence/reviews/dx-t009-review-round5.md",
+            "counts": "0/0/7",
+            "findings": "X9R5-01..07, carried into DX-T010"
+          }
+        ],
+        "visualReviewFinal": {
+          "report": "evidence/reviews/dx-t008-visual-review-round5.md",
+          "counts": "0/0/4",
+          "findings": "VR5-01..04, carried into DX-T010"
+        },
+        "m1EvidenceBasisBeforeRebase": "xverse-studio:evidence/studio/003-virtual-silicon-dx/dx-t009-r4/ (Studio eec56291, platform fe864a066)",
+        "reviewedHeads": {
+          "studio": "dx-m1-reviewed-studio = 6222a74f7d73790d155c980c8cf8bc92c4862888",
+          "platform": "dx-m1-reviewed-platform = 782d348081a3312a7e8bd48ed19aef3e309486cb"
+        },
+        "note": "closure of the DX-T009 review cycle; M1-DX is not closed on this basis (DX-AC16a A2-K5, DX-AC09 UNSUPPORTED, DX-AC16e) and every M1-DX case is re-run on the integrated M2 pair in DX-T010 step 0 (M1-DX evidence is not carried over)"
+      }
+    },
+    {
+      "id": "DX-T010",
+      "canonical": "xverse-platform/specs/025-virtual-silicon-dx/tasks.md#dx-t010",
+      "status": "closed_by_coordinator_review_rounds_1_2_basis_dx_t010_r1",
+      "studioFiles": [
+        "apps/studio-web/src/features/hardware/DeveloperSessionPanel.tsx",
+        "apps/studio-web/src/features/hardware/hardware.css",
+        "services/studio-api/src/xverse_studio_dx/cli/client.py",
+        "services/studio-api/src/xverse_studio_dx/cli/junit.py",
+        "services/studio-api/src/xverse_studio_dx/cli/main.py",
+        "services/studio-api/src/xverse_studio_dx/provider/qualification.py",
+        "tests/contract/test_dx_boundaries.py",
+        "tests/contract/test_dx_cli.py",
+        "tests/contract/test_dx_elf_admission.py",
+        "tests/contract/test_dx_firmware_retention.py",
+        "tests/contract/test_dx_ide_templates.py",
+        "tests/contract/test_dx_junit.py",
+        "tests/contract/test_dx_launcher.py",
+        "tests/contract/test_dx_local_client.py",
+        "tests/contract/test_dx_owner.py",
+        "tests/contract/test_dx_policy_hdk.py",
+        "tests/contract/test_dx_preparation.py",
+        "tests/contract/test_dx_roots.py",
+        "tests/contract/test_dx_studio_seams.py",
+        "tests/dx_native.py",
+        "tests/e2e/developer-session.spec.ts",
+        "tests/integration/test_dx_evidence.py",
+        "tests/integration/test_dx_formal_preservation.py",
+        "tests/integration/test_dx_isolation_native.py",
+        "tests/integration/test_dx_mmio_native.py",
+        "tests/integration/test_dx_pause_native.py",
+        "tests/integration/test_dx_session_native.py"
+      ],
+      "requirements": [
+        "DX-FR-012"
+      ],
+      "acceptance": [
+        "DX-AC15",
+        "DX-AC16f"
+      ],
+      "evidence": "evidence/studio/003-virtual-silicon-dx/dx-t010-r1/README.md",
+      "candidate": "789df8035031b9cedc692fb4339eebfa92a67573",
+      "errata": [
+        "E-33",
+        "E-34",
+        "E-35"
+      ],
+      "results": "dx-t010-r1 (2026-12-02T08:59-10:58Z, E-30/E-32 gate and E-34 window for every part, all valid at attempt 1): PA attempts 1-3 8/8 consecutive valid; R-1 Studio 1213 passed, 1 failed (A2-K5, accepted 024 M2 residual), 0 skipped; relays 17, 1 violation (X9R2-05 control); platform 207; browser 30; live L-01/L-16b/L-12/L-17/L-07/L-11h passed; live JU-11 retained",
+      "openItems": [
+        "A2-K5: DX-AC16a FAIL on the accepted 024 M2 residual only (E-33 (13), E-34 (4)); the user's decision",
+        "DX-AC09 UNSUPPORTED to the user",
+        "independent review of r1 and visual re-review (DX-AC16e); VR6-01 accepted as is",
+        "SIGINT/SIGHUP caveat (E-33 (6)): a shell started with SIGINT or SIGHUP ignored cannot trap them; start.py starts each counted run with default dispositions; SIGTERM is the documented stop",
+        "load-only failures seen in dx-t010 (PA-07, platform-owner test) did not recur in r1; cause under load not identified"
+      ],
+      "commits": [
+        "22403ea3",
+        "a99becad",
+        "283878f3",
+        "91473380",
+        "60024325",
+        "2a86f60f",
+        "b7c0172d",
+        "f079818f",
+        "2403dc00",
+        "31ff2bd7",
+        "fca8140d",
+        "789df803"
+      ],
+      "evidenceRuns": [
+        "evidence/studio/003-virtual-silicon-dx/dx-t010/README.md",
+        "evidence/studio/003-virtual-silicon-dx/dx-t010-r1-studio-repeat/README.md",
+        "evidence/studio/003-virtual-silicon-dx/dx-t010-r1/README.md"
+      ],
+      "acceptance_results": {
+        "PASS": [
+          "DX-AC01",
+          "DX-AC02",
+          "DX-AC03",
+          "DX-AC04",
+          "DX-AC05",
+          "DX-AC06",
+          "DX-AC07",
+          "DX-AC08",
+          "DX-AC10",
+          "DX-AC11",
+          "DX-AC12",
+          "DX-AC13",
+          "DX-AC14",
+          "DX-AC15",
+          "DX-AC16b",
+          "DX-AC16c",
+          "DX-AC17"
+        ],
+        "UNSUPPORTED": [
+          "DX-AC09"
+        ],
+        "FAIL": [
+          "DX-AC16a (A2-K5 only; accepted 024 M2 residual; user's decision)"
+        ],
+        "NOT_RUN_expected": [
+          "DX-AC16d"
+        ],
+        "PENDING": [
+          "DX-AC16e",
+          "DX-AC16f"
+        ]
+      },
+      "findingsAddressed": [
+        "X10-01..X10-12",
+        "VR6-01..VR6-03"
+      ],
+      "reviewClosure": {
+        "closedBy": "coordinator",
+        "closedOn": "2026-12-02",
+        "reviewRounds": [
+          {
+            "round": 1,
+            "report": "evidence/reviews/dx-t010-review-round1.md",
+            "counts": "0/2/10",
+            "findings": "X10-01..X10-12, repaired in successor r1"
+          },
+          {
+            "round": 2,
+            "report": "evidence/reviews/dx-t010-review-round2.md",
+            "counts": "0/0/9",
+            "findings": "X10R2-01..09, carried into DX-T011 (E-36)"
+          }
+        ],
+        "visualReviewFinal": {
+          "report": "evidence/reviews/dx-t008-visual-review-round7.md",
+          "counts": "0/0/2",
+          "findings": "VR7-02, VR7-03 carried into DX-T011 (VR7-01 withdrawn)"
+        },
+        "evidenceBasis": "xverse-studio:evidence/studio/003-virtual-silicon-dx/dx-t010-r1/ (Studio 789df803, platform fd14eb83f)",
+        "note": "closure of the DX-T010 review cycle; the round-2 Nits are carried into DX-T011 (E-36); X10R2-05/06/07 are records only (correction note next to dx-t010-r1/); DX-AC09 UNSUPPORTED and DX-AC16a FAIL (A2-K5) remain with the user"
+      }
+    },
+    {
+      "id": "DX-T011",
+      "canonical": "xverse-platform/specs/025-virtual-silicon-dx/tasks.md#dx-t011",
+      "status": "e38_local_main_delivery_with_accepted_residuals",
+      "studioFiles": [
+        "docs/implementation/VIRTUAL_SILICON_DX_GUIDE.md",
+        "services/studio-api/src/xverse_studio_dx/cli/junit.py",
+        "services/studio-api/src/xverse_studio_dx/cli/main.py",
+        "tests/contract/test_dx_cli.py",
+        "tests/contract/test_dx_junit.py",
+        "tests/dx_native.py",
+        "tests/e2e/developer-session.spec.ts"
+      ],
+      "requirements": [
+        "DX-FR-001",
+        "DX-FR-011",
+        "DX-FR-013"
+      ],
+      "acceptance": [
+        "DX-AC01",
+        "DX-AC12",
+        "DX-AC13",
+        "DX-AC14",
+        "DX-AC16a",
+        "DX-AC16b",
+        "DX-AC16d",
+        "DX-AC16e",
+        "DX-AC16f",
+        "DX-AC17"
+      ],
+      "errata": [
+        "E-36",
+        "E-36a",
+        "E-36b",
+        "E-37",
+        "E-37a",
+        "E-37b"
+      ],
+      "countedVerification": {
+        "studio": "ac13e8d72f6d12d5362f4bf0ced1266468cc5f85",
+        "platform": "677f0ce5ef39a485c4349b1d682f4b3a1d3a11e2",
+        "evidenceCommit": "21025302b3f8a92c87d861491346a750626ce1a9",
+        "evidence": "evidence/studio/003-virtual-silicon-dx/dx-t011-r2/README.md",
+        "trackedCheck": "evidence/studio/003-virtual-silicon-dx/dx-t011-r2.tracked-check.txt",
+        "studioPassed": 1237,
+        "studioFailed": 1,
+        "studioFailureDisposition": "A2-K5 pending user decision for the DX pair"
+      },
+      "review": "xverse-platform:specs/025-virtual-silicon-dx/review.md#dx-t011-final-read-only-review-of-r2",
+      "acceptanceRequest": "xverse-platform:specs/025-virtual-silicon-dx/acceptance-request.md",
+      "pairedSuccessor": {
+        "owningPredecessor": "0bdd0e77b188bbd4c93f0bf559c1ea4c53691626",
+        "owningAmendment": "specs/001-industry-agnostic-studio/amendments/owned-child-clock.md",
+        "formalIdentityRecord": "evidence/studio/003-virtual-silicon-dx/dx-t011-e37b-formal-identity.json",
+        "formalIdentityTest": "tests/integration/test_dx_formal_preservation.py",
+        "status": "PENDING_VERIFICATION_AND_EXACT_HEAD_DECISION"
+      },
+      "lineageIntegration": {
+        "authorization": "USER_AUTHORIZED_LOCAL_STUDIO_MAIN_002_LINEAGE",
+        "studioMain": "9b1d5fe0772feb8bf6110eae5eddb2c1d393588d",
+        "studioMergeTested": "e43895e6563a1fd1fe637efccb7bf8e2acd87d2b",
+        "platformMainTested": "ba1f2e845008b8f4449e6baad88b4fc96a074393",
+        "pairedVerification": "FAIL_ADDITIONAL_FAILURES_PENDING_USER_DISPOSITION",
+        "evidenceCommit": "3a18a7f62c7816eaa140369f4913b467d08c902b",
+        "evidence": "evidence/studio/003-virtual-silicon-dx/dx-t011-paired-main/README.md",
+        "findings": ["DX11-AM-01", "DX11-AM-02"]
+      }
+    }
+  ],
+  "acceptanceWitnesses": [
+    {
+      "id": "DX-AC01",
+      "studioTestFiles": [
+        "tests/contract/test_dx_boundaries.py",
+        "tests/contract/test_dx_launcher.py",
+        "tests/contract/test_dx_preparation.py",
+        "tests/contract/test_dx_studio_seams.py",
+        "tests/integration/test_dx_formal_preservation.py",
+        "tests/integration/test_dx_isolation_native.py"
+      ],
+      "liveProcedures": [
+        "L-01"
+      ]
+    },
+    {
+      "id": "DX-AC02",
+      "studioTestFiles": [
+        "tests/contract/test_dx_launcher.py",
+        "tests/contract/test_dx_policy_hdk.py",
+        "tests/contract/test_dx_reference_contract.py"
+      ],
+      "liveProcedures": []
+    },
+    {
+      "id": "DX-AC03",
+      "studioTestFiles": [
+        "tests/contract/test_dx_elf_admission.py",
+        "tests/contract/test_dx_preparation.py",
+        "tests/integration/test_dx_session_native.py"
+      ],
+      "liveProcedures": []
+    },
+    {
+      "id": "DX-AC04",
+      "studioTestFiles": [
+        "tests/contract/test_dx_cli.py",
+        "tests/contract/test_dx_local_client.py",
+        "tests/contract/test_dx_preparation.py",
+        "tests/contract/test_dx_router.py"
+      ],
+      "liveProcedures": []
+    },
+    {
+      "id": "DX-AC05",
+      "studioTestFiles": [
+        "tests/contract/test_dx_cli.py",
+        "tests/contract/test_dx_local_client.py",
+        "tests/contract/test_dx_router.py",
+        "tests/contract/test_dx_ui_types.py",
+        "tests/e2e/developer-session.spec.ts",
+        "tests/integration/test_dx_session_native.py"
+      ],
+      "liveProcedures": []
+    },
+    {
+      "id": "DX-AC06",
+      "studioTestFiles": [
+        "tests/contract/test_dx_ide_templates.py"
+      ],
+      "liveProcedures": []
+    },
+    {
+      "id": "DX-AC07",
+      "studioTestFiles": [
+        "tests/integration/test_dx_session_native.py"
+      ],
+      "liveProcedures": [
+        "L-07"
+      ]
+    },
+    {
+      "id": "DX-AC08",
+      "studioTestFiles": [
+        "tests/integration/test_dx_isolation_native.py"
+      ],
+      "liveProcedures": []
+    },
+    {
+      "id": "DX-AC09",
+      "studioTestFiles": [
+        "tests/integration/test_dx_pause_native.py"
+      ],
+      "liveProcedures": []
+    },
+    {
+      "id": "DX-AC10",
+      "studioTestFiles": [
+        "tests/contract/test_dx_session_templates.py",
+        "tests/integration/test_dx_evidence.py",
+        "tests/integration/test_dx_mmio_native.py",
+        "tests/integration/test_dx_pause_native.py"
+      ],
+      "liveProcedures": []
+    },
+    {
+      "id": "DX-AC11",
+      "studioTestFiles": [
+        "tests/contract/test_dx_cli.py",
+        "tests/contract/test_dx_launcher.py",
+        "tests/contract/test_dx_owner.py",
+        "tests/contract/test_dx_roots.py",
+        "tests/contract/test_dx_session_templates.py",
+        "tests/integration/test_dx_session_native.py"
+      ],
+      "liveProcedures": []
+    },
+    {
+      "id": "DX-AC12",
+      "studioTestFiles": [
+        "tests/integration/test_dx_session_native.py"
+      ],
+      "liveProcedures": [
+        "L-12"
+      ]
+    },
+    {
+      "id": "DX-AC13",
+      "studioTestFiles": [
+        "tests/contract/test_dx_preparation.py",
+        "tests/integration/test_dx_evidence.py",
+        "tests/integration/test_dx_formal_preservation.py"
+      ],
+      "liveProcedures": []
+    },
+    {
+      "id": "DX-AC14",
+      "studioTestFiles": [
+        "tests/contract/test_dx_roots.py",
+        "tests/e2e/developer-session.spec.ts",
+        "tests/integration/test_dx_evidence.py"
+      ],
+      "liveProcedures": []
+    },
+    {
+      "id": "DX-AC15",
+      "studioTestFiles": [
+        "tests/contract/test_dx_cli.py",
+        "tests/contract/test_dx_junit.py",
+        "tests/contract/test_dx_launcher.py"
+      ],
+      "liveProcedures": []
+    },
+    {
+      "id": "DX-AC16a",
+      "studioTestFiles": [],
+      "liveProcedures": [
+        "R-1"
+      ]
+    },
+    {
+      "id": "DX-AC16b",
+      "studioTestFiles": [
+        "tests/contract/test_dx_router.py"
+      ],
+      "liveProcedures": [
+        "L-16b"
+      ]
+    },
+    {
+      "id": "DX-AC16c",
+      "studioTestFiles": [
+        "tests/contract/test_dx_cli.py",
+        "tests/contract/test_dx_firmware_retention.py",
+        "tests/contract/test_dx_local_client.py",
+        "tests/contract/test_dx_owner.py",
+        "tests/contract/test_dx_roots.py",
+        "tests/integration/test_dx_session_native.py"
+      ],
+      "liveProcedures": []
+    },
+    {
+      "id": "DX-AC16d",
+      "studioTestFiles": [],
+      "liveProcedures": []
+    },
+    {
+      "id": "DX-AC16e",
+      "studioTestFiles": [],
+      "liveProcedures": []
+    },
+    {
+      "id": "DX-AC16f",
+      "studioTestFiles": [],
+      "liveProcedures": []
+    },
+    {
+      "id": "DX-AC17",
+      "studioTestFiles": [
+        "tests/contract/test_dx_roots.py",
+        "tests/integration/test_dx_evidence.py"
+      ],
+      "liveProcedures": [
+        "L-17"
+      ]
+    }
+  ],
+  "windows": "NOT_RUN (ADR-0069)"
+}

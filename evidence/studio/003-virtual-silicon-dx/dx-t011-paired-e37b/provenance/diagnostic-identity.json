@@ -1,0 +1,57 @@
+{
+  "naturalStudioOwnerProbes": {
+    "source": "0988bf1429661139c1b11084683d0f37a1fc90ae",
+    "command": "pytest -p owner_probe -p no:cacheprovider -q --tb=short tests/contract/test_platform_owner.py::test_two_normal_stop_runs_keep_same_core_with_owned_children_only",
+    "executions": 32,
+    "failures": 0,
+    "disposition": "Non-counted. These repetitions did not establish the original trigger."
+  },
+  "originalStudioEpochProbe": {
+    "source": "0988bf1429661139c1b11084683d0f37a1fc90ae",
+    "command": "pytest -p owner_shift -p owner_probe -p no:cacheprovider -q --tb=short tests/contract/test_platform_owner.py::test_two_normal_stop_runs_keep_same_core_with_owned_children_only",
+    "exit": 1
+  },
+  "studioEpochUnitRed": {
+    "source": "c8f349fb7bd5afeebf1f54b7d077d977cfb02d44",
+    "testDiff": "diagnosis/owner-epoch-test.diff",
+    "exit": 1
+  },
+  "firstStudioAffectedRun": {
+    "source": "1c979afd297df9bb394d61d372334c2e8e9f4b88",
+    "ranBeforeSourceCommit": true,
+    "command": "pytest -p no:cacheprovider -q --tb=short tests/contract/test_autoverse_cleanup.py tests/contract/test_platform_owner.py",
+    "passed": 25,
+    "failed": 1,
+    "finding": "Real launch recorded an empty argv digest before failing to release the child."
+  },
+  "studioEmptyArgvUnitRed": {
+    "source": "858ad041915fd2d44bbde54cc473eaca38711c2a",
+    "testDiff": "diagnosis/empty-argv-red.diff",
+    "exit": 1
+  },
+  "studioAffectedGreen": {
+    "source": "812376019aea11a1336740c6855bab9f74468c60",
+    "command": "pytest -p no:cacheprovider -q --tb=short tests/contract/test_autoverse_cleanup.py tests/contract/test_platform_owner.py",
+    "passed": 28
+  },
+  "pairedStudioTargetedChecks": {
+    "source": "689dc31095213090e962954d76408e06554bbc65",
+    "checks": ["owner_shift on the original failed node", "live FP-02"],
+    "passed": 2
+  },
+  "platformEntryRed": {
+    "source": "cd362609c8cb031f67d1e1a12d2a9de05d08398d",
+    "command": "pytest -p platform_entry_delay -p no:cacheprovider -q --tb=short tests/maestro_public/test_runtime.py::test_stop_during_launch_never_advances_to_running_or_replays",
+    "exit": 1
+  },
+  "platformEntryGreen": {
+    "source": "36da1a45d8b1bde9f0fc4bfb236be72854015560",
+    "sameEntryDelaySeconds": 3.2,
+    "passed": 1
+  },
+  "platformRuntimeGreen": {
+    "source": "36da1a45d8b1bde9f0fc4bfb236be72854015560",
+    "command": "pytest -p no:cacheprovider -q --tb=short tests/maestro_public/test_runtime.py",
+    "passed": 22
+  }
+}

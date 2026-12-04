@@ -1,0 +1,219 @@
+{
+  "checks": [
+    {
+      "check": "R_F fresh: no formal claims at launch",
+      "expected": 0,
+      "observed": 0,
+      "pass": true
+    },
+    {
+      "check": "R_F: dev lane available",
+      "expected": true,
+      "observed": true,
+      "pass": true
+    },
+    {
+      "check": "R_F: formal provider enrolled",
+      "expected": true,
+      "observed": true,
+      "pass": true
+    },
+    {
+      "check": "L-01 browser procedure exit",
+      "expected": 0,
+      "observed": 0,
+      "pass": true
+    },
+    {
+      "check": "L-01 poll-and-irq equals the 024 oracle",
+      "expected": {
+        "caseAssessment": "pass",
+        "cleanup": "released",
+        "firmwareVerdict": "pass",
+        "words": [
+          1611489293,
+          1,
+          591751049,
+          8
+        ]
+      },
+      "observed": {
+        "caseAssessment": "pass",
+        "cleanup": "released",
+        "firmwareVerdict": "pass",
+        "words": [
+          1611489293,
+          1,
+          591751049,
+          8
+        ]
+      },
+      "pass": true
+    },
+    {
+      "check": "L-01 irq-disconnected equals the 024 oracle",
+      "expected": {
+        "caseAssessment": "pass",
+        "cleanup": "released",
+        "firmwareVerdict": "fail",
+        "words": [
+          3134193672,
+          0,
+          1,
+          6
+        ]
+      },
+      "observed": {
+        "caseAssessment": "pass",
+        "cleanup": "released",
+        "firmwareVerdict": "fail",
+        "words": [
+          3134193672,
+          0,
+          1,
+          6
+        ]
+      },
+      "pass": true
+    },
+    {
+      "check": "R_F dev kind=run session",
+      "expected": [
+        "run-completed",
+        {
+          "irqCount": 1,
+          "mailboxResult": 591751049,
+          "stage": 8,
+          "verdictWord": 1611489293
+        }
+      ],
+      "observed": [
+        "run-completed",
+        {
+          "irqCount": 1,
+          "mailboxResult": 591751049,
+          "stage": 8,
+          "verdictWord": 1611489293
+        }
+      ],
+      "pass": true
+    },
+    {
+      "check": "L-16b plain Studio usable (projects listed)",
+      "expected": 200,
+      "observed": 200,
+      "pass": true
+    },
+    {
+      "check": "L-16b DX routes absent (GET status)",
+      "expected": 404,
+      "observed": 404,
+      "pass": true
+    },
+    {
+      "check": "L-16b DX routes absent (POST projects)",
+      "expected": true,
+      "observed": true,
+      "pass": true
+    },
+    {
+      "check": "L-16b formal readiness identical under xverse-studio and xverse-studio-dx",
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "RTL_OWNER_RECOVERY_REQUIRED",
+            "message": "The reference installation cannot accept another run now: OWNER_UNAVAILABLE",
+            "reason": "OWNER_UNAVAILABLE",
+            "remediation": "Retain claims and evidence; use explicit host maintenance before another run.",
+            "severity": "error"
+          }
+        ],
+        "dimensions": {
+          "artifacts": "available",
+          "authority": "available",
+          "backend": "available",
+          "capabilities": "compatible",
+          "clocks": "compatible",
+          "evidenceScope": "firmware_rtl_reference",
+          "model": "valid",
+          "observations": "unknown",
+          "ownership": "blocked",
+          "provider": "available",
+          "resources": "blocked",
+          "target": "available"
+        },
+        "status": "blocked"
+      },
+      "observed": {
+        "diagnostics": [
+          {
+            "code": "RTL_OWNER_RECOVERY_REQUIRED",
+            "message": "The reference installation cannot accept another run now: OWNER_UNAVAILABLE",
+            "reason": "OWNER_UNAVAILABLE",
+            "remediation": "Retain claims and evidence; use explicit host maintenance before another run.",
+            "severity": "error"
+          }
+        ],
+        "dimensions": {
+          "artifacts": "available",
+          "authority": "available",
+          "backend": "available",
+          "capabilities": "compatible",
+          "clocks": "compatible",
+          "evidenceScope": "firmware_rtl_reference",
+          "model": "valid",
+          "observations": "unknown",
+          "ownership": "blocked",
+          "provider": "available",
+          "resources": "blocked",
+          "target": "available"
+        },
+        "status": "blocked"
+      },
+      "pass": true
+    },
+    {
+      "check": "L-16b formal readiness fenced (024 rule after formal runs)",
+      "expected": [
+        "blocked",
+        [
+          "RTL_OWNER_RECOVERY_REQUIRED"
+        ]
+      ],
+      "observed": [
+        "blocked",
+        [
+          "RTL_OWNER_RECOVERY_REQUIRED"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "check": "L-16b dev run of the first launch projects from its own root",
+      "expected": [
+        "l-20261202T212102Z-cf0fdd58",
+        "valid",
+        "run-completed"
+      ],
+      "observed": [
+        "l-20261202T212102Z-cf0fdd58",
+        "valid",
+        "run-completed"
+      ],
+      "pass": true
+    },
+    {
+      "check": "L-16b relaunch uses a new runtime root",
+      "expected": true,
+      "observed": true,
+      "pass": true
+    }
+  ],
+  "devRun": "run-f4051743-27db-4d7b-8e6f-84aba3bf2918",
+  "formalRuns": [
+    "run-7256e094-ead3-44e7-83d3-dd8875d38555",
+    "run-f071e270-586d-4173-9055-4256a950b627"
+  ],
+  "pass": true,
+  "procedure": "l01-l16b"
+}

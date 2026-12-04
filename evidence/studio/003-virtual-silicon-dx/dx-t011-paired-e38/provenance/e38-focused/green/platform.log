@@ -1,0 +1,147 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.13, pytest-9.0.2, pluggy-1.7.0 -- <VSDX_ROOT>/worktrees/platform-dx-main-verify/.venv/bin/python
+rootdir: <VSDX_ROOT>/worktrees/platform-dx-main-verify
+configfile: pyproject.toml
+collecting ... collected 68 items
+
+tests/maestro_public/test_runtime.py::test_actual_child_consumes_frozen_edited_inputs_and_argus_retains_identity PASSED [  1%]
+tests/maestro_public/test_runtime.py::test_partial_launch_and_failed_readiness_clean_actual_owned_child[fail_ready] PASSED [  2%]
+tests/maestro_public/test_runtime.py::test_partial_launch_and_failed_readiness_clean_actual_owned_child[fail_after_launch] PASSED [  4%]
+tests/maestro_public/test_runtime.py::test_missing_or_expired_permit_and_stale_configuration_have_zero_dispatch PASSED [  5%]
+tests/maestro_public/test_runtime.py::test_conflicts_and_versions_do_not_dispatch_or_stop_again PASSED [  7%]
+tests/maestro_public/test_runtime.py::test_recovery_reports_unknown_without_replaying_or_signaling PASSED [  8%]
+tests/maestro_public/test_runtime.py::test_unknown_cleanup_does_not_claim_stopped_and_can_never_signal_by_pid PASSED [ 10%]
+tests/maestro_public/test_runtime.py::test_argus_open_failure_prevents_effects PASSED [ 11%]
+tests/maestro_public/test_runtime.py::test_single_root_owner_and_installation_change_fail_before_effects PASSED [ 13%]
+tests/maestro_public/test_runtime.py::test_writer_fsync_failure_after_launch_still_releases_child_and_stays_failed PASSED [ 14%]
+tests/maestro_public/test_runtime.py::test_kernel_handle_acquisition_failure_retains_partial_child_as_unknown PASSED [ 16%]
+tests/maestro_public/test_runtime.py::test_changed_birth_witness_never_sends_a_signal PASSED [ 17%]
+tests/maestro_public/test_runtime.py::test_read_is_inert_and_runtime_observation_detects_actual_exit PASSED [ 19%]
+tests/maestro_public/test_runtime.py::test_permit_expiry_triggers_owned_cleanup_without_a_browser PASSED [ 20%]
+tests/maestro_public/test_runtime.py::test_stop_during_launch_never_advances_to_running_or_replays PASSED [ 22%]
+tests/maestro_public/test_runtime.py::test_root_replacement_keeps_cleanup_and_evidence_in_original_directory PASSED [ 23%]
+tests/maestro_public/test_runtime.py::test_damaged_claim_and_malformed_registry_have_stable_errors PASSED [ 25%]
+tests/maestro_public/test_runtime.py::test_aggregate_cleanup_deadline_retains_unknown_instead_of_false_release PASSED [ 26%]
+tests/maestro_public/test_runtime.py::test_runtime_grant_is_bound_to_actual_root_and_environment PASSED [ 27%]
+tests/maestro_public/test_runtime.py::test_changed_installed_command_is_stale_even_when_provider_code_and_xdl_match PASSED [ 29%]
+tests/maestro_public/test_runtime.py::test_unexpected_host_provider_failure_does_not_expose_private_details PASSED [ 30%]
+tests/maestro_public/test_runtime.py::test_interrupted_start_cleans_original_child_before_propagating PASSED [ 32%]
+tests/maestro_public/test_recovery.py::test_actual_released_predecessor_retirement_preserves_source_and_allows_distinct_new_run PASSED [ 33%]
+tests/maestro_public/test_recovery.py::test_actual_failed_start_and_failed_writer_are_eligible_only_after_compensation[fail_ready] PASSED [ 35%]
+tests/maestro_public/test_recovery.py::test_actual_failed_start_and_failed_writer_are_eligible_only_after_compensation[fail_after_launch] PASSED [ 36%]
+tests/maestro_public/test_recovery.py::test_unknown_cleanup_cannot_be_retired PASSED [ 38%]
+tests/maestro_public/test_recovery.py::test_wrong_or_expired_permit_has_zero_effects[inspection_digest-sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff] PASSED [ 39%]
+tests/maestro_public/test_recovery.py::test_wrong_or_expired_permit_has_zero_effects[host_binding_digest-sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff] PASSED [ 41%]
+tests/maestro_public/test_recovery.py::test_wrong_or_expired_permit_has_zero_effects[runtime_binding_digest-sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff] PASSED [ 42%]
+tests/maestro_public/test_recovery.py::test_wrong_or_expired_permit_has_zero_effects[recovery_binding_digest-sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff] PASSED [ 44%]
+tests/maestro_public/test_recovery.py::test_wrong_or_expired_permit_has_zero_effects[environment_id-another-environment] PASSED [ 45%]
+tests/maestro_public/test_recovery.py::test_wrong_or_expired_permit_has_zero_effects[expires_at-0] PASSED [ 47%]
+tests/maestro_public/test_recovery.py::test_forged_inspection_and_changed_source_fail_before_receipt PASSED [ 48%]
+tests/maestro_public/test_recovery.py::test_changed_evidence_invalidates_retirement_and_start PASSED [ 50%]
+tests/maestro_public/test_recovery.py::test_live_owner_and_busy_operations_do_not_produce_retirement PASSED [ 51%]
+tests/maestro_public/test_recovery.py::test_actual_concurrent_root_owner_cannot_be_opened PASSED [ 52%]
+tests/maestro_public/test_recovery.py::test_unconfigured_recovery_does_not_weaken_default_fence PASSED [ 54%]
+tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[missing-cleanup] PASSED [ 55%]
+tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[unknown-cleanup] PASSED [ 57%]
+tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[wrong-cause] PASSED [ 58%]
+tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[wrong-input] PASSED [ 60%]
+tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[missing-terminal] PASSED [ 61%]
+tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[duplicate-phase] PASSED [ 63%]
+tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[reordered-cleanup] PASSED [ 64%]
+tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[false-stopped] PASSED [ 66%]
+tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[unknown-extension] PASSED [ 67%]
+tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[false-failure] PASSED [ 69%]
+tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[missing-readiness] PASSED [ 70%]
+tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[bad-resources] PASSED [ 72%]
+tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[unexpected-global-phase] PASSED [ 73%]
+tests/maestro_public/test_recovery.py::test_actual_cancel_during_acquisition_keeps_failed_writer_and_explicit_release PASSED [ 75%]
+tests/maestro_public/test_recovery.py::test_interrupted_publication_leaves_no_receipt_and_retry_is_safe PASSED [ 76%]
+tests/maestro_public/test_recovery.py::test_receipt_corruption_cannot_authorize_new_start PASSED [ 77%]
+tests/maestro_public/test_recovery.py::test_declared_installation_change_does_not_reuse_existing_receipt PASSED [ 79%]
+tests/maestro_public/test_recovery.py::test_failed_root_fsync_retry_repeats_durability_step PASSED [ 80%]
+tests/maestro_public/test_recovery.py::test_altered_persisted_grant_is_rejected_even_with_recomputed_receipt_digest PASSED [ 82%]
+tests/maestro_public/test_recovery.py::test_unknown_claim_fields_do_not_become_recovery_authority PASSED [ 83%]
+tests/maestro_public/test_recovery.py::test_actual_cpp_observer_loss_does_not_replace_released_lifecycle_evidence[native0] PASSED [ 85%]
+tests/maestro_public/test_recovery.py::test_invalid_host_grants_cannot_create_a_retirement[changes0] PASSED [ 86%]
+tests/maestro_public/test_recovery.py::test_invalid_host_grants_cannot_create_a_retirement[changes1] PASSED [ 88%]
+tests/maestro_public/test_recovery.py::test_invalid_host_grants_cannot_create_a_retirement[changes2] PASSED [ 89%]
+tests/maestro_public/test_recovery.py::test_invalid_host_grants_cannot_create_a_retirement[changes3] PASSED [ 91%]
+tests/maestro_public/test_recovery.py::test_invalid_host_grants_cannot_create_a_retirement[changes4] PASSED [ 92%]
+tests/maestro_public/test_recovery.py::test_corrupt_or_open_original_source_is_not_eligible[truncated-stream] PASSED [ 94%]
+tests/maestro_public/test_recovery.py::test_corrupt_or_open_original_source_is_not_eligible[open-writer] PASSED [ 95%]
+tests/maestro_public/test_recovery.py::test_source_change_during_publication_is_not_accepted PASSED [ 97%]
+tests/maestro_public/test_recovery.py::test_reader_budget_is_enforced_before_public_reader PASSED [ 98%]
+tests/maestro_public/test_recovery.py::test_deeply_corrupt_receipt_has_a_stable_refusal PASSED [100%]
+
+==================================== PASSES ====================================
+- generated xml file: <VSDX_ROOT>/scratch/dx-t011-paired-r3/focused-e38/green/platform-junit.xml -
+=========================== short test summary info ============================
+PASSED tests/maestro_public/test_runtime.py::test_actual_child_consumes_frozen_edited_inputs_and_argus_retains_identity
+PASSED tests/maestro_public/test_runtime.py::test_partial_launch_and_failed_readiness_clean_actual_owned_child[fail_ready]
+PASSED tests/maestro_public/test_runtime.py::test_partial_launch_and_failed_readiness_clean_actual_owned_child[fail_after_launch]
+PASSED tests/maestro_public/test_runtime.py::test_missing_or_expired_permit_and_stale_configuration_have_zero_dispatch
+PASSED tests/maestro_public/test_runtime.py::test_conflicts_and_versions_do_not_dispatch_or_stop_again
+PASSED tests/maestro_public/test_runtime.py::test_recovery_reports_unknown_without_replaying_or_signaling
+PASSED tests/maestro_public/test_runtime.py::test_unknown_cleanup_does_not_claim_stopped_and_can_never_signal_by_pid
+PASSED tests/maestro_public/test_runtime.py::test_argus_open_failure_prevents_effects
+PASSED tests/maestro_public/test_runtime.py::test_single_root_owner_and_installation_change_fail_before_effects
+PASSED tests/maestro_public/test_runtime.py::test_writer_fsync_failure_after_launch_still_releases_child_and_stays_failed
+PASSED tests/maestro_public/test_runtime.py::test_kernel_handle_acquisition_failure_retains_partial_child_as_unknown
+PASSED tests/maestro_public/test_runtime.py::test_changed_birth_witness_never_sends_a_signal
+PASSED tests/maestro_public/test_runtime.py::test_read_is_inert_and_runtime_observation_detects_actual_exit
+PASSED tests/maestro_public/test_runtime.py::test_permit_expiry_triggers_owned_cleanup_without_a_browser
+PASSED tests/maestro_public/test_runtime.py::test_stop_during_launch_never_advances_to_running_or_replays
+PASSED tests/maestro_public/test_runtime.py::test_root_replacement_keeps_cleanup_and_evidence_in_original_directory
+PASSED tests/maestro_public/test_runtime.py::test_damaged_claim_and_malformed_registry_have_stable_errors
+PASSED tests/maestro_public/test_runtime.py::test_aggregate_cleanup_deadline_retains_unknown_instead_of_false_release
+PASSED tests/maestro_public/test_runtime.py::test_runtime_grant_is_bound_to_actual_root_and_environment
+PASSED tests/maestro_public/test_runtime.py::test_changed_installed_command_is_stale_even_when_provider_code_and_xdl_match
+PASSED tests/maestro_public/test_runtime.py::test_unexpected_host_provider_failure_does_not_expose_private_details
+PASSED tests/maestro_public/test_runtime.py::test_interrupted_start_cleans_original_child_before_propagating
+PASSED tests/maestro_public/test_recovery.py::test_actual_released_predecessor_retirement_preserves_source_and_allows_distinct_new_run
+PASSED tests/maestro_public/test_recovery.py::test_actual_failed_start_and_failed_writer_are_eligible_only_after_compensation[fail_ready]
+PASSED tests/maestro_public/test_recovery.py::test_actual_failed_start_and_failed_writer_are_eligible_only_after_compensation[fail_after_launch]
+PASSED tests/maestro_public/test_recovery.py::test_unknown_cleanup_cannot_be_retired
+PASSED tests/maestro_public/test_recovery.py::test_wrong_or_expired_permit_has_zero_effects[inspection_digest-sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff]
+PASSED tests/maestro_public/test_recovery.py::test_wrong_or_expired_permit_has_zero_effects[host_binding_digest-sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff]
+PASSED tests/maestro_public/test_recovery.py::test_wrong_or_expired_permit_has_zero_effects[runtime_binding_digest-sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff]
+PASSED tests/maestro_public/test_recovery.py::test_wrong_or_expired_permit_has_zero_effects[recovery_binding_digest-sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff]
+PASSED tests/maestro_public/test_recovery.py::test_wrong_or_expired_permit_has_zero_effects[environment_id-another-environment]
+PASSED tests/maestro_public/test_recovery.py::test_wrong_or_expired_permit_has_zero_effects[expires_at-0]
+PASSED tests/maestro_public/test_recovery.py::test_forged_inspection_and_changed_source_fail_before_receipt
+PASSED tests/maestro_public/test_recovery.py::test_changed_evidence_invalidates_retirement_and_start
+PASSED tests/maestro_public/test_recovery.py::test_live_owner_and_busy_operations_do_not_produce_retirement
+PASSED tests/maestro_public/test_recovery.py::test_actual_concurrent_root_owner_cannot_be_opened
+PASSED tests/maestro_public/test_recovery.py::test_unconfigured_recovery_does_not_weaken_default_fence
+PASSED tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[missing-cleanup]
+PASSED tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[unknown-cleanup]
+PASSED tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[wrong-cause]
+PASSED tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[wrong-input]
+PASSED tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[missing-terminal]
+PASSED tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[duplicate-phase]
+PASSED tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[reordered-cleanup]
+PASSED tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[false-stopped]
+PASSED tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[unknown-extension]
+PASSED tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[false-failure]
+PASSED tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[missing-readiness]
+PASSED tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[bad-resources]
+PASSED tests/maestro_public/test_recovery.py::test_structurally_valid_argus_cannot_hide_bad_lifecycle_compensation[unexpected-global-phase]
+PASSED tests/maestro_public/test_recovery.py::test_actual_cancel_during_acquisition_keeps_failed_writer_and_explicit_release
+PASSED tests/maestro_public/test_recovery.py::test_interrupted_publication_leaves_no_receipt_and_retry_is_safe
+PASSED tests/maestro_public/test_recovery.py::test_receipt_corruption_cannot_authorize_new_start
+PASSED tests/maestro_public/test_recovery.py::test_declared_installation_change_does_not_reuse_existing_receipt
+PASSED tests/maestro_public/test_recovery.py::test_failed_root_fsync_retry_repeats_durability_step
+PASSED tests/maestro_public/test_recovery.py::test_altered_persisted_grant_is_rejected_even_with_recomputed_receipt_digest
+PASSED tests/maestro_public/test_recovery.py::test_unknown_claim_fields_do_not_become_recovery_authority
+PASSED tests/maestro_public/test_recovery.py::test_actual_cpp_observer_loss_does_not_replace_released_lifecycle_evidence[native0]
+PASSED tests/maestro_public/test_recovery.py::test_invalid_host_grants_cannot_create_a_retirement[changes0]
+PASSED tests/maestro_public/test_recovery.py::test_invalid_host_grants_cannot_create_a_retirement[changes1]
+PASSED tests/maestro_public/test_recovery.py::test_invalid_host_grants_cannot_create_a_retirement[changes2]
+PASSED tests/maestro_public/test_recovery.py::test_invalid_host_grants_cannot_create_a_retirement[changes3]
+PASSED tests/maestro_public/test_recovery.py::test_invalid_host_grants_cannot_create_a_retirement[changes4]
+PASSED tests/maestro_public/test_recovery.py::test_corrupt_or_open_original_source_is_not_eligible[truncated-stream]
+PASSED tests/maestro_public/test_recovery.py::test_corrupt_or_open_original_source_is_not_eligible[open-writer]
+PASSED tests/maestro_public/test_recovery.py::test_source_change_during_publication_is_not_accepted
+PASSED tests/maestro_public/test_recovery.py::test_reader_budget_is_enforced_before_public_reader
+PASSED tests/maestro_public/test_recovery.py::test_deeply_corrupt_receipt_has_a_stable_refusal
+======================== 68 passed in 111.17s (0:01:51) ========================

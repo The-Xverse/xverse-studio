@@ -1,0 +1,36 @@
+
+> xverse-studio-workspace@0.1.0 test:e2e
+> playwright test -c tests/e2e/playwright.config.ts tests/e2e/developer-session.spec.ts -g UI-01 UI-04
+
+
+Running 1 test using 1 worker
+
+  ✘  1 tests/e2e/developer-session.spec.ts:530:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice (20.6s)
+
+
+  1) tests/e2e/developer-session.spec.ts:530:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 32
+    Received:    38
+
+      684 |     const selectButtons = await panel.getByRole("table", { name: "Developer sessions" }).getByRole("button").all();
+      685 |     expect(selectButtons.length).toBeGreaterThanOrEqual(2); // this test's two sessions: never vacuous
+    > 686 |     for (const button of selectButtons) expect((await button.boundingBox())!.height).toBeLessThanOrEqual(32); // VR6-02 compact
+          |                                                                                      ^
+      687 |     const stateValue = (await fact(panel, "session.state").boundingBox())!; // VR6-03: label and badge share a centre
+      688 |     const stateLabel = (await fact(panel, "session.state").locator("xpath=preceding-sibling::dt").boundingBox())!;
+      689 |     expect(Math.abs(centre(stateLabel) - centre(stateValue))).toBeLessThanOrEqual(2);
+        at <VSDX_ROOT>/worktrees/studio-dx/tests/e2e/developer-session.spec.ts:686:86
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/dx-t011-e2e-mut/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/dx-t011-e2e-mut/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/error-context.md
+
+    Error Context: ../../scratch/tmp/dx-t011-e2e-mut/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/error-context.md
+
+  1 failed
+    tests/e2e/developer-session.spec.ts:530:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice 

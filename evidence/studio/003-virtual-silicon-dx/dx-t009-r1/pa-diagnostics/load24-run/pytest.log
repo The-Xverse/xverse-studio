@@ -1,0 +1,186 @@
+EEEEEEEE                                                                 [100%]
+==================================== ERRORS ====================================
+___________ ERROR at setup of test_pa01_unhalted_baselines_are_equal ___________
+
+launcher = <dx_native.Launcher object at 0x7275229374d0>
+fw = {'firmware-probe': b'\x7fELF\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00(\x00\x01\x00\x00\x00e\x00\x00\x00...\x00\x00\x00\x00\x8d\x83\x00\x00\xaf\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00', ...}
+
+    @pytest.fixture(scope="module")
+    def baselines(launcher, fw):
+        values = {}
+        for name in ("firmware-probe", "firmware-probe-live-irq"):
+            words = []
+            for _index in range(2):
+                run_id, _p = launcher.session(fw[name], N.RUN)
+                final = launcher.wait_terminal(run_id, timeout=90)
+>               assert final["stopReason"] == "run-completed", final
+E               AssertionError: {'assessment': {'caseAssessment': 'not_assessed', 'firmwareVerdict': 'not_assessed'}, 'cleanup': 'released', 'debug': ......}, 'evidence': {'integrity': 'valid', 'sourceId': 'dx-4313c70fb700be1d53cb6d75e04c93f5', 'status': 'complete'}, ...}
+E               assert 'startup-timeout' == 'run-completed'
+E                 
+E                 - run-completed
+E                 + startup-timeout
+
+tests/integration/test_dx_pause_native.py:52: AssertionError
+___ ERROR at setup of test_pa02_pa03_breakpoint_halt_and_halt_across_the_irq ___
+
+launcher = <dx_native.Launcher object at 0x7275229374d0>
+fw = {'firmware-probe': b'\x7fELF\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00(\x00\x01\x00\x00\x00e\x00\x00\x00...\x00\x00\x00\x00\x8d\x83\x00\x00\xaf\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00', ...}
+
+    @pytest.fixture(scope="module")
+    def baselines(launcher, fw):
+        values = {}
+        for name in ("firmware-probe", "firmware-probe-live-irq"):
+            words = []
+            for _index in range(2):
+                run_id, _p = launcher.session(fw[name], N.RUN)
+                final = launcher.wait_terminal(run_id, timeout=90)
+>               assert final["stopReason"] == "run-completed", final
+E               AssertionError: {'assessment': {'caseAssessment': 'not_assessed', 'firmwareVerdict': 'not_assessed'}, 'cleanup': 'released', 'debug': ......}, 'evidence': {'integrity': 'valid', 'sourceId': 'dx-4313c70fb700be1d53cb6d75e04c93f5', 'status': 'complete'}, ...}
+E               assert 'startup-timeout' == 'run-completed'
+E                 
+E                 - run-completed
+E                 + startup-timeout
+
+tests/integration/test_dx_pause_native.py:52: AssertionError
+_____ ERROR at setup of test_pa04_opted_in_debugger_reads_advance_the_rtl ______
+
+launcher = <dx_native.Launcher object at 0x7275229374d0>
+fw = {'firmware-probe': b'\x7fELF\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00(\x00\x01\x00\x00\x00e\x00\x00\x00...\x00\x00\x00\x00\x8d\x83\x00\x00\xaf\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00', ...}
+
+    @pytest.fixture(scope="module")
+    def baselines(launcher, fw):
+        values = {}
+        for name in ("firmware-probe", "firmware-probe-live-irq"):
+            words = []
+            for _index in range(2):
+                run_id, _p = launcher.session(fw[name], N.RUN)
+                final = launcher.wait_terminal(run_id, timeout=90)
+>               assert final["stopReason"] == "run-completed", final
+E               AssertionError: {'assessment': {'caseAssessment': 'not_assessed', 'firmwareVerdict': 'not_assessed'}, 'cleanup': 'released', 'debug': ......}, 'evidence': {'integrity': 'valid', 'sourceId': 'dx-4313c70fb700be1d53cb6d75e04c93f5', 'status': 'complete'}, ...}
+E               assert 'startup-timeout' == 'run-completed'
+E                 
+E                 - run-completed
+E                 + startup-timeout
+
+tests/integration/test_dx_pause_native.py:52: AssertionError
+__________________ ERROR at setup of test_pa05_clocking_model __________________
+
+launcher = <dx_native.Launcher object at 0x7275229374d0>
+fw = {'firmware-probe': b'\x7fELF\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00(\x00\x01\x00\x00\x00e\x00\x00\x00...\x00\x00\x00\x00\x8d\x83\x00\x00\xaf\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00', ...}
+
+    @pytest.fixture(scope="module")
+    def baselines(launcher, fw):
+        values = {}
+        for name in ("firmware-probe", "firmware-probe-live-irq"):
+            words = []
+            for _index in range(2):
+                run_id, _p = launcher.session(fw[name], N.RUN)
+                final = launcher.wait_terminal(run_id, timeout=90)
+>               assert final["stopReason"] == "run-completed", final
+E               AssertionError: {'assessment': {'caseAssessment': 'not_assessed', 'firmwareVerdict': 'not_assessed'}, 'cleanup': 'released', 'debug': ......}, 'evidence': {'integrity': 'valid', 'sourceId': 'dx-4313c70fb700be1d53cb6d75e04c93f5', 'status': 'complete'}, ...}
+E               assert 'startup-timeout' == 'run-completed'
+E                 
+E                 - run-completed
+E                 + startup-timeout
+
+tests/integration/test_dx_pause_native.py:52: AssertionError
+___________ ERROR at setup of test_pa06_instruction_step_across_mmio ___________
+
+launcher = <dx_native.Launcher object at 0x7275229374d0>
+fw = {'firmware-probe': b'\x7fELF\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00(\x00\x01\x00\x00\x00e\x00\x00\x00...\x00\x00\x00\x00\x8d\x83\x00\x00\xaf\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00', ...}
+
+    @pytest.fixture(scope="module")
+    def baselines(launcher, fw):
+        values = {}
+        for name in ("firmware-probe", "firmware-probe-live-irq"):
+            words = []
+            for _index in range(2):
+                run_id, _p = launcher.session(fw[name], N.RUN)
+                final = launcher.wait_terminal(run_id, timeout=90)
+>               assert final["stopReason"] == "run-completed", final
+E               AssertionError: {'assessment': {'caseAssessment': 'not_assessed', 'firmwareVerdict': 'not_assessed'}, 'cleanup': 'released', 'debug': ......}, 'evidence': {'integrity': 'valid', 'sourceId': 'dx-4313c70fb700be1d53cb6d75e04c93f5', 'status': 'complete'}, ...}
+E               assert 'startup-timeout' == 'run-completed'
+E                 
+E                 - run-completed
+E                 + startup-timeout
+
+tests/integration/test_dx_pause_native.py:52: AssertionError
+_____________ ERROR at setup of test_pa07_halt_with_a_pending_irq ______________
+
+launcher = <dx_native.Launcher object at 0x7275229374d0>
+fw = {'firmware-probe': b'\x7fELF\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00(\x00\x01\x00\x00\x00e\x00\x00\x00...\x00\x00\x00\x00\x8d\x83\x00\x00\xaf\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00', ...}
+
+    @pytest.fixture(scope="module")
+    def baselines(launcher, fw):
+        values = {}
+        for name in ("firmware-probe", "firmware-probe-live-irq"):
+            words = []
+            for _index in range(2):
+                run_id, _p = launcher.session(fw[name], N.RUN)
+                final = launcher.wait_terminal(run_id, timeout=90)
+>               assert final["stopReason"] == "run-completed", final
+E               AssertionError: {'assessment': {'caseAssessment': 'not_assessed', 'firmwareVerdict': 'not_assessed'}, 'cleanup': 'released', 'debug': ......}, 'evidence': {'integrity': 'valid', 'sourceId': 'dx-4313c70fb700be1d53cb6d75e04c93f5', 'status': 'complete'}, ...}
+E               assert 'startup-timeout' == 'run-completed'
+E                 
+E                 - run-completed
+E                 + startup-timeout
+
+tests/integration/test_dx_pause_native.py:52: AssertionError
+_________ ERROR at setup of test_pa08_step_with_an_enabled_pending_irq _________
+
+launcher = <dx_native.Launcher object at 0x7275229374d0>
+fw = {'firmware-probe': b'\x7fELF\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00(\x00\x01\x00\x00\x00e\x00\x00\x00...\x00\x00\x00\x00\x8d\x83\x00\x00\xaf\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00', ...}
+
+    @pytest.fixture(scope="module")
+    def baselines(launcher, fw):
+        values = {}
+        for name in ("firmware-probe", "firmware-probe-live-irq"):
+            words = []
+            for _index in range(2):
+                run_id, _p = launcher.session(fw[name], N.RUN)
+                final = launcher.wait_terminal(run_id, timeout=90)
+>               assert final["stopReason"] == "run-completed", final
+E               AssertionError: {'assessment': {'caseAssessment': 'not_assessed', 'firmwareVerdict': 'not_assessed'}, 'cleanup': 'released', 'debug': ......}, 'evidence': {'integrity': 'valid', 'sourceId': 'dx-4313c70fb700be1d53cb6d75e04c93f5', 'status': 'complete'}, ...}
+E               assert 'startup-timeout' == 'run-completed'
+E                 
+E                 - run-completed
+E                 + startup-timeout
+
+tests/integration/test_dx_pause_native.py:52: AssertionError
+______ ERROR at setup of test_pa09_no_partial_apb_transfer_is_observable _______
+
+launcher = <dx_native.Launcher object at 0x7275229374d0>
+fw = {'firmware-probe': b'\x7fELF\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00(\x00\x01\x00\x00\x00e\x00\x00\x00...\x00\x00\x00\x00\x8d\x83\x00\x00\xaf\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00', ...}
+
+    @pytest.fixture(scope="module")
+    def baselines(launcher, fw):
+        values = {}
+        for name in ("firmware-probe", "firmware-probe-live-irq"):
+            words = []
+            for _index in range(2):
+                run_id, _p = launcher.session(fw[name], N.RUN)
+                final = launcher.wait_terminal(run_id, timeout=90)
+>               assert final["stopReason"] == "run-completed", final
+E               AssertionError: {'assessment': {'caseAssessment': 'not_assessed', 'firmwareVerdict': 'not_assessed'}, 'cleanup': 'released', 'debug': ......}, 'evidence': {'integrity': 'valid', 'sourceId': 'dx-4313c70fb700be1d53cb6d75e04c93f5', 'status': 'complete'}, ...}
+E               assert 'startup-timeout' == 'run-completed'
+E                 
+E                 - run-completed
+E                 + startup-timeout
+
+tests/integration/test_dx_pause_native.py:52: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <VSDX_ROOT>/worktrees/studio-dx/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR tests/integration/test_dx_pause_native.py::test_pa01_unhalted_baselines_are_equal
+ERROR tests/integration/test_dx_pause_native.py::test_pa02_pa03_breakpoint_halt_and_halt_across_the_irq
+ERROR tests/integration/test_dx_pause_native.py::test_pa04_opted_in_debugger_reads_advance_the_rtl
+ERROR tests/integration/test_dx_pause_native.py::test_pa05_clocking_model - A...
+ERROR tests/integration/test_dx_pause_native.py::test_pa06_instruction_step_across_mmio
+ERROR tests/integration/test_dx_pause_native.py::test_pa07_halt_with_a_pending_irq
+ERROR tests/integration/test_dx_pause_native.py::test_pa08_step_with_an_enabled_pending_irq
+ERROR tests/integration/test_dx_pause_native.py::test_pa09_no_partial_apb_transfer_is_observable
+1 warning, 8 errors in 36.93s

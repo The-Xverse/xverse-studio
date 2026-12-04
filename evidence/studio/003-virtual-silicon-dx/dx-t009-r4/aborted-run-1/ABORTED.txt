@@ -1,0 +1,6 @@
+aborted counted run 1 (DX-T009 r4), started 2026-12-01T08:36:43Z
+reason: its reservation kill check (run/reservation-check.txt) failed in the normal case (marker-created=no: the stand-in released the marker before the check polled it); a check design race, fixed before the repeat
+stop: SIGTERM to the run's shell at 2026-12-01T08:37:13Z; the shell was blocked in a command substitution (PA attempt 1), so the trap did not run until the attempt subshell was also sent SIGTERM at about 08:38:25Z; the trap then stopped only the sampler (its record: abort-record.txt) and released the marker at 08:38:27Z
+survivors after the trap (names, from ps; outside the run's tree because the killed subshell's children were re-parented): arm-none-eabi-g bwrap bwrap python python python3 renode timeout 
+stopped by hand: SIGTERM 08:38:37Z, SIGKILL of the rest 08:38:47Z; afterwards 0 such processes and hostcheck quiet (08:38:48Z)
+fix: commands.sh runs each part in the background and waits for it in the main shell (a trap interrupts the wait), with no command substitution around running parts

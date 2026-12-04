@@ -1,0 +1,14 @@
+tree scanned: Studio 22403ea3 (the merged DX branch before the DX-T010 edits; X9R5-01 predecessor), in a shared clone under scratch
+scanner: test_dx_cli.gdb_launch_sites from the DX-T010 working tree, applied to that tree
+command: python -c 'import test_dx_cli as T; print(T.gdb_launch_sites(<clone>))' (sys.path tests, tests/contract)
+{'file': 'services/studio-api/src/xverse_studio_dx/cli/ide.py', 'line': 36, 'setsRemoteTimeout': True}
+{'file': 'services/studio-api/src/xverse_studio_dx/cli/main.py', 'line': 1941, 'setsRemoteTimeout': True}
+{'file': 'tests/contract/test_dx_cli.py', 'line': 1128, 'setsRemoteTimeout': False}
+{'file': 'tests/contract/test_dx_ide_templates.py', 'line': 431, 'setsRemoteTimeout': True}
+{'file': 'tests/dx_native.py', 'line': 358, 'setsRemoteTimeout': False}
+{'file': 'tests/dx_native.py', 'line': 393, 'setsRemoteTimeout': False}
+{'file': 'tests/e2e/developer-session.spec.ts', 'line': 495, 'setsRemoteTimeout': False}
+{'file': 'tests/integration/test_dx_session_native.py', 'line': 388, 'setsRemoteTimeout': False}
+missing remotetimeout: ['tests/contract/test_dx_cli.py:1128', 'tests/dx_native.py:358', 'tests/dx_native.py:393', 'tests/e2e/developer-session.spec.ts:495', 'tests/integration/test_dx_session_native.py:388']
+test verdict on this tree: FAIL
+note: dx_native.py:393 (GdbMi) set remotetimeout through a variable assigned on the line before its Popen; the scanner requires the setting inside the launch statement, so DX-T010 passes remotetimeout_args() inline there (no behaviour change for GdbMi). The other four sites had no remotetimeout (the X9R5-01 finding).

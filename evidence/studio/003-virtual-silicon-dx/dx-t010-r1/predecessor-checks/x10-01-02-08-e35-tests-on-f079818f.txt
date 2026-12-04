@@ -1,0 +1,18 @@
+predecessor check (X10-01, X10-02, X10-08): the E-35 tests of the r1 test_dx_junit.py against the f079818f CLI (main.py, junit.py, client.py of f079818f restored for this check only)
+command: .venv/bin/python -m pytest -p no:cacheprovider -q -rf tests/contract/test_dx_junit.py -k e35
+exit=1
+restored:  3 files changed, 122 insertions(+), 53 deletions(-)
+--- pytest summary ---
+note: the 90 s timeout test passes on f079818f: that path already wrote the file (row 2 DX_TEST_INCOMPLETE); the review listed it as untested, not as broken. The other nine E-35 tests fail on f079818f.
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/contract/test_dx_junit.py::test_e35_run_read_error_is_reported_as_row_2_and_the_file_is_written
+FAILED tests/contract/test_dx_junit.py::test_e35_authentication_failure_on_start_or_result_still_writes_the_file[start-skipped-NOT_RUN: DX_AUTH_FAILED]
+FAILED tests/contract/test_dx_junit.py::test_e35_authentication_failure_on_start_or_result_still_writes_the_file[result-error-HARDWARE_RESULT_401]
+FAILED tests/contract/test_dx_junit.py::test_e35_unwritable_output_path_starts_nothing[missing-directory]
+FAILED tests/contract/test_dx_junit.py::test_e35_unwritable_output_path_starts_nothing[read-only-directory]
+FAILED tests/contract/test_dx_junit.py::test_e35_cancellation_during_a_case_restores_the_leaves_and_writes_the_file[poll-and-irq]
+FAILED tests/contract/test_dx_junit.py::test_e35_cancellation_during_a_case_restores_the_leaves_and_writes_the_file[irq-disconnected]
+FAILED tests/contract/test_dx_junit.py::test_e35_result_of_another_case_is_a_mismatch
+FAILED tests/contract/test_dx_junit.py::test_e35_hostile_text_keeps_the_xml_valid_and_bounded
+9 failed, 1 passed, 20 deselected, 1 warning in 102.11s (0:01:42)

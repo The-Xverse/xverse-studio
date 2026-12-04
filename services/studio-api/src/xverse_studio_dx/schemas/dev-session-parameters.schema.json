@@ -1,0 +1,428 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xverse.io/contracts/dx/1.0/dev-session-parameters.schema.json",
+  "title": "xverse dev session parameters (io.xverse.experiment scenario-intent parameters of a developer project)",
+  "description": "Closed value of extensions[\"io.xverse.experiment\"].parameters in the Scenario of a developer project (contracts/dev-xdl.md). Each item is a valid io.xverse.experiment 0.1 parameter; this schema additionally fixes the exact set, order (by id), types, units and ranges. Enforced by the Studio finite mapper (Studio copy SDX/schemas/dev-session-parameters.schema.json). The registered experiment-lite profile is reused so that no new XDL profile is registered (design.md D-DX20).",
+  "oneOf": [
+    {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "prefixItems": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "valueType",
+            "value",
+            "unitSemantics",
+            "mutability"
+          ],
+          "properties": {
+            "id": {
+              "const": "dx-contract-ref"
+            },
+            "valueType": {
+              "const": "string"
+            },
+            "value": {
+              "const": "urn:xverse:verification:m55-apb3-reference:v1"
+            },
+            "unitSemantics": {
+              "const": "none"
+            },
+            "mutability": {
+              "const": "configuration"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "valueType",
+            "value",
+            "unitSemantics",
+            "mutability"
+          ],
+          "properties": {
+            "id": {
+              "const": "dx-irq-connected"
+            },
+            "valueType": {
+              "const": "boolean"
+            },
+            "value": {
+              "type": "boolean"
+            },
+            "unitSemantics": {
+              "const": "boolean"
+            },
+            "mutability": {
+              "const": "configuration"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "valueType",
+            "value",
+            "unitSemantics",
+            "mutability"
+          ],
+          "properties": {
+            "id": {
+              "const": "dx-lane"
+            },
+            "valueType": {
+              "const": "string"
+            },
+            "value": {
+              "const": "developer"
+            },
+            "unitSemantics": {
+              "const": "none"
+            },
+            "mutability": {
+              "const": "configuration"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "valueType",
+            "value",
+            "unitSemantics",
+            "mutability"
+          ],
+          "properties": {
+            "id": {
+              "const": "dx-session-kind"
+            },
+            "valueType": {
+              "const": "string"
+            },
+            "value": {
+              "const": "run"
+            },
+            "unitSemantics": {
+              "const": "none"
+            },
+            "mutability": {
+              "const": "configuration"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "valueType",
+            "value",
+            "unitSemantics",
+            "mutability"
+          ],
+          "properties": {
+            "id": {
+              "const": "dx-virtual-duration-ns"
+            },
+            "valueType": {
+              "const": "integer"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 1000000,
+              "maximum": 1000000000
+            },
+            "unitSemantics": {
+              "const": "nanoseconds"
+            },
+            "mutability": {
+              "const": "configuration"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "valueType",
+            "value",
+            "unitSemantics",
+            "mutability"
+          ],
+          "properties": {
+            "id": {
+              "const": "dx-wall-timeout-seconds"
+            },
+            "valueType": {
+              "const": "integer"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 300
+            },
+            "unitSemantics": {
+              "const": "seconds"
+            },
+            "mutability": {
+              "const": "configuration"
+            }
+          }
+        }
+      ],
+      "items": false
+    },
+    {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "prefixItems": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "valueType",
+            "value",
+            "unitSemantics",
+            "mutability"
+          ],
+          "properties": {
+            "id": {
+              "const": "dx-attach-timeout-seconds"
+            },
+            "valueType": {
+              "const": "integer"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 600
+            },
+            "unitSemantics": {
+              "const": "seconds"
+            },
+            "mutability": {
+              "const": "configuration"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "valueType",
+            "value",
+            "unitSemantics",
+            "mutability"
+          ],
+          "properties": {
+            "id": {
+              "const": "dx-contract-ref"
+            },
+            "valueType": {
+              "const": "string"
+            },
+            "value": {
+              "const": "urn:xverse:verification:m55-apb3-reference:v1"
+            },
+            "unitSemantics": {
+              "const": "none"
+            },
+            "mutability": {
+              "const": "configuration"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "valueType",
+            "value",
+            "unitSemantics",
+            "mutability"
+          ],
+          "properties": {
+            "id": {
+              "const": "dx-irq-connected"
+            },
+            "valueType": {
+              "const": "boolean"
+            },
+            "value": {
+              "type": "boolean"
+            },
+            "unitSemantics": {
+              "const": "boolean"
+            },
+            "mutability": {
+              "const": "configuration"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "valueType",
+            "value",
+            "unitSemantics",
+            "mutability"
+          ],
+          "properties": {
+            "id": {
+              "const": "dx-lane"
+            },
+            "valueType": {
+              "const": "string"
+            },
+            "value": {
+              "const": "developer"
+            },
+            "unitSemantics": {
+              "const": "none"
+            },
+            "mutability": {
+              "const": "configuration"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "valueType",
+            "value",
+            "unitSemantics",
+            "mutability"
+          ],
+          "properties": {
+            "id": {
+              "const": "dx-lease-seconds"
+            },
+            "valueType": {
+              "const": "integer"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 3540
+            },
+            "unitSemantics": {
+              "const": "seconds"
+            },
+            "mutability": {
+              "const": "configuration"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "valueType",
+            "value",
+            "unitSemantics",
+            "mutability"
+          ],
+          "properties": {
+            "id": {
+              "const": "dx-mmio-debugger-reads"
+            },
+            "valueType": {
+              "const": "string"
+            },
+            "value": {
+              "enum": [
+                "refuse",
+                "allow"
+              ]
+            },
+            "unitSemantics": {
+              "const": "none"
+            },
+            "mutability": {
+              "const": "configuration"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "valueType",
+            "value",
+            "unitSemantics",
+            "mutability"
+          ],
+          "properties": {
+            "id": {
+              "const": "dx-session-kind"
+            },
+            "valueType": {
+              "const": "string"
+            },
+            "value": {
+              "const": "debug"
+            },
+            "unitSemantics": {
+              "const": "none"
+            },
+            "mutability": {
+              "const": "configuration"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "valueType",
+            "value",
+            "unitSemantics",
+            "mutability"
+          ],
+          "properties": {
+            "id": {
+              "const": "dx-workspace-key"
+            },
+            "valueType": {
+              "const": "string"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^w-[0-9a-f]{16}$"
+            },
+            "unitSemantics": {
+              "const": "none"
+            },
+            "mutability": {
+              "const": "configuration"
+            }
+          }
+        }
+      ],
+      "items": false
+    }
+  ]
+}

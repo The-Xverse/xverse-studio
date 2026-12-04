@@ -1,0 +1,55 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.13, pytest-9.0.2, pluggy-1.7.0 -- $VSDX_ROOT/worktrees/studio-dx/.venv/bin/python
+rootdir: $VSDX_ROOT/worktrees/studio-dx
+configfile: pyproject.toml
+collecting ... collected 19 items
+
+tests/contract/test_dx_roots.py::test_rr01_two_launches_two_roots_without_retirement PASSED [  5%]
+tests/contract/test_dx_roots.py::test_rr02_the_live_root_is_locked PASSED [ 10%]
+tests/contract/test_dx_roots.py::test_rr03_full_root_refuses_dispatch_with_the_restart_remedy PASSED [ 15%]
+tests/contract/test_dx_roots.py::test_rr04_plan_classifies_every_root PASSED [ 21%]
+tests/contract/test_dx_roots.py::test_rr05_apply_removes_removable_roots_and_records_them PASSED [ 26%]
+tests/contract/test_dx_roots.py::test_rr06_apply_after_a_new_root_is_stale PASSED [ 31%]
+tests/contract/test_dx_roots.py::test_rr07_prune_while_studio_runs_on_the_root PASSED [ 36%]
+tests/contract/test_dx_roots.py::test_rr08_projection_of_a_run_whose_root_was_pruned PASSED [ 42%]
+tests/contract/test_dx_roots.py::test_rr09_symlink_inside_a_pruned_root_is_removed_not_followed PASSED [ 47%]
+tests/contract/test_dx_roots.py::test_rr10_interrupted_apply_leftover_is_removed_by_the_next_apply PASSED [ 52%]
+tests/contract/test_dx_roots.py::test_rr11_settlement_plan PASSED        [ 57%]
+tests/contract/test_dx_roots.py::test_rr12_settlement_apply_frees_the_active_slot PASSED [ 63%]
+tests/contract/test_dx_roots.py::test_rr13_settlement_refusals PASSED    [ 68%]
+tests/contract/test_dx_roots.py::test_r1_x6_09_unreadable_pruned_history_refuses_the_apply_and_is_kept PASSED [ 73%]
+tests/contract/test_dx_roots.py::test_r1_x6_09_symlinked_leftover_and_unreadable_store_exit_4_without_traceback PASSED [ 78%]
+tests/contract/test_dx_roots.py::test_r1_x6_06_reclaim_refuses_a_lock_file_replaced_before_flock PASSED [ 84%]
+tests/contract/test_dx_roots.py::test_r1_x6_07_staging_check_resolves_symlinks PASSED [ 89%]
+tests/contract/test_dx_roots.py::test_r1_x6_10_integrity_requires_equal_artifact_sets_and_fixed_member_names PASSED [ 94%]
+tests/contract/test_dx_roots.py::test_r2_x6r2_02_failed_history_write_reports_the_removals PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  $VSDX_ROOT/worktrees/studio-dx/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+- generated xml file: $VSDX_ROOT/scratch/dx-t007-run/rerun-rr/junit.xml -
+=========================== short test summary info ============================
+PASSED tests/contract/test_dx_roots.py::test_rr01_two_launches_two_roots_without_retirement
+PASSED tests/contract/test_dx_roots.py::test_rr02_the_live_root_is_locked
+PASSED tests/contract/test_dx_roots.py::test_rr03_full_root_refuses_dispatch_with_the_restart_remedy
+PASSED tests/contract/test_dx_roots.py::test_rr04_plan_classifies_every_root
+PASSED tests/contract/test_dx_roots.py::test_rr05_apply_removes_removable_roots_and_records_them
+PASSED tests/contract/test_dx_roots.py::test_rr06_apply_after_a_new_root_is_stale
+PASSED tests/contract/test_dx_roots.py::test_rr07_prune_while_studio_runs_on_the_root
+PASSED tests/contract/test_dx_roots.py::test_rr08_projection_of_a_run_whose_root_was_pruned
+PASSED tests/contract/test_dx_roots.py::test_rr09_symlink_inside_a_pruned_root_is_removed_not_followed
+PASSED tests/contract/test_dx_roots.py::test_rr10_interrupted_apply_leftover_is_removed_by_the_next_apply
+PASSED tests/contract/test_dx_roots.py::test_rr11_settlement_plan
+PASSED tests/contract/test_dx_roots.py::test_rr12_settlement_apply_frees_the_active_slot
+PASSED tests/contract/test_dx_roots.py::test_rr13_settlement_refusals
+PASSED tests/contract/test_dx_roots.py::test_r1_x6_09_unreadable_pruned_history_refuses_the_apply_and_is_kept
+PASSED tests/contract/test_dx_roots.py::test_r1_x6_09_symlinked_leftover_and_unreadable_store_exit_4_without_traceback
+PASSED tests/contract/test_dx_roots.py::test_r1_x6_06_reclaim_refuses_a_lock_file_replaced_before_flock
+PASSED tests/contract/test_dx_roots.py::test_r1_x6_07_staging_check_resolves_symlinks
+PASSED tests/contract/test_dx_roots.py::test_r1_x6_10_integrity_requires_equal_artifact_sets_and_fixed_member_names
+PASSED tests/contract/test_dx_roots.py::test_r2_x6r2_02_failed_history_write_reports_the_removals
+======================== 19 passed, 1 warning in 48.94s ========================

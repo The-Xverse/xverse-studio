@@ -10,10 +10,10 @@ import time
 import psutil
 from xverse.maestro.execution import ExecutionInputError, PhaseReceipt
 
-from xverse_studio.storage.core import canonical, digest
+from xverse_studio.storage.core import canonical
 from .installation import InstallationError, container_fact, verify
 from .preparation import AutoverseInputs
-from .worker import Cancelled
+from .worker import Cancelled, require_owned_process
 
 
 class AutoverseExecution(AutoverseInputs):
@@ -41,10 +41,8 @@ class AutoverseExecution(AutoverseInputs):
         if record["process"].poll() is not None:
             return "exited"
         try:
-            owner = psutil.Process(record["pid"])
-            if owner.create_time() != record["createTime"] or digest(owner.cmdline()) != record["argvDigest"]:
-                return "unknown"
-        except psutil.Error:
+            require_owned_process(record)
+        except (psutil.Error, InstallationError):
             return "unknown"
         return "running"
 

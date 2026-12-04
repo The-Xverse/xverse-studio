@@ -1,0 +1,36 @@
+tree: studio-dx 22403ea3d5dd5bcf495fdedcc1e3dc481c1ab817 + uncommitted DX-T010 edits (VR5, X9R5-01, step 0); HDK 1.1.0; not counted
+> @xverse/studio-web@0.1.0 typecheck
+> tsc --noEmit
+
+typecheck exit=0
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.71s
+build exit=0
+
+    Expected: <= 2
+    Received:    8
+
+      644 |       const badgeBox = await row.locator(".badge").first().boundingBox();
+      645 |       const selectBox = await row.getByRole("button").boundingBox();
+    > 646 |       expect(Math.abs((badgeBox!.y + badgeBox!.height / 2) - (selectBox!.y + selectBox!.height / 2))).toBeLessThanOrEqual(2);
+          |                                                                                                       ^
+      647 |     }
+      648 |     // VR5-02: the hint sits directly under the session heading row (at most 10 px between them).
+      649 |     const headingBox = await panel.locator(".dx-session .section-heading").boundingBox();
+        at <VSDX_ROOT>/worktrees/studio-dx/tests/e2e/developer-session.spec.ts:646:103
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/dx-t010-browser/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/dx-t010-browser/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/error-context.md
+
+    Error Context: ../../scratch/tmp/dx-t010-browser/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/error-context.md
+
+  1 failed
+    tests/e2e/developer-session.spec.ts:515:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice 
+  6 did not run
+  15 passed (3.0m)
+e2e exit=1
+note: this trial ran the first VR5-01 rule (.dx-panel .button, specificity 0,2,0), which loses to style.css's .panel .button (equal specificity, later in the cascade); the new Select-button geometry assertion found the remaining 8 px offset. Fixed with .panel.dx-panel .button (0,3,0).

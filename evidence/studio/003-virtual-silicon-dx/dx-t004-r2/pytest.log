@@ -1,0 +1,459 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.13, pytest-9.0.2, pluggy-1.7.0 -- $VSDX_ROOT/worktrees/studio-dx/.venv/bin/python
+rootdir: $VSDX_ROOT/worktrees/studio-dx
+configfile: pyproject.toml
+collecting ... collected 163 items
+
+tests/contract/test_dx_launcher.py::test_la01_every_dx_option_error_message_is_verbatim PASSED [  0%]
+tests/contract/test_dx_launcher.py::test_la10_abbreviations_are_refused_before_studio_runs[--data---data-dir] PASSED [  1%]
+tests/contract/test_dx_launcher.py::test_la10_abbreviations_are_refused_before_studio_runs[--po---port] PASSED [  1%]
+tests/contract/test_dx_launcher.py::test_la10_abbreviations_are_refused_before_studio_runs[--local---local-client, --local-client-dir] PASSED [  2%]
+tests/contract/test_dx_launcher.py::test_la10_abbreviations_are_refused_before_studio_runs[--dx-hdk-t---dx-hdk-trust] PASSED [  3%]
+tests/contract/test_dx_launcher.py::test_la10_abbreviations_are_refused_before_studio_runs[--formal-d---formal-disposable-root] PASSED [  3%]
+tests/contract/test_dx_launcher.py::test_la10_no_dx_option_is_a_prefix_of_a_studio_option_and_vice_versa PASSED [  4%]
+tests/contract/test_dx_launcher.py::test_la02_without_dev_options_providers_and_capability_digest_equal[False] PASSED [  4%]
+tests/contract/test_dx_launcher.py::test_la02_without_dev_options_providers_and_capability_digest_equal[True] PASSED [  5%]
+tests/contract/test_dx_launcher.py::test_la03_dev_only_launch_and_broken_hdk PASSED [  6%]
+tests/contract/test_dx_launcher.py::test_la04_stdout_identical_and_dx_lines_only_on_stderr PASSED [  6%]
+tests/contract/test_dx_launcher.py::test_la05_backup_full_with_dev_options_is_refused PASSED [  7%]
+tests/contract/test_dx_launcher.py::test_la06_backup_full_alone_is_a_pure_pass_through PASSED [  7%]
+tests/contract/test_dx_launcher.py::test_la07_sighup_is_a_graceful_exit PASSED [  8%]
+tests/contract/test_dx_launcher.py::test_la08_double_ctrl_c PASSED       [  9%]
+tests/contract/test_dx_launcher.py::test_la09_sigterm_with_an_open_event_stream PASSED [  9%]
+tests/contract/test_dx_launcher.py::test_la12_dx_options_are_consumed_in_both_spellings PASSED [ 10%]
+tests/contract/test_dx_launcher.py::test_la12_credential_base_url_uses_studios_resolved_port[port0] PASSED [ 11%]
+tests/contract/test_dx_launcher.py::test_la12_credential_base_url_uses_studios_resolved_port[port1] PASSED [ 11%]
+tests/contract/test_dx_launcher.py::test_la13_disposable_designation_on_a_root_with_formal_claims PASSED [ 12%]
+tests/contract/test_dx_launcher.py::test_r2_x401_closed_terminal_after_create_app_still_closes PASSED [ 12%]
+tests/contract/test_dx_launcher.py::test_r2_x401_exception_in_install_dx_releases_the_runtime_root PASSED [ 13%]
+tests/contract/test_dx_launcher.py::test_r2_x401_signal_before_serving_prevents_serving_and_closes[15-0] PASSED [ 14%]
+tests/contract/test_dx_launcher.py::test_r2_x401_signal_before_serving_prevents_serving_and_closes[1-0] PASSED [ 14%]
+tests/contract/test_dx_launcher.py::test_r2_x401_signal_before_serving_prevents_serving_and_closes[2-130] PASSED [ 15%]
+tests/contract/test_dx_launcher.py::test_r2_x402_signal_during_dx_close_is_deferred[15] PASSED [ 15%]
+tests/contract/test_dx_launcher.py::test_r2_x402_signal_during_dx_close_is_deferred[1] PASSED [ 16%]
+tests/contract/test_dx_launcher.py::test_r2_x402_signal_during_dx_close_is_deferred[2] PASSED [ 17%]
+tests/contract/test_dx_launcher.py::test_r2_x402_third_ctrl_c_during_dx_close_abandons PASSED [ 17%]
+tests/contract/test_dx_boundaries.py::test_bd01_formal_inventory_unchanged_and_sdk_pin_equals_the_base PASSED [ 18%]
+tests/contract/test_dx_boundaries.py::test_bd02_no_formal_owner_adapter_preparation_enrollment_import_and_no_formal_writes PASSED [ 19%]
+tests/contract/test_dx_boundaries.py::test_bd03_formal_implementation_inventory_contains_no_dx_path PASSED [ 19%]
+tests/contract/test_dx_boundaries.py::test_bd04_studio_architecture_checker_reports_nothing_for_dx_modules PASSED [ 20%]
+tests/contract/test_dx_studio_seams.py::test_cn01_owned_main_imports_create_app_at_call_time_and_main_takes_no_arguments PASSED [ 20%]
+tests/contract/test_dx_studio_seams.py::test_cn02_launcher_calls_uvicorn_run_through_the_module_attribute_and_default_root_exists PASSED [ 21%]
+tests/contract/test_dx_studio_seams.py::test_cn03_web_catch_all_is_the_last_route PASSED [ 22%]
+tests/contract/test_dx_studio_seams.py::test_cn04_store_table_session_record_and_cookie PASSED [ 22%]
+tests/contract/test_dx_studio_seams.py::test_cn05_boundary_session_only_under_api_exact_origin_and_security_headers PASSED [ 23%]
+tests/contract/test_dx_studio_seams.py::test_cn06_formal_descriptor_enrollment_extension_and_formal_ledger_format PASSED [ 23%]
+tests/contract/test_dx_studio_seams.py::test_cn07_studio_help_option_set_and_formal_trio_all_or_none PASSED [ 24%]
+tests/contract/test_dx_studio_seams.py::test_cn08_lifespan_shutdown_cancels_then_closes_every_binding PASSED [ 25%]
+tests/contract/test_dx_studio_seams.py::test_cn09_settlement_record_keys_and_store_api PASSED [ 25%]
+tests/contract/test_dx_studio_seams.py::test_cn10_startup_reconciliation_and_terminal_report_identity PASSED [ 26%]
+tests/contract/test_dx_studio_seams.py::test_cn11_owned_main_runs_inside_own_root_and_serves_before_release PASSED [ 26%]
+tests/contract/test_dx_router.py::test_sc01_dx_routes_reachable_catch_all_last_and_index_served PASSED [ 27%]
+tests/contract/test_dx_router.py::test_sc02_every_dx_api_route_requires_session_origin_and_csrf[GET-/api/v1/dx/status] PASSED [ 28%]
+tests/contract/test_dx_router.py::test_sc02_every_dx_api_route_requires_session_origin_and_csrf[POST-/api/v1/dx/projects] PASSED [ 28%]
+tests/contract/test_dx_router.py::test_sc02_every_dx_api_route_requires_session_origin_and_csrf[PUT-/api/v1/dx/projects/prj-x/inputs] PASSED [ 29%]
+tests/contract/test_dx_router.py::test_sc02_every_dx_api_route_requires_session_origin_and_csrf[POST-/api/v1/dx/firmware-admissions] PASSED [ 30%]
+tests/contract/test_dx_router.py::test_sc02_every_dx_api_route_requires_session_origin_and_csrf[GET-/api/v1/dx/firmware-admissions/fwa-x] PASSED [ 30%]
+tests/contract/test_dx_router.py::test_sc02_every_dx_api_route_requires_session_origin_and_csrf[POST-/api/v1/dx/firmware-retention/plans] PASSED [ 31%]
+tests/contract/test_dx_router.py::test_sc02_every_dx_api_route_requires_session_origin_and_csrf[GET-/api/v1/dx/firmware-retention/plans/dxfrp-x] PASSED [ 31%]
+tests/contract/test_dx_router.py::test_sc02_every_dx_api_route_requires_session_origin_and_csrf[POST-/api/v1/dx/firmware-retention/plans/dxfrp-x/apply] PASSED [ 32%]
+tests/contract/test_dx_router.py::test_sc02_every_dx_api_route_requires_session_origin_and_csrf[GET-/api/v1/dx/runs/run-x/session] PASSED [ 33%]
+tests/contract/test_dx_router.py::test_sc02_every_dx_api_route_requires_session_origin_and_csrf[POST-/api/v1/dx/browser-sign-in] PASSED [ 33%]
+tests/contract/test_dx_router.py::test_sc03_plain_studio_app_has_no_dx_routes PASSED [ 34%]
+tests/contract/test_dx_router.py::test_sch01_schema_copies_are_byte_equal_to_the_platform_contracts[dev-policy] PASSED [ 34%]
+tests/contract/test_dx_router.py::test_sch01_schema_copies_are_byte_equal_to_the_platform_contracts[hdk-trust] PASSED [ 35%]
+tests/contract/test_dx_router.py::test_sch01_schema_copies_are_byte_equal_to_the_platform_contracts[hdk-manifest] PASSED [ 36%]
+tests/contract/test_dx_router.py::test_sch01_schema_copies_are_byte_equal_to_the_platform_contracts[dev-session-parameters] PASSED [ 36%]
+tests/contract/test_dx_router.py::test_sch01_schema_copies_are_byte_equal_to_the_platform_contracts[debug-readiness] PASSED [ 37%]
+tests/contract/test_dx_router.py::test_sch01_schema_copies_are_byte_equal_to_the_platform_contracts[cli-output] PASSED [ 38%]
+tests/contract/test_dx_reference_contract.py::test_rc01_constants_are_derived_from_the_pinned_descriptions_and_linker_script PASSED [ 38%]
+tests/contract/test_dx_local_client.py::test_lc01_without_local_client_no_file_and_issued_list_untouched PASSED [ 39%]
+tests/contract/test_dx_local_client.py::test_lc02_credential_file_shape_and_session PASSED [ 39%]
+tests/contract/test_dx_local_client.py::test_lc03_mutation_with_cookie_csrf_and_origin_is_accepted PASSED [ 40%]
+tests/contract/test_dx_local_client.py::test_lc04_lc05_lc06_csrf_origin_and_host_are_enforced PASSED [ 41%]
+tests/contract/test_dx_local_client.py::test_lc07_rotation_on_wall_clock_age PASSED [ 41%]
+tests/contract/test_dx_local_client.py::test_lc08_expired_cookie_401_then_reread_succeeds PASSED [ 42%]
+tests/contract/test_dx_local_client.py::test_lc09_stop_purges_and_removes_only_its_own_file PASSED [ 42%]
+tests/contract/test_dx_local_client.py::test_lc10_crash_then_restart_purges_previous_sessions PASSED [ 43%]
+tests/contract/test_dx_local_client.py::test_lc11_bootstrap_login_keeps_its_one_use_behavior PASSED [ 44%]
+tests/contract/test_dx_local_client.py::test_lc12_killed_launcher_then_backup_contains_no_secret PASSED [ 44%]
+tests/contract/test_dx_local_client.py::test_lc13_credential_directory_inside_the_data_root_is_refused PASSED [ 45%]
+tests/contract/test_dx_local_client.py::test_lc14_no_secret_in_launcher_output PASSED [ 46%]
+tests/contract/test_dx_local_client.py::test_lc16_continuous_polling_across_frequent_rotation PASSED [ 46%]
+tests/contract/test_dx_local_client.py::test_lc17_suspend_past_both_expiries PASSED [ 47%]
+tests/contract/test_dx_local_client.py::test_lc18_deleted_credential_directory_is_recreated PASSED [ 47%]
+tests/contract/test_dx_local_client.py::test_lc19_mint_page_script_and_exchange PASSED [ 48%]
+tests/contract/test_dx_local_client.py::test_lc20_token_is_single_use PASSED [ 49%]
+tests/contract/test_dx_local_client.py::test_lc21_expired_token PASSED   [ 49%]
+tests/contract/test_dx_local_client.py::test_lc22_wrong_or_missing_origin_is_refused_by_the_middleware[http://evil.example] PASSED [ 50%]
+tests/contract/test_dx_local_client.py::test_lc22_wrong_or_missing_origin_is_refused_by_the_middleware[null] PASSED [ 50%]
+tests/contract/test_dx_local_client.py::test_lc22_wrong_or_missing_origin_is_refused_by_the_middleware[None] PASSED [ 51%]
+tests/contract/test_dx_local_client.py::test_lc23_mint_requires_session_and_csrf PASSED [ 52%]
+tests/contract/test_dx_local_client.py::test_lc24_fifth_mint_evicts_the_oldest PASSED [ 52%]
+tests/contract/test_dx_local_client.py::test_lc25_malformed_bodies_are_refused_without_consuming PASSED [ 53%]
+tests/contract/test_dx_local_client.py::test_r2_x405_directory_inside_the_data_root_is_refused_before_creating_anything PASSED [ 53%]
+tests/contract/test_dx_local_client.py::test_r2_x405_rotation_refuses_a_non_private_directory PASSED [ 54%]
+tests/contract/test_dx_local_client.py::test_r2_x404_write_ahead_list_and_temporary_cleanup PASSED [ 55%]
+tests/contract/test_dx_local_client.py::test_r2_x408_rotation_thread_survives_failures_and_restarts PASSED [ 55%]
+tests/contract/test_dx_policy_hdk.py::test_ph01_valid_policy_loads PASSED [ 56%]
+tests/contract/test_dx_policy_hdk.py::test_ph02_duplicate_unknown_key_and_float_limit_are_invalid[{"schemaVersion":"xverse.dx-policy/1.0","schemaVersion":"xverse.dx-policy/1.0"}] PASSED [ 57%]
+tests/contract/test_dx_policy_hdk.py::test_ph02_duplicate_unknown_key_and_float_limit_are_invalid[unknown] PASSED [ 57%]
+tests/contract/test_dx_policy_hdk.py::test_ph02_duplicate_unknown_key_and_float_limit_are_invalid[float] PASSED [ 58%]
+tests/contract/test_dx_policy_hdk.py::test_ph03_principal_mismatch PASSED [ 58%]
+tests/contract/test_dx_policy_hdk.py::test_ph04_real_hdk_enrolls_with_stable_installation_digest PASSED [ 59%]
+tests/contract/test_dx_policy_hdk.py::test_ph05_trust_inside_hdk PASSED  [ 60%]
+tests/contract/test_dx_policy_hdk.py::test_ph06_extra_file_is_a_layout_error PASSED [ 60%]
+tests/contract/test_dx_policy_hdk.py::test_ph07_oversized_roster_file PASSED [ 61%]
+tests/contract/test_dx_policy_hdk.py::test_ph08_noncanonical_manifest PASSED [ 61%]
+tests/contract/test_dx_policy_hdk.py::test_ph09_trust_for_another_manifest PASSED [ 62%]
+tests/contract/test_dx_policy_hdk.py::test_ph10_readme_byte_flip PASSED  [ 63%]
+tests/contract/test_dx_policy_hdk.py::test_ph11_trust_model_digest_changed PASSED [ 63%]
+tests/contract/test_dx_policy_hdk.py::test_ph12_manifest_abi_gains_a_library PASSED [ 64%]
+tests/contract/test_dx_policy_hdk.py::test_ph13_trust_runtime_closure_changed PASSED [ 65%]
+tests/contract/test_dx_policy_hdk.py::test_ph14_unreviewed_platform_description PASSED [ 65%]
+tests/contract/test_dx_policy_hdk.py::test_ph15_policy_without_this_hdk PASSED [ 66%]
+tests/contract/test_dx_policy_hdk.py::test_ph16_trust_unknown_key PASSED [ 66%]
+tests/contract/test_dx_policy_hdk.py::test_ph17_manifest_unknown_key PASSED [ 67%]
+tests/contract/test_dx_policy_hdk.py::test_ph18_sandbox_missing PASSED   [ 68%]
+tests/contract/test_dx_policy_hdk.py::test_ph19_sandbox_digest_changed PASSED [ 68%]
+tests/contract/test_dx_policy_hdk.py::test_ph20_provenance_names_another_model PASSED [ 69%]
+tests/contract/test_dx_policy_hdk.py::test_ph21_dx_directories_are_private_and_an_unsafe_inbox_refuses PASSED [ 69%]
+tests/contract/test_dx_policy_hdk.py::test_ph22_policy_error_wins_over_an_hdk_error PASSED [ 70%]
+tests/contract/test_dx_elf_admission.py::test_e01_reference_firmware_is_admitted PASSED [ 71%]
+tests/contract/test_dx_elf_admission.py::test_e02_same_bytes_with_a_new_key_return_the_existing_record PASSED [ 71%]
+tests/contract/test_dx_elf_admission.py::test_e03_two_sample_variants_are_distinct_admissions PASSED [ 72%]
+tests/contract/test_dx_elf_admission.py::test_e04_elf64_class PASSED     [ 73%]
+tests/contract/test_dx_elf_admission.py::test_e05_wrong_machine PASSED   [ 73%]
+tests/contract/test_dx_elf_admission.py::test_e06_wrong_eabi_version PASSED [ 74%]
+tests/contract/test_dx_elf_admission.py::test_e07_load_moved_into_the_ip_aperture PASSED [ 74%]
+tests/contract/test_dx_elf_admission.py::test_e08_virtual_range_over_the_mailbox PASSED [ 75%]
+tests/contract/test_dx_elf_admission.py::test_e09_two_overlapping_rom_loads PASSED [ 76%]
+tests/contract/test_dx_elf_admission.py::test_e10_even_reset_vector PASSED [ 76%]
+tests/contract/test_dx_elf_admission.py::test_e11_initial_stack_pointer_outside_ram PASSED [ 77%]
+tests/contract/test_dx_elf_admission.py::test_e12_cpu_name_cortex_m4 PASSED [ 77%]
+tests/contract/test_dx_elf_admission.py::test_e13_symlinked_inbox_file PASSED [ 78%]
+tests/contract/test_dx_elf_admission.py::test_e14_group_readable_inbox_file PASSED [ 79%]
+tests/contract/test_dx_elf_admission.py::test_e15_declared_digest_differs_from_the_bytes PASSED [ 79%]
+tests/contract/test_dx_elf_admission.py::test_e16_size_above_the_policy_limit PASSED [ 80%]
+tests/contract/test_dx_elf_admission.py::test_e17_ninth_inbox_file PASSED [ 80%]
+tests/contract/test_dx_elf_admission.py::test_e18_tampered_store_copy_blocks_preflight PASSED [ 81%]
+tests/contract/test_dx_elf_admission.py::test_e19_request_with_a_path_field PASSED [ 82%]
+tests/contract/test_dx_elf_admission.py::test_e20_lma_vma_data_probe_is_admitted PASSED [ 82%]
+tests/contract/test_dx_elf_admission.py::test_e21_missing_inbox_file PASSED [ 83%]
+tests/contract/test_dx_elf_admission.py::test_e22_inbox_file_of_another_owner PASSED [ 84%]
+tests/contract/test_dx_elf_admission.py::test_e23_hard_linked_inbox_file PASSED [ 84%]
+tests/contract/test_dx_elf_admission.py::test_e24_declared_size_one_less PASSED [ 85%]
+tests/contract/test_dx_firmware_retention.py::test_fr01_unreferenced_selection_with_keep_newest_removes_exactly_one PASSED [ 85%]
+tests/contract/test_dx_firmware_retention.py::test_fr02_admission_frozen_in_an_active_run_is_protected PASSED [ 86%]
+tests/contract/test_dx_firmware_retention.py::test_fr03_apply_after_a_state_change_is_stale PASSED [ 87%]
+tests/contract/test_dx_firmware_retention.py::test_fr04_apply_removes_bytes_and_record_but_history_keeps_the_digest PASSED [ 87%]
+tests/contract/test_dx_firmware_retention.py::test_fr05_old_inbox_leftover_removed_fresh_one_kept PASSED [ 88%]
+tests/contract/test_dx_firmware_retention.py::test_fr06_identical_apply_retry_returns_the_same_outcome PASSED [ 88%]
+tests/contract/test_dx_firmware_retention.py::test_fr08_store_capacity_refuses_then_prune_admits PASSED [ 89%]
+tests/contract/test_dx_firmware_retention.py::test_r2_x407_replay_returns_the_actual_post_commit_outcomes PASSED [ 90%]
+tests/contract/test_dx_firmware_retention.py::test_r2_x407_readmitted_digest_keeps_its_bytes PASSED [ 90%]
+tests/contract/test_dx_firmware_retention.py::test_r2_x406_admission_io_does_not_hold_the_store_lock PASSED [ 91%]
+tests/contract/test_dx_preparation.py::test_dp01_documents_equal_the_contract_templates_with_the_same_tokens PASSED [ 92%]
+tests/contract/test_dx_preparation.py::test_dp02_new_project_is_inspectable_and_preflight_blocks_unresolved_tokens PASSED [ 92%]
+tests/contract/test_dx_preparation.py::test_dp03_ready_preflight_dispatch_refused_and_projection_failed PASSED [ 93%]
+tests/contract/test_dx_preparation.py::test_dp04_each_mapper_rule_yields_its_code PASSED [ 93%]
+tests/contract/test_dx_preparation.py::test_dp04_disabled_kind_is_a_policy_limit PASSED [ 94%]
+tests/contract/test_dx_preparation.py::test_dp05_formal_blueprint_with_a_dev_firmware_digest_is_an_artifact_mismatch PASSED [ 95%]
+tests/contract/test_dx_preparation.py::test_dp06_studio_and_pinned_platform_cli_give_equal_digests[session0] PASSED [ 95%]
+tests/contract/test_dx_preparation.py::test_dp06_studio_and_pinned_platform_cli_give_equal_digests[session1] PASSED [ 96%]
+tests/contract/test_dx_preparation.py::test_dp07_unchanged_inputs_write_no_revision_and_a_combined_change_writes_one PASSED [ 96%]
+tests/contract/test_dx_preparation.py::test_r2_x403_store_read_failure_blocks_readiness_and_status PASSED [ 97%]
+tests/contract/test_dx_preparation.py::test_r2_x411_missing_dev_lane_is_refused_before_body_validation PASSED [ 98%]
+tests/integration/test_dx_formal_preservation.py::test_fp01_unchanged_formal_test_files_pass_with_nothing_skipped PASSED [ 98%]
+tests/integration/test_dx_formal_preservation.py::test_fp02_formal_identity_and_readiness_are_preserved_under_the_dx_launcher PASSED [ 99%]
+tests/integration/test_dx_formal_preservation.py::test_fp04_formal_enrollment_refuses_a_bundle_with_a_replaced_firmware PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  $VSDX_ROOT/worktrees/studio-dx/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+_______ test_la12_credential_base_url_uses_studios_resolved_port[port0] ________
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:9001
+One-use sign-in token: read $TMPDIR/dx-t004r2-basetemp/test_la12_credential_base_url_0/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+----------------------------- Captured stderr call -----------------------------
+DX: local client credential written to $TMPDIR/dx-t004r2-basetemp/test_la12_credential_base_url_0/cred/local-client.json
+_______ test_la12_credential_base_url_uses_studios_resolved_port[port1] ________
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:9001
+One-use sign-in token: read $TMPDIR/dx-t004r2-basetemp/test_la12_credential_base_url_1/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+----------------------------- Captured stderr call -----------------------------
+DX: local client credential written to $TMPDIR/dx-t004r2-basetemp/test_la12_credential_base_url_1/cred/local-client.json
+__________ test_r2_x401_closed_terminal_after_create_app_still_closes __________
+----------------------------- Captured stderr call -----------------------------
+DX: developer lane available (runtime root l-20261128T221343Z-b9286dfc)
+DX: local client credential written to $TMPDIR/dx-t004r2-basetemp/test_r2_x401_closed_terminal_a0/cred/local-client.json
+DX: developer sessions closed.
+________ test_r2_x401_exception_in_install_dx_releases_the_runtime_root ________
+----------------------------- Captured stderr call -----------------------------
+DX: developer lane available (runtime root l-20261128T221343Z-ddfb6da3)
+DX: developer sessions closed.
+_____ test_r2_x401_signal_before_serving_prevents_serving_and_closes[15-0] _____
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:49317
+One-use sign-in token: read $TMPDIR/dx-t004r2-basetemp/test_r2_x401_signal_before_ser0/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+----------------------------- Captured stderr call -----------------------------
+DX: local client credential written to $TMPDIR/dx-t004r2-basetemp/test_r2_x401_signal_before_ser0/cred/local-client.json
+_____ test_r2_x401_signal_before_serving_prevents_serving_and_closes[1-0] ______
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:57091
+One-use sign-in token: read $TMPDIR/dx-t004r2-basetemp/test_r2_x401_signal_before_ser1/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+----------------------------- Captured stderr call -----------------------------
+DX: local client credential written to $TMPDIR/dx-t004r2-basetemp/test_r2_x401_signal_before_ser1/cred/local-client.json
+____ test_r2_x401_signal_before_serving_prevents_serving_and_closes[2-130] _____
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:37735
+One-use sign-in token: read $TMPDIR/dx-t004r2-basetemp/test_r2_x401_signal_before_ser2/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+----------------------------- Captured stderr call -----------------------------
+DX: local client credential written to $TMPDIR/dx-t004r2-basetemp/test_r2_x401_signal_before_ser2/cred/local-client.json
+_____________ test_r2_x402_signal_during_dx_close_is_deferred[15] ______________
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:54419
+One-use sign-in token: read $TMPDIR/dx-t004r2-basetemp/test_r2_x402_signal_during_dx_0/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+----------------------------- Captured stderr call -----------------------------
+DX: developer lane available (runtime root l-20261128T221344Z-67b7acca)
+DX: local client credential written to $TMPDIR/dx-t004r2-basetemp/test_r2_x402_signal_during_dx_0/cred/local-client.json
+DX: developer sessions closed.
+______________ test_r2_x402_signal_during_dx_close_is_deferred[1] ______________
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:42907
+One-use sign-in token: read $TMPDIR/dx-t004r2-basetemp/test_r2_x402_signal_during_dx_1/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+----------------------------- Captured stderr call -----------------------------
+DX: developer lane available (runtime root l-20261128T221344Z-16151b51)
+DX: local client credential written to $TMPDIR/dx-t004r2-basetemp/test_r2_x402_signal_during_dx_1/cred/local-client.json
+DX: developer sessions closed.
+______________ test_r2_x402_signal_during_dx_close_is_deferred[2] ______________
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:44779
+One-use sign-in token: read $TMPDIR/dx-t004r2-basetemp/test_r2_x402_signal_during_dx_2/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+----------------------------- Captured stderr call -----------------------------
+DX: developer lane available (runtime root l-20261128T221345Z-39fe1809)
+DX: local client credential written to $TMPDIR/dx-t004r2-basetemp/test_r2_x402_signal_during_dx_2/cred/local-client.json
+DX: developer sessions closed.
+______________ test_r2_x402_third_ctrl_c_during_dx_close_abandons ______________
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:45539
+One-use sign-in token: read $TMPDIR/dx-t004r2-basetemp/test_r2_x402_third_ctrl_c_duri0/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+----------------------------- Captured stderr call -----------------------------
+DX: developer lane available (runtime root l-20261128T221346Z-23ba7912)
+DX: local client credential written to $TMPDIR/dx-t004r2-basetemp/test_r2_x402_third_ctrl_c_duri0/cred/local-client.json
+_____ test_cn11_owned_main_runs_inside_own_root_and_serves_before_release ______
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:18999
+One-use sign-in token: read $TMPDIR/dx-t004r2-basetemp/test_cn11_owned_main_runs_insi0/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+_______ test_lc01_without_local_client_no_file_and_issued_list_untouched _______
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:18101
+One-use sign-in token: read $TMPDIR/dx-t004r2-basetemp/test_lc01_without_local_client0/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+____________ test_lc16_continuous_polling_across_frequent_rotation _____________
+----------------------------- Captured stdout call -----------------------------
+LC-16 duration=600.0s requests=10891 rereads=291
+_________ test_r2_x408_rotation_thread_survives_failures_and_restarts __________
+----------------------------- Captured stderr call -----------------------------
+DX: local client credential rotation restarted.
+_______ test_fp01_unchanged_formal_test_files_pass_with_nothing_skipped ________
+----------------------------- Captured stdout call -----------------------------
+FP-01 formal selection: 274 passed, 1 warning in 254.47s (0:04:14)
+_ test_fp02_formal_identity_and_readiness_are_preserved_under_the_dx_launcher __
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:18765
+One-use sign-in token: read $TMPDIR/dx-t004r2-basetemp/test_fp02_formal_identity_and_0/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+Studio: http://127.0.0.1:18765
+One-use sign-in token: read $TMPDIR/dx-t004r2-basetemp/test_fp02_formal_identity_and_0/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+Studio: http://127.0.0.1:18765
+One-use sign-in token: read $TMPDIR/dx-t004r2-basetemp/test_fp02_formal_identity_and_0/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+----------------------------- Captured stderr call -----------------------------
+renode.verilator enrolled: installationDigest sha256:7a41a2103896f8025a8042b5897c07d446436eec57e8bafde46d67a35a79adbe
+renode.verilator enrolled: installationDigest sha256:7a41a2103896f8025a8042b5897c07d446436eec57e8bafde46d67a35a79adbe
+renode.verilator enrolled: installationDigest sha256:7a41a2103896f8025a8042b5897c07d446436eec57e8bafde46d67a35a79adbe
+DX: developer lane available (runtime root l-20261128T222855Z-edbbd1cf)
+DX: local client credential written to $TMPDIR/dx-t004r2-basetemp/test_fp02_formal_identity_and_0/cred/local-client.json
+DX: developer sessions closed.
+- generated xml file: $VSDX_ROOT/scratch/dx-t004r2-run/out/junit.xml -
+=========================== short test summary info ============================
+PASSED tests/contract/test_dx_launcher.py::test_la01_every_dx_option_error_message_is_verbatim
+PASSED tests/contract/test_dx_launcher.py::test_la10_abbreviations_are_refused_before_studio_runs[--data---data-dir]
+PASSED tests/contract/test_dx_launcher.py::test_la10_abbreviations_are_refused_before_studio_runs[--po---port]
+PASSED tests/contract/test_dx_launcher.py::test_la10_abbreviations_are_refused_before_studio_runs[--local---local-client, --local-client-dir]
+PASSED tests/contract/test_dx_launcher.py::test_la10_abbreviations_are_refused_before_studio_runs[--dx-hdk-t---dx-hdk-trust]
+PASSED tests/contract/test_dx_launcher.py::test_la10_abbreviations_are_refused_before_studio_runs[--formal-d---formal-disposable-root]
+PASSED tests/contract/test_dx_launcher.py::test_la10_no_dx_option_is_a_prefix_of_a_studio_option_and_vice_versa
+PASSED tests/contract/test_dx_launcher.py::test_la02_without_dev_options_providers_and_capability_digest_equal[False]
+PASSED tests/contract/test_dx_launcher.py::test_la02_without_dev_options_providers_and_capability_digest_equal[True]
+PASSED tests/contract/test_dx_launcher.py::test_la03_dev_only_launch_and_broken_hdk
+PASSED tests/contract/test_dx_launcher.py::test_la04_stdout_identical_and_dx_lines_only_on_stderr
+PASSED tests/contract/test_dx_launcher.py::test_la05_backup_full_with_dev_options_is_refused
+PASSED tests/contract/test_dx_launcher.py::test_la06_backup_full_alone_is_a_pure_pass_through
+PASSED tests/contract/test_dx_launcher.py::test_la07_sighup_is_a_graceful_exit
+PASSED tests/contract/test_dx_launcher.py::test_la08_double_ctrl_c
+PASSED tests/contract/test_dx_launcher.py::test_la09_sigterm_with_an_open_event_stream
+PASSED tests/contract/test_dx_launcher.py::test_la12_dx_options_are_consumed_in_both_spellings
+PASSED tests/contract/test_dx_launcher.py::test_la12_credential_base_url_uses_studios_resolved_port[port0]
+PASSED tests/contract/test_dx_launcher.py::test_la12_credential_base_url_uses_studios_resolved_port[port1]
+PASSED tests/contract/test_dx_launcher.py::test_la13_disposable_designation_on_a_root_with_formal_claims
+PASSED tests/contract/test_dx_launcher.py::test_r2_x401_closed_terminal_after_create_app_still_closes
+PASSED tests/contract/test_dx_launcher.py::test_r2_x401_exception_in_install_dx_releases_the_runtime_root
+PASSED tests/contract/test_dx_launcher.py::test_r2_x401_signal_before_serving_prevents_serving_and_closes[15-0]
+PASSED tests/contract/test_dx_launcher.py::test_r2_x401_signal_before_serving_prevents_serving_and_closes[1-0]
+PASSED tests/contract/test_dx_launcher.py::test_r2_x401_signal_before_serving_prevents_serving_and_closes[2-130]
+PASSED tests/contract/test_dx_launcher.py::test_r2_x402_signal_during_dx_close_is_deferred[15]
+PASSED tests/contract/test_dx_launcher.py::test_r2_x402_signal_during_dx_close_is_deferred[1]
+PASSED tests/contract/test_dx_launcher.py::test_r2_x402_signal_during_dx_close_is_deferred[2]
+PASSED tests/contract/test_dx_launcher.py::test_r2_x402_third_ctrl_c_during_dx_close_abandons
+PASSED tests/contract/test_dx_boundaries.py::test_bd01_formal_inventory_unchanged_and_sdk_pin_equals_the_base
+PASSED tests/contract/test_dx_boundaries.py::test_bd02_no_formal_owner_adapter_preparation_enrollment_import_and_no_formal_writes
+PASSED tests/contract/test_dx_boundaries.py::test_bd03_formal_implementation_inventory_contains_no_dx_path
+PASSED tests/contract/test_dx_boundaries.py::test_bd04_studio_architecture_checker_reports_nothing_for_dx_modules
+PASSED tests/contract/test_dx_studio_seams.py::test_cn01_owned_main_imports_create_app_at_call_time_and_main_takes_no_arguments
+PASSED tests/contract/test_dx_studio_seams.py::test_cn02_launcher_calls_uvicorn_run_through_the_module_attribute_and_default_root_exists
+PASSED tests/contract/test_dx_studio_seams.py::test_cn03_web_catch_all_is_the_last_route
+PASSED tests/contract/test_dx_studio_seams.py::test_cn04_store_table_session_record_and_cookie
+PASSED tests/contract/test_dx_studio_seams.py::test_cn05_boundary_session_only_under_api_exact_origin_and_security_headers
+PASSED tests/contract/test_dx_studio_seams.py::test_cn06_formal_descriptor_enrollment_extension_and_formal_ledger_format
+PASSED tests/contract/test_dx_studio_seams.py::test_cn07_studio_help_option_set_and_formal_trio_all_or_none
+PASSED tests/contract/test_dx_studio_seams.py::test_cn08_lifespan_shutdown_cancels_then_closes_every_binding
+PASSED tests/contract/test_dx_studio_seams.py::test_cn09_settlement_record_keys_and_store_api
+PASSED tests/contract/test_dx_studio_seams.py::test_cn10_startup_reconciliation_and_terminal_report_identity
+PASSED tests/contract/test_dx_studio_seams.py::test_cn11_owned_main_runs_inside_own_root_and_serves_before_release
+PASSED tests/contract/test_dx_router.py::test_sc01_dx_routes_reachable_catch_all_last_and_index_served
+PASSED tests/contract/test_dx_router.py::test_sc02_every_dx_api_route_requires_session_origin_and_csrf[GET-/api/v1/dx/status]
+PASSED tests/contract/test_dx_router.py::test_sc02_every_dx_api_route_requires_session_origin_and_csrf[POST-/api/v1/dx/projects]
+PASSED tests/contract/test_dx_router.py::test_sc02_every_dx_api_route_requires_session_origin_and_csrf[PUT-/api/v1/dx/projects/prj-x/inputs]
+PASSED tests/contract/test_dx_router.py::test_sc02_every_dx_api_route_requires_session_origin_and_csrf[POST-/api/v1/dx/firmware-admissions]
+PASSED tests/contract/test_dx_router.py::test_sc02_every_dx_api_route_requires_session_origin_and_csrf[GET-/api/v1/dx/firmware-admissions/fwa-x]
+PASSED tests/contract/test_dx_router.py::test_sc02_every_dx_api_route_requires_session_origin_and_csrf[POST-/api/v1/dx/firmware-retention/plans]
+PASSED tests/contract/test_dx_router.py::test_sc02_every_dx_api_route_requires_session_origin_and_csrf[GET-/api/v1/dx/firmware-retention/plans/dxfrp-x]
+PASSED tests/contract/test_dx_router.py::test_sc02_every_dx_api_route_requires_session_origin_and_csrf[POST-/api/v1/dx/firmware-retention/plans/dxfrp-x/apply]
+PASSED tests/contract/test_dx_router.py::test_sc02_every_dx_api_route_requires_session_origin_and_csrf[GET-/api/v1/dx/runs/run-x/session]
+PASSED tests/contract/test_dx_router.py::test_sc02_every_dx_api_route_requires_session_origin_and_csrf[POST-/api/v1/dx/browser-sign-in]
+PASSED tests/contract/test_dx_router.py::test_sc03_plain_studio_app_has_no_dx_routes
+PASSED tests/contract/test_dx_router.py::test_sch01_schema_copies_are_byte_equal_to_the_platform_contracts[dev-policy]
+PASSED tests/contract/test_dx_router.py::test_sch01_schema_copies_are_byte_equal_to_the_platform_contracts[hdk-trust]
+PASSED tests/contract/test_dx_router.py::test_sch01_schema_copies_are_byte_equal_to_the_platform_contracts[hdk-manifest]
+PASSED tests/contract/test_dx_router.py::test_sch01_schema_copies_are_byte_equal_to_the_platform_contracts[dev-session-parameters]
+PASSED tests/contract/test_dx_router.py::test_sch01_schema_copies_are_byte_equal_to_the_platform_contracts[debug-readiness]
+PASSED tests/contract/test_dx_router.py::test_sch01_schema_copies_are_byte_equal_to_the_platform_contracts[cli-output]
+PASSED tests/contract/test_dx_reference_contract.py::test_rc01_constants_are_derived_from_the_pinned_descriptions_and_linker_script
+PASSED tests/contract/test_dx_local_client.py::test_lc01_without_local_client_no_file_and_issued_list_untouched
+PASSED tests/contract/test_dx_local_client.py::test_lc02_credential_file_shape_and_session
+PASSED tests/contract/test_dx_local_client.py::test_lc03_mutation_with_cookie_csrf_and_origin_is_accepted
+PASSED tests/contract/test_dx_local_client.py::test_lc04_lc05_lc06_csrf_origin_and_host_are_enforced
+PASSED tests/contract/test_dx_local_client.py::test_lc07_rotation_on_wall_clock_age
+PASSED tests/contract/test_dx_local_client.py::test_lc08_expired_cookie_401_then_reread_succeeds
+PASSED tests/contract/test_dx_local_client.py::test_lc09_stop_purges_and_removes_only_its_own_file
+PASSED tests/contract/test_dx_local_client.py::test_lc10_crash_then_restart_purges_previous_sessions
+PASSED tests/contract/test_dx_local_client.py::test_lc11_bootstrap_login_keeps_its_one_use_behavior
+PASSED tests/contract/test_dx_local_client.py::test_lc12_killed_launcher_then_backup_contains_no_secret
+PASSED tests/contract/test_dx_local_client.py::test_lc13_credential_directory_inside_the_data_root_is_refused
+PASSED tests/contract/test_dx_local_client.py::test_lc14_no_secret_in_launcher_output
+PASSED tests/contract/test_dx_local_client.py::test_lc16_continuous_polling_across_frequent_rotation
+PASSED tests/contract/test_dx_local_client.py::test_lc17_suspend_past_both_expiries
+PASSED tests/contract/test_dx_local_client.py::test_lc18_deleted_credential_directory_is_recreated
+PASSED tests/contract/test_dx_local_client.py::test_lc19_mint_page_script_and_exchange
+PASSED tests/contract/test_dx_local_client.py::test_lc20_token_is_single_use
+PASSED tests/contract/test_dx_local_client.py::test_lc21_expired_token
+PASSED tests/contract/test_dx_local_client.py::test_lc22_wrong_or_missing_origin_is_refused_by_the_middleware[http://evil.example]
+PASSED tests/contract/test_dx_local_client.py::test_lc22_wrong_or_missing_origin_is_refused_by_the_middleware[null]
+PASSED tests/contract/test_dx_local_client.py::test_lc22_wrong_or_missing_origin_is_refused_by_the_middleware[None]
+PASSED tests/contract/test_dx_local_client.py::test_lc23_mint_requires_session_and_csrf
+PASSED tests/contract/test_dx_local_client.py::test_lc24_fifth_mint_evicts_the_oldest
+PASSED tests/contract/test_dx_local_client.py::test_lc25_malformed_bodies_are_refused_without_consuming
+PASSED tests/contract/test_dx_local_client.py::test_r2_x405_directory_inside_the_data_root_is_refused_before_creating_anything
+PASSED tests/contract/test_dx_local_client.py::test_r2_x405_rotation_refuses_a_non_private_directory
+PASSED tests/contract/test_dx_local_client.py::test_r2_x404_write_ahead_list_and_temporary_cleanup
+PASSED tests/contract/test_dx_local_client.py::test_r2_x408_rotation_thread_survives_failures_and_restarts
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph01_valid_policy_loads
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph02_duplicate_unknown_key_and_float_limit_are_invalid[{"schemaVersion":"xverse.dx-policy/1.0","schemaVersion":"xverse.dx-policy/1.0"}]
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph02_duplicate_unknown_key_and_float_limit_are_invalid[unknown]
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph02_duplicate_unknown_key_and_float_limit_are_invalid[float]
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph03_principal_mismatch
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph04_real_hdk_enrolls_with_stable_installation_digest
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph05_trust_inside_hdk
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph06_extra_file_is_a_layout_error
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph07_oversized_roster_file
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph08_noncanonical_manifest
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph09_trust_for_another_manifest
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph10_readme_byte_flip
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph11_trust_model_digest_changed
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph12_manifest_abi_gains_a_library
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph13_trust_runtime_closure_changed
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph14_unreviewed_platform_description
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph15_policy_without_this_hdk
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph16_trust_unknown_key
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph17_manifest_unknown_key
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph18_sandbox_missing
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph19_sandbox_digest_changed
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph20_provenance_names_another_model
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph21_dx_directories_are_private_and_an_unsafe_inbox_refuses
+PASSED tests/contract/test_dx_policy_hdk.py::test_ph22_policy_error_wins_over_an_hdk_error
+PASSED tests/contract/test_dx_elf_admission.py::test_e01_reference_firmware_is_admitted
+PASSED tests/contract/test_dx_elf_admission.py::test_e02_same_bytes_with_a_new_key_return_the_existing_record
+PASSED tests/contract/test_dx_elf_admission.py::test_e03_two_sample_variants_are_distinct_admissions
+PASSED tests/contract/test_dx_elf_admission.py::test_e04_elf64_class
+PASSED tests/contract/test_dx_elf_admission.py::test_e05_wrong_machine
+PASSED tests/contract/test_dx_elf_admission.py::test_e06_wrong_eabi_version
+PASSED tests/contract/test_dx_elf_admission.py::test_e07_load_moved_into_the_ip_aperture
+PASSED tests/contract/test_dx_elf_admission.py::test_e08_virtual_range_over_the_mailbox
+PASSED tests/contract/test_dx_elf_admission.py::test_e09_two_overlapping_rom_loads
+PASSED tests/contract/test_dx_elf_admission.py::test_e10_even_reset_vector
+PASSED tests/contract/test_dx_elf_admission.py::test_e11_initial_stack_pointer_outside_ram
+PASSED tests/contract/test_dx_elf_admission.py::test_e12_cpu_name_cortex_m4
+PASSED tests/contract/test_dx_elf_admission.py::test_e13_symlinked_inbox_file
+PASSED tests/contract/test_dx_elf_admission.py::test_e14_group_readable_inbox_file
+PASSED tests/contract/test_dx_elf_admission.py::test_e15_declared_digest_differs_from_the_bytes
+PASSED tests/contract/test_dx_elf_admission.py::test_e16_size_above_the_policy_limit
+PASSED tests/contract/test_dx_elf_admission.py::test_e17_ninth_inbox_file
+PASSED tests/contract/test_dx_elf_admission.py::test_e18_tampered_store_copy_blocks_preflight
+PASSED tests/contract/test_dx_elf_admission.py::test_e19_request_with_a_path_field
+PASSED tests/contract/test_dx_elf_admission.py::test_e20_lma_vma_data_probe_is_admitted
+PASSED tests/contract/test_dx_elf_admission.py::test_e21_missing_inbox_file
+PASSED tests/contract/test_dx_elf_admission.py::test_e22_inbox_file_of_another_owner
+PASSED tests/contract/test_dx_elf_admission.py::test_e23_hard_linked_inbox_file
+PASSED tests/contract/test_dx_elf_admission.py::test_e24_declared_size_one_less
+PASSED tests/contract/test_dx_firmware_retention.py::test_fr01_unreferenced_selection_with_keep_newest_removes_exactly_one
+PASSED tests/contract/test_dx_firmware_retention.py::test_fr02_admission_frozen_in_an_active_run_is_protected
+PASSED tests/contract/test_dx_firmware_retention.py::test_fr03_apply_after_a_state_change_is_stale
+PASSED tests/contract/test_dx_firmware_retention.py::test_fr04_apply_removes_bytes_and_record_but_history_keeps_the_digest
+PASSED tests/contract/test_dx_firmware_retention.py::test_fr05_old_inbox_leftover_removed_fresh_one_kept
+PASSED tests/contract/test_dx_firmware_retention.py::test_fr06_identical_apply_retry_returns_the_same_outcome
+PASSED tests/contract/test_dx_firmware_retention.py::test_fr08_store_capacity_refuses_then_prune_admits
+PASSED tests/contract/test_dx_firmware_retention.py::test_r2_x407_replay_returns_the_actual_post_commit_outcomes
+PASSED tests/contract/test_dx_firmware_retention.py::test_r2_x407_readmitted_digest_keeps_its_bytes
+PASSED tests/contract/test_dx_firmware_retention.py::test_r2_x406_admission_io_does_not_hold_the_store_lock
+PASSED tests/contract/test_dx_preparation.py::test_dp01_documents_equal_the_contract_templates_with_the_same_tokens
+PASSED tests/contract/test_dx_preparation.py::test_dp02_new_project_is_inspectable_and_preflight_blocks_unresolved_tokens
+PASSED tests/contract/test_dx_preparation.py::test_dp03_ready_preflight_dispatch_refused_and_projection_failed
+PASSED tests/contract/test_dx_preparation.py::test_dp04_each_mapper_rule_yields_its_code
+PASSED tests/contract/test_dx_preparation.py::test_dp04_disabled_kind_is_a_policy_limit
+PASSED tests/contract/test_dx_preparation.py::test_dp05_formal_blueprint_with_a_dev_firmware_digest_is_an_artifact_mismatch
+PASSED tests/contract/test_dx_preparation.py::test_dp06_studio_and_pinned_platform_cli_give_equal_digests[session0]
+PASSED tests/contract/test_dx_preparation.py::test_dp06_studio_and_pinned_platform_cli_give_equal_digests[session1]
+PASSED tests/contract/test_dx_preparation.py::test_dp07_unchanged_inputs_write_no_revision_and_a_combined_change_writes_one
+PASSED tests/contract/test_dx_preparation.py::test_r2_x403_store_read_failure_blocks_readiness_and_status
+PASSED tests/contract/test_dx_preparation.py::test_r2_x411_missing_dev_lane_is_refused_before_body_validation
+PASSED tests/integration/test_dx_formal_preservation.py::test_fp01_unchanged_formal_test_files_pass_with_nothing_skipped
+PASSED tests/integration/test_dx_formal_preservation.py::test_fp02_formal_identity_and_readiness_are_preserved_under_the_dx_launcher
+PASSED tests/integration/test_dx_formal_preservation.py::test_fp04_formal_enrollment_refuses_a_bundle_with_a_replaced_firmware
+================== 163 passed, 1 warning in 938.04s (0:15:38) ==================

@@ -1,0 +1,44 @@
+tree: Studio b15a5006 + the r6 e2e spec, with apps/studio-web/src/features/hardware/DeveloperSessionPanel.tsx and hardware.css at 5ee4afdf (git show) and the frontend rebuilt
+command: node_modules/.bin/playwright test -c tests/e2e/playwright.config.ts developer-session.spec.ts -g UI-01
+--- unedited output ---
+
+Running 1 test using 1 worker
+
+  ✘  1 tests/e2e/developer-session.spec.ts:510:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice (20.6s)
+
+
+  1) tests/e2e/developer-session.spec.ts:510:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('region', { name: /Developer session · M55 \+ APB3 virtual HDK/ }).getByRole('table', { name: 'Developer sessions' }).getByRole('row').filter({ hasText: 'run-04113ee3-7be7-4749-9d92-ddfca0950feb' }).locator('td[data-row-state=session]')
+    Expected substring: "(session state)"
+    Received string:    "stopped"
+    Timeout: 10000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('region', { name: /Developer session · M55 \+ APB3 virtual HDK/ }).getByRole('table', { name: 'Developer sessions' }).getByRole('row').filter({ hasText: 'run-04113ee3-7be7-4749-9d92-ddfca0950feb' }).locator('td[data-row-state=session]') with timeout 10000ms
+      - waiting for getByRole('region', { name: /Developer session · M55 \+ APB3 virtual HDK/ }).getByRole('table', { name: 'Developer sessions' }).getByRole('row').filter({ hasText: 'run-04113ee3-7be7-4749-9d92-ddfca0950feb' }).locator('td[data-row-state=session]')
+        24 × locator resolved to <td data-row-state="session" title="Session state (as in the detail below)">…</td>
+           - unexpected value "stopped"
+
+
+      614 |     await expect(selectedRow.locator("td[data-row-state=session] .badge")).toHaveText(await fact(panel, "session.state").innerText());
+      615 |     // VR4-04: the state source is in the cell's text for every user (visually hidden), not only in the title.
+    > 616 |     await expect(selectedRow.locator("td[data-row-state=session]")).toContainText("(session state)");
+          |                                                                     ^
+      617 |     await expect(selectedRow.locator("td[data-row-state=session]")).toHaveAttribute("title", "Session state (as in the detail below)");
+      618 |     // VR3-05: an unselected row shows Studio's run record state, in words, and says so.
+      619 |     const otherRows = panel.getByRole("table", { name: "Developer sessions" }).locator("td[data-row-state=run-record]");
+        at <VSDX_ROOT>/worktrees/studio-dx/tests/e2e/developer-session.spec.ts:616:69
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/dx-pv4/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/dx-pv4/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/error-context.md
+
+    Error Context: ../../scratch/tmp/dx-pv4/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/error-context.md
+
+  1 failed
+    tests/e2e/developer-session.spec.ts:510:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice 

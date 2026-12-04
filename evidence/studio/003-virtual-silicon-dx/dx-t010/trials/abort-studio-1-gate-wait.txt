@@ -1,0 +1,24 @@
+--- early-trap stop of the waiting run (operator, 25 min gate wait; trial script ended by its own timeout) ---
+trial: abort of a running studio part (not counted)
+start command: DX_PARTS=studio python3 -I $KIT/start.py $KIT/commands.sh $RUN/out   (setsid, background)
+process pattern (ps -eo comm=,args=, extended regex): dx-t010|test_dx_|renode|bwrap --unshare|arm-none-eabi-gdb|xverse-studio|hostcheck.py sample|gate.py|pytest|playwright
+trigger: the part has started (gate log) and a process named 'python' exists in two checks 1 s apart, then 90 s; then SIGTERM to the run's shell only (PID from start.py)
+--- abort record (early trap, before the marker) ---
+cat: scratch/dx-t010/run/out/abort-record.txt: No such file or directory
+--- marker after exit ---
+cat: scratch/dx-t010/run/out/marker-after-exit.txt: No such file or directory
+processes of the run left: 3
+--- the SIGTERM to the run's shell was deferred while it waited in the foreground run-start gate (gate.py wait); a SIGTERM to gate.py let the trap run ---
+--- abort record (early trap, before the marker) ---
+abort-stop started: 2026-12-01T15:04:12Z
+processes signalled (names): -
+started during the stop (names): -
+outside the tree, placed in own worktrees or the build root (name@place): -
+needed SIGKILL after 30 s (count): 0
+survivors after SIGKILL (names): none
+finished: 2026-12-01T15:04:13Z
+--- marker after exit ---
+checked: 2026-12-01T15:04:13Z
+run exit status: 143
+host reservation marker present: no
+fix: the run-start gate wait, the quiet check, the sanitizer self-test and the kill check run in the background with wait
