@@ -1472,3 +1472,11 @@ cancel-command write, bounded wait loop; assertions on release and ownership unc
 investigation classifies its former failure as a pre-existing, host-sensitive flake that reproduces at
 Studio base `00569aa`. No 001 task ID, status, count, acceptance case or Windows hold is changed.
 
+
+## Owned-child stability maintenance (T010 and T021, 2026-12-03)
+
+DX11-AM-01 binds observation and cleanup to the originally captured child across
+wall-clock adjustments. The [owning amendment](amendments/owned-child-clock.md)
+records the affected provider contract, scope, red regression and repeated
+verification obligations. The Studio 002 successor's formal byte inventory
+also needs the independently recorded 024 identity comparison.

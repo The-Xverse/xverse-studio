@@ -25,6 +25,7 @@ def workload(tmp_path):
     demo.processes = {
         "owned": {
             "process": process,
+            "owner": owner,
             "pid": process.pid,
             "createTime": owner.create_time(),
             "argvDigest": digest(owner.cmdline()),
@@ -68,9 +69,14 @@ def test_failed_state_storage_cannot_prevent_real_owned_child_cleanup(tmp_path):
             process.wait(timeout=5)
 
 
-def test_birth_identity_mismatch_never_signals_an_unconfirmed_process(tmp_path):
+@pytest.mark.parametrize("mismatch", ["birth", "argv"])
+def test_identity_mismatch_never_signals_an_unconfirmed_process(tmp_path, monkeypatch, mismatch):
     demo, process = workload(tmp_path)
-    demo.processes["owned"]["createTime"] += 100
+    record = demo.processes["owned"]
+    if mismatch == "birth":
+        monkeypatch.setattr(record["owner"], "is_running", lambda: False)
+    else:
+        record["argvDigest"] = digest(["changed-argv"])
     try:
         demo.cleanup()
         assert process.poll() is None
@@ -81,6 +87,32 @@ def test_birth_identity_mismatch_never_signals_an_unconfirmed_process(tmp_path):
     finally:
         process.terminate()
         process.wait(timeout=5)
+        demo.journal.close()
+
+
+def test_epoch_adjustment_keeps_original_child_observable_and_releasable(tmp_path, monkeypatch):
+    from xverse_studio.providers.autoverse.execution import AutoverseExecution
+
+    demo = phase_demo(tmp_path)
+    argv = [sys.executable, "-I", "-c", "import time; time.sleep(120)"]
+    process = demo.launch("owned", argv)
+    original_create_time = psutil.Process.create_time
+    acquired_at = demo.processes["owned"]["createTime"]
+    monkeypatch.setattr(psutil.Process, "create_time", lambda owner: original_create_time(owner) + 1)
+    execution = AutoverseExecution.__new__(AutoverseExecution)
+    execution.demo = demo
+    try:
+        assert psutil.Process(process.pid).create_time() == acquired_at + 1
+        assert execution._process("owned") == "running"
+        assert demo.cleanup_resources() == [
+            {"resourceId": "owned", "kind": "process", "status": "released"}
+        ]
+        assert process.poll() is not None
+    finally:
+        if process.poll() is None:
+            process.terminate()
+            process.wait(timeout=5)
+        demo.selector.close()
         demo.journal.close()
 
 
@@ -142,6 +174,72 @@ def phase_demo(tmp_path):
     demo = Demo(tmp_path)
     demo.environment = lambda: {}
     return demo
+
+
+@pytest.mark.parametrize("transient", ["empty", "parent"])
+def test_launch_waits_for_observable_argv_on_the_original_child(tmp_path, monkeypatch, transient):
+    demo = phase_demo(tmp_path)
+    original_cmdline = psutil.Process.cmdline
+    before_exec = [] if transient == "empty" else psutil.Process().cmdline()
+    reads = 0
+
+    def before_exec_first(owner):
+        nonlocal reads
+        reads += 1
+        return before_exec if reads == 1 else original_cmdline(owner)
+
+    argv = [sys.executable, "-I", "-c", "import time; time.sleep(120)"]
+    monkeypatch.setattr(psutil.Process, "cmdline", before_exec_first)
+    process = demo.launch("owned", argv)
+    try:
+        assert reads >= 2
+        assert demo.processes["owned"]["argvDigest"] == digest(argv)
+        assert demo.cleanup_resources()[0]["status"] == "released"
+        assert process.poll() is not None
+    finally:
+        if process.poll() is None:
+            process.terminate()
+            process.wait(timeout=5)
+        demo.selector.close()
+        demo.journal.close()
+
+
+@pytest.mark.parametrize("transient", ["empty", "parent"])
+def test_launch_without_a_confirmed_argv_keeps_cleanup_unconfirmed(tmp_path, monkeypatch, transient):
+    from xverse_studio.providers.autoverse.installation import InstallationError
+
+    demo = phase_demo(tmp_path)
+    before_exec = [] if transient == "empty" else psutil.Process().cmdline()
+    monkeypatch.setattr(psutil.Process, "cmdline", lambda owner: before_exec)
+    try:
+        with pytest.raises(InstallationError, match="AUTOVERSE_PROCESS_IDENTITY_UNKNOWN"):
+            demo.launch("owned", [sys.executable, "-I", "-c", "import time; time.sleep(120)"])
+        assert demo.processes["owned"]["argvDigest"] is None
+        assert demo.cleanup_resources()[0]["status"] == "unknown"
+        assert demo.processes["owned"]["process"].poll() is None
+    finally:
+        process = demo.processes["owned"]["process"]
+        process.terminate()
+        process.wait(timeout=5)
+        demo.selector.close()
+        demo.journal.close()
+
+
+def test_launch_accepts_same_argv_when_it_was_submitted_for_the_original_child(tmp_path):
+    demo = phase_demo(tmp_path)
+    argv = [sys.executable, "-I", "-c", "import time; time.sleep(120)"]
+    demo.parent_argv_digest = digest(argv)
+    process = demo.launch("owned", argv)
+    try:
+        assert demo.processes["owned"]["argvDigest"] == digest(argv)
+        assert demo.cleanup_resources()[0]["status"] == "released"
+        assert process.poll() is not None
+    finally:
+        if process.poll() is None:
+            process.terminate()
+            process.wait(timeout=5)
+        demo.selector.close()
+        demo.journal.close()
 
 
 def test_original_child_exiting_before_cmdline_observation_is_retained(tmp_path, monkeypatch):

@@ -15,6 +15,7 @@ from .adapter import configuration, PROVIDER_VERSION
 from .installation import container_fact, inspect, verify, InstallationError
 
 MAX_LOG_BYTES = 2 * 1024 * 1024
+LAUNCH_ARGV_OBSERVATION_SECONDS = 0.1
 
 
 class Cancelled(Exception):
@@ -23,6 +24,17 @@ class Cancelled(Exception):
 
 class JournalOpenFailed(InstallationError):
     """An initial report was published before any runtime resource acquisition."""
+
+
+def require_owned_process(record):
+    """Validate the original process identity and its admitted command line."""
+    owner = record.get("owner")
+    # On Linux psutil binds this instance to PID and boot-relative birth.
+    # The wall-clock createTime in the diagnostic record can move with NTP.
+    if (owner is None or owner.pid != record["process"].pid or not owner.is_running()
+            or digest(owner.cmdline()) != record["argvDigest"]):
+        raise InstallationError("AUTOVERSE_PROCESS_IDENTITY_UNKNOWN")
+    return owner
 
 
 class Demo:
@@ -34,8 +46,10 @@ class Demo:
         self.secret = (root / "owner.key").read_bytes()
         self.installation = self.request["nativeInstallation"]
         self.snapshot = self.request["snapshot"]
+        owner = psutil.Process()
+        self.parent_argv_digest = digest(owner.cmdline())
         self.state = {"state": "preparing", "stateVersion": 1, "cleanup": "not_started", "evidence": "collecting",
-                      "pid": os.getpid(), "createTime": psutil.Process().create_time(), "ownerDigest": digest(self.secret),
+                      "pid": owner.pid, "createTime": owner.create_time(), "ownerDigest": digest(self.secret),
                       "commandResults": {}, "runtimeStatus": {"phase": "verifying", "components": {}}, "inputTelemetry": {"items": {}}}
         self.processes, self.containers = {}, {}
         self.selector = selectors.DefaultSelector()
@@ -193,6 +207,29 @@ class Demo:
     def process_eof(self, role):
         pass
 
+    def observe_launch_argv(self, process, owner, argv):
+        submitted = list(argv)
+        deadline = time.monotonic() + LAUNCH_ARGV_OBSERVATION_SECONDS
+        if self.phase_deadline is not None:
+            deadline = min(deadline, self.phase_deadline)
+        while True:
+            try:
+                observed = owner.cmdline()
+            except psutil.ZombieProcess:
+                if process.poll() is None:
+                    raise
+                return submitted
+            if observed and (observed == submitted or digest(observed) != self.parent_argv_digest):
+                return observed
+            if process.poll() is not None:
+                # The submitted argv describes an already exited original child.
+                return submitted
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise InstallationError("AUTOVERSE_PROCESS_IDENTITY_UNKNOWN")
+            # procfs can expose the parent's argv or an empty argv across exec.
+            time.sleep(min(0.001, remaining))
+
     def launch(self, role, argv, cwd=None, interactive=False, diagnostics=False):
         self.check_phase_deadline()
         self.emit("log.appended", {"severity": "info", "message": "Starting registered component " + role})
@@ -208,17 +245,9 @@ class Demo:
         self.processes[role] = record
         self.register_phase_resource("processes", role)
         owner = psutil.Process(process.pid)
+        record["owner"] = owner
         record["createTime"] = owner.create_time()
-        try:
-            observed_argv = owner.cmdline()
-        except psutil.ZombieProcess:
-            # A short command can exit before this read. Only the original
-            # Popen's observed exit permits using its submitted argv; this is
-            # not a live-process identity or permission to signal a PID.
-            if process.poll() is None:
-                raise
-            observed_argv = list(argv)
-        record["argvDigest"] = digest(observed_argv)
+        record["argvDigest"] = digest(self.observe_launch_argv(process, owner, argv))
         os.set_blocking(process.stdout.fileno(), False)
         if interactive:
             os.set_blocking(process.stdin.fileno(), False)
@@ -227,7 +256,11 @@ class Demo:
             os.set_blocking(process.stderr.fileno(), False)
             self.selector.register(process.stderr, selectors.EVENT_READ, role + "-diagnostic")
         self.state["runtimeStatus"]["components"][role] = "starting"
-        atomic(self.root / "resources.private.json", canonical({key: {k: v for k, v in value.items() if k != "process"} for key, value in self.processes.items()}).encode())
+        resources = {
+            key: {name: value[name] for name in ("pid", "createTime", "argvDigest")}
+            for key, value in self.processes.items()
+        }
+        atomic(self.root / "resources.private.json", canonical(resources).encode())
         return process
 
     def wait(self, duration):
@@ -480,29 +513,27 @@ class Demo:
                 continue
             try:
                 budget(1)
-                owner = psutil.Process(record["pid"])
-                if owner.create_time() != record["createTime"] or digest(owner.cmdline()) != record["argvDigest"]:
-                    raise InstallationError("AUTOVERSE_PROCESS_IDENTITY_UNKNOWN")
+                owner = require_owned_process(record)
                 # Capture descendant identities before signaling their owned parent.
-                descendants = [(child, child.create_time()) for child in owner.children(recursive=True)]
+                descendants = owner.children(recursive=True)
                 owner.send_signal(signal.SIGINT if role in ("vehicle", "driver", "manual") else signal.SIGTERM)
                 try:
                     process.wait(timeout=budget(8))
                 except subprocess.TimeoutExpired:
                     budget(1)
-                    if owner.create_time() == record["createTime"]:
+                    if owner.is_running():
                         owner.kill()
                     process.wait(timeout=budget(3))
-                for child, born in descendants:
+                for child in descendants:
                     try:
-                        if child.create_time() == born and child.status() != psutil.STATUS_ZOMBIE:
+                        if child.is_running() and child.status() != psutil.STATUS_ZOMBIE:
                             budget(1)
                             child.terminate()
                             try:
                                 child.wait(timeout=budget(3))
                             except psutil.TimeoutExpired:
                                 budget(1)
-                                if child.create_time() == born:
+                                if child.is_running():
                                     child.kill()
                                     child.wait(timeout=budget(3))
                     except psutil.NoSuchProcess:
