@@ -1,0 +1,1525 @@
+{
+  "schema_version": 1,
+  "feature_id": "002-hardware-verification-workbench",
+  "document_role": "additive_Studio_allocation",
+  "status": "planned",
+  "authored_on": "2026-11-27",
+  "implementation_started": true,
+  "independent_review_performed": true,
+  "canonical": {
+    "repository": "The-Xverse/xverse-platform",
+    "feature": "024-rtl-verification-studio",
+    "design_path": "specs/024-rtl-verification-studio/design_draft.md",
+    "portable_relative_path": "../../../xverse-platform/specs/024-rtl-verification-studio/design_draft.md",
+    "requirements_section": 4,
+    "architecture_sections": [
+      3,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "tasks_section": 11,
+    "acceptance_section": 12,
+    "allowlist_path": "specs/024-rtl-verification-studio/implementation-files.json",
+    "shared_requirements_duplicated": false,
+    "final_identity": "Current canonical and allowlist content hashes are bound below, together with the converged reviewed content set. The portable package manifest binds the final local plan commits; baseline commits alone do not identify the new plan documents.",
+    "author_snapshot_design_sha256": "e048f36264d77eb60eb5da9db0a39d62d3749189c66107da8043bd51bcb3797e",
+    "author_snapshot_allowlist_sha256": "da1d91fb69894a8e97b921b9dcaa518798405ab3a78692ef76836e2d11807a48",
+    "refresh_required_before_final_freeze": false,
+    "supplemental_contracts": [
+      "contracts/argus-protocol-probe.md",
+      "contracts/build-receipt-examples.json",
+      "contracts/build-receipt.md",
+      "contracts/build-receipt.schema.json",
+      "contracts/capture.schema.json",
+      "contracts/comparison-examples.json",
+      "contracts/comparison-result.md",
+      "contracts/comparison-result.schema.json",
+      "contracts/enrollment-authoring.md",
+      "contracts/enrollment-examples.json",
+      "contracts/enrollment.schema.json",
+      "contracts/generated-script-identity-examples.json",
+      "contracts/import-examples.json",
+      "contracts/import-result.md",
+      "contracts/import-result.schema.json",
+      "contracts/installation-identity-examples.json",
+      "contracts/installation-identity.md",
+      "contracts/linux-regression-selection.json",
+      "contracts/linux-regression-selection.md",
+      "contracts/provenance.schema.json",
+      "contracts/qualification-identities.md",
+      "contracts/qualification-identity-examples.json",
+      "contracts/reference-xdl.md",
+      "contracts/rtl-profile.schema.json",
+      "contracts/rtl-source-identity-examples.json",
+      "contracts/rtl-source-identity.md",
+      "contracts/runtime-and-evidence.md",
+      "contracts/trust-record.md",
+      "contracts/verification-receipt-examples.json",
+      "contracts/verification-receipt.md",
+      "contracts/verification-receipt.schema.json"
+    ],
+    "reviewed_state": "DESIGN_REVIEW_CONVERGED_IMPLEMENTATION_NOT_RUN",
+    "reviewed_content_set_sha256": "3753280b93e2b418990819232742b689ccc74abab199f4e6ae9381c01fa018be"
+  },
+  "baselines": {
+    "studio": {
+      "repository": "The-Xverse/xverse-studio",
+      "commit": "00569aaef5bf5a52de5199cd6ffa947656af7989",
+      "branch": "feat/autoverse-reproduction-guide"
+    },
+    "sdk": {
+      "repository": "The-Xverse/xverse-platform",
+      "commit": "7e6f91e385f836f0f0e944b8c830aee930f5c771",
+      "branch": "studio/autoverse-sdk-build-fixes"
+    },
+    "reference_source": "70ca4217a417bd67c3a6d84a8010319c40812266",
+    "reference_evidence_packet": "da919e73a9f5e87201cfa568461cbc78cfb9121e",
+    "assembled_pair_runtime_verification": "NOT_RUN",
+    "new_feature_acceptance": "not_granted",
+    "assembled_pair_runtime_verification_20261129": "final pair Studio 18e26bcb (S-R; records descendant 9baece30) + platform F 6b8c5367 (specs-only descendant c3b6d7651): A-002 section 9 items 1-4 pass and the RV-AC22 selections/browser specs ran under errata E1/E2; live Autoverse and Windows NOT_RUN"
+  },
+  "preserve": {
+    "studio_feature": "001-industry-agnostic-studio",
+    "task_ids": "T001-T100",
+    "history_and_statuses": true,
+    "current_plan_edits_to_001": false,
+    "future_STV_T010_cross_reference_only": "Canonical allowlist permits additive links only; preserve old IDs/status/evidence and holds.",
+    "platform_existing_capabilities": [
+      "022-maestro-public-execution",
+      "023-maestro-released-recovery"
+    ],
+    "old_reference_022": "Historical provenance only; port/renumber under024 without overwriting SDK022."
+  },
+  "windows": {
+    "state": "FROZEN",
+    "hold_source": "docs/architecture/ADR-0069-windows-work-hold.md",
+    "hold_source_commit": "00569aaef5bf5a52de5199cd6ffa947656af7989",
+    "new_request_lifts_hold": false,
+    "new_work": false,
+    "new_tests": false,
+    "new_gate": false,
+    "requirements": "preserved_open",
+    "runtime_and_reader": "selected providers independently Linux-only"
+  },
+  "requirements": [
+    {
+      "id": "RV-FR-001",
+      "definition_owner": "platform024/design_draft.md#4",
+      "status": "allocated",
+      "task_ids": [],
+      "external_task_ids": [
+        "RV-T001",
+        "RV-T002"
+      ],
+      "acceptance_ids": [
+        "RV-AC01"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "RV-FR-002",
+      "definition_owner": "platform024/design_draft.md#4",
+      "status": "allocated",
+      "task_ids": [
+        "STV-T001"
+      ],
+      "external_task_ids": [
+        "RV-T003"
+      ],
+      "acceptance_ids": [
+        "RV-AC02",
+        "RV-AC03"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "RV-FR-003",
+      "definition_owner": "platform024/design_draft.md#4",
+      "status": "allocated",
+      "task_ids": [
+        "STV-T002"
+      ],
+      "external_task_ids": [
+        "RV-T004"
+      ],
+      "acceptance_ids": [
+        "RV-AC04",
+        "RV-AC05"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "RV-FR-004",
+      "definition_owner": "platform024/design_draft.md#4",
+      "status": "allocated",
+      "task_ids": [
+        "STV-T003",
+        "STV-T004"
+      ],
+      "external_task_ids": [],
+      "acceptance_ids": [
+        "RV-AC06"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "RV-FR-005",
+      "definition_owner": "platform024/design_draft.md#4",
+      "status": "allocated",
+      "task_ids": [
+        "STV-T003"
+      ],
+      "external_task_ids": [
+        "RV-T003"
+      ],
+      "acceptance_ids": [
+        "RV-AC03",
+        "RV-AC07"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "RV-FR-006",
+      "definition_owner": "platform024/design_draft.md#4",
+      "status": "allocated",
+      "task_ids": [
+        "STV-T001",
+        "STV-T005"
+      ],
+      "external_task_ids": [],
+      "acceptance_ids": [
+        "RV-AC08"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "RV-FR-007",
+      "definition_owner": "platform024/design_draft.md#4",
+      "status": "allocated",
+      "task_ids": [
+        "STV-T002",
+        "STV-T003"
+      ],
+      "external_task_ids": [],
+      "acceptance_ids": [
+        "RV-AC05",
+        "RV-AC09"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "RV-FR-008",
+      "definition_owner": "platform024/design_draft.md#4",
+      "status": "allocated",
+      "task_ids": [
+        "STV-T004"
+      ],
+      "external_task_ids": [],
+      "acceptance_ids": [
+        "RV-AC10",
+        "RV-AC11"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "RV-FR-009",
+      "definition_owner": "platform024/design_draft.md#4",
+      "status": "allocated",
+      "task_ids": [
+        "STV-T006"
+      ],
+      "external_task_ids": [],
+      "acceptance_ids": [
+        "RV-AC12",
+        "RV-AC13"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "RV-FR-010",
+      "definition_owner": "platform024/design_draft.md#4",
+      "status": "allocated",
+      "task_ids": [
+        "STV-T006",
+        "STV-T005"
+      ],
+      "external_task_ids": [],
+      "acceptance_ids": [
+        "RV-AC06",
+        "RV-AC08",
+        "RV-AC14"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "RV-FR-011",
+      "definition_owner": "platform024/design_draft.md#4",
+      "status": "allocated",
+      "task_ids": [
+        "STV-T006",
+        "STV-T008"
+      ],
+      "external_task_ids": [],
+      "acceptance_ids": [
+        "RV-AC15"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "RV-FR-012",
+      "definition_owner": "platform024/design_draft.md#4",
+      "status": "allocated",
+      "task_ids": [
+        "STV-T007"
+      ],
+      "external_task_ids": [
+        "RV-T005"
+      ],
+      "acceptance_ids": [
+        "RV-AC16",
+        "RV-AC17"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "RV-FR-013",
+      "definition_owner": "platform024/design_draft.md#4",
+      "status": "allocated",
+      "task_ids": [
+        "STV-T006",
+        "STV-T009"
+      ],
+      "external_task_ids": [],
+      "acceptance_ids": [
+        "RV-AC18"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "RV-FR-014",
+      "definition_owner": "platform024/design_draft.md#4",
+      "status": "allocated",
+      "task_ids": [
+        "STV-T008"
+      ],
+      "external_task_ids": [],
+      "acceptance_ids": [
+        "RV-AC19",
+        "RV-AC20"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "RV-FR-015",
+      "definition_owner": "platform024/design_draft.md#4",
+      "status": "allocated",
+      "task_ids": [
+        "STV-T008"
+      ],
+      "external_task_ids": [],
+      "acceptance_ids": [
+        "RV-AC21"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "RV-FR-016",
+      "definition_owner": "platform024/design_draft.md#4",
+      "status": "allocated",
+      "task_ids": [
+        "STV-T010"
+      ],
+      "external_task_ids": [
+        "RV-T001"
+      ],
+      "acceptance_ids": [
+        "RV-AC22"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "RV-FR-017",
+      "definition_owner": "platform024/design_draft.md#4",
+      "status": "allocated",
+      "task_ids": [
+        "STV-T002",
+        "STV-T007",
+        "STV-T008"
+      ],
+      "external_task_ids": [],
+      "acceptance_ids": [
+        "RV-AC04",
+        "RV-AC17",
+        "RV-AC20"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "RV-FR-018",
+      "definition_owner": "platform024/design_draft.md#4",
+      "status": "allocated",
+      "task_ids": [
+        "STV-T010"
+      ],
+      "external_task_ids": [
+        "RV-T006"
+      ],
+      "acceptance_ids": [
+        "RV-AC23"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "RV-FR-019",
+      "definition_owner": "platform024/design_draft.md#4",
+      "status": "allocated",
+      "task_ids": [],
+      "external_task_ids": [
+        "RV-T007"
+      ],
+      "acceptance_ids": [
+        "RV-AC24"
+      ],
+      "evidence": []
+    }
+  ],
+  "tasks": [
+    {
+      "id": "STV-T001",
+      "title": "Bind the reference profile and authoring panels",
+      "milestone": "M1",
+      "depends_on": [],
+      "external_dependencies": [
+        "RV-T003"
+      ],
+      "checkpoint_dependencies": [],
+      "work": "Register the canonical platform schema and exact resource bundle/substitution grammar from contracts/reference-xdl.md as the ordinary XDL blueprint. The static blueprint retains unresolved artifact tokens. Present fixed reference configuration, host-enrolled inventory, pre-run receipt/provenance inspection and explicit Apply preview through the hardware panels; no synthetic hashes become executable defaults. Keep unsupported values read-only with an explanation, preserve unknown source content, and verify semantic equivalence with the public compiler. Update all SDK pin witnesses together only for the assembled successor required by the canonical profile.",
+      "done": "Static authoring/source round-trip, layout identity, unknown-semantic refusals and generated profile locks have exact-candidate evidence. This task alone cannot close the live Studio acceptance case.",
+      "completion_cases": [
+        "RV-AC02",
+        "RV-AC03"
+      ],
+      "owner": "Studio authoring owner",
+      "status": "not_started",
+      "requirements": [
+        "RV-FR-002",
+        "RV-FR-006"
+      ],
+      "acceptance_ids": [
+        "RV-AC02",
+        "RV-AC03",
+        "RV-AC08"
+      ],
+      "paths": [
+        "services/studio-api/src/xverse_studio/blueprints/rtl_cosim.py",
+        "services/studio-api/src/xverse_studio/xdl/__init__.py",
+        "services/studio-api/src/xverse_studio/xdl/examples.py",
+        "services/studio-api/src/xverse_studio/profiles/__init__.py",
+        "services/studio-api/pyproject.toml",
+        "uv.lock",
+        "config/platform-compatibility.json",
+        "apps/studio-web/src/features/hardware/HardwareVerificationPanel.tsx",
+        "apps/studio-web/src/features/hardware/HardwareResultsPanel.tsx",
+        "apps/studio-web/src/features/hardware/hardware.css",
+        "apps/studio-web/src/app/App.tsx",
+        "apps/studio-web/src/features/results/ResultsView.tsx",
+        "apps/studio-web/src/features/results/FrozenInputs.tsx"
+      ],
+      "evidence": [],
+      "acceptance_link_scope": "contribution; completion_cases are the task's scoped witnesses, not automatic closure of every shared case",
+      "task_local_exit": {
+        "required_before_dependents_start": "Static unresolved project, supported source edits, draft preservation and compiler-equivalent round trips pass their component tests. Runtime/provider availability may remain unavailable.",
+        "coverage_closed_later": "The actual enrolled tuple, pre-run reads, partial-save recovery and browser workflow are verified with STV-T002/003/005 before M1 closes."
+      },
+      "status_20261128": "implemented; task-local PARTIAL (existing-test fallout of the static blueprint pending a re-measured amendment)"
+    },
+    {
+      "id": "STV-T002",
+      "title": "Enroll and verify the native reference installation",
+      "milestone": "M1",
+      "depends_on": [],
+      "external_dependencies": [
+        "RV-T004"
+      ],
+      "checkpoint_dependencies": [],
+      "work": "Add native launcher options --renode-root, --rtl-reference-bundle and --rtl-trust-record. The independent operator-selected trust record supplies exact approved clean-source/build/tool/artifact identities; the bundle cannot authorize itself. Verify the current package, executable/library closure, ELF/ISA, source/tool/artifact hashes and finite host limits, then atomically publish private immutable staging. Register through the existing installed-provider map. Expose the bounded enrolled-build descriptor inventory and original pre-run receipt/provenance GET using the closed enrollment contract and already planned model/reader/API/generated-client files. This foundation precedes STV-T006 and depends on no run or evidence store. Validate the exact embedded verification object/canonical digest against independent host trust, including current source/build/artifact/trace identities and original direct witnesses; enrollment does not rerun qualification or adopt legacy result.json. Missing or changed enrollment remains unavailable without disabling authoring.",
+      "done": "Actual reference bundle admission and wrong/missing/truncated/linked/mutated dependency refusals pass without executing imported metadata. No build or arbitrary path endpoint is added.",
+      "completion_cases": [
+        "RV-AC04",
+        "RV-AC05",
+        "RV-AC09"
+      ],
+      "owner": "Studio provider owner",
+      "status": "not_started",
+      "requirements": [
+        "RV-FR-003",
+        "RV-FR-007",
+        "RV-FR-017"
+      ],
+      "acceptance_ids": [
+        "RV-AC04",
+        "RV-AC05",
+        "RV-AC06",
+        "RV-AC09",
+        "RV-AC17",
+        "RV-AC20",
+        "RV-AC23"
+      ],
+      "paths": [
+        "services/studio-api/src/xverse_studio/providers/renode_verilator/__init__.py",
+        "services/studio-api/src/xverse_studio/providers/renode_verilator/installation.py",
+        "services/studio-api/src/xverse_studio/providers/renode_verilator/enrollment.py",
+        "services/studio-api/src/xverse_studio/host/launcher.py",
+        "services/studio-api/src/xverse_studio/hardware_verification/__init__.py",
+        "services/studio-api/src/xverse_studio/hardware_verification/models.py",
+        "services/studio-api/src/xverse_studio/hardware_verification/reader.py",
+        "services/studio-api/src/xverse_studio/api/hardware_verification.py",
+        "services/studio-api/src/xverse_studio/api/app.py",
+        "packages/contracts/openapi.json",
+        "packages/contracts/api.ts",
+        "apps/studio-web/src/api/types.ts",
+        "apps/studio-web/src/api/client.ts",
+        "tests/contract/test_renode_verilator_admission.py",
+        "tests/contract/test_renode_verilator_preparation.py",
+        "tests/integration/test_hardware_verification_evidence.py"
+      ],
+      "evidence": [],
+      "acceptance_link_scope": "contribution; completion_cases are the task's scoped witnesses, not automatic closure of every shared case",
+      "task_local_exit": {
+        "required_before_dependents_start": "Real native package/trust admission and rejection checks pass; bounded inventory projection and original-member reader/API components have passing isolated contract tests. No active-run, descriptor dispatch or start-idempotency test is required to begin STV-T003.",
+        "coverage_closed_later": "STV-T003 installs the actual descriptor/preparation binding; STV-T004 owns active runs, persistent claims and dispatch. RV-AC09 remains open until those and reconnect/browser checks pass."
+      },
+      "status_20261128": "implemented; task-local PASS"
+    },
+    {
+      "id": "STV-T003",
+      "title": "Map frozen XDL into public Maestro preparation",
+      "milestone": "M1",
+      "depends_on": [
+        "STV-T002"
+      ],
+      "external_dependencies": [],
+      "checkpoint_dependencies": [],
+      "work": "Implement RenodeVerilatorProvider descriptor/readiness and exact effective-configuration mapping. Use CanonicalSubmission, InspectionHost, SchemaPin, prepare_execution and plan_lifecycle; issue host-bound permits only after authenticated current admission. Enforce the reference-only contract, nine lifecycle phases for three compiled units with CPU as sole native owner, one active run, cumulative128claims per root, existing preflight TTL, idempotency and immutable source/installation identities. Refuse claim129 without deleting or rotating claims.",
+      "done": "Pure preparation and negative admission exercise every accepted executable field; stale, unsupported or changed inputs cause zero launch. Generic Runs dispatch is reused without an industry-specific branch.",
+      "completion_cases": [
+        "RV-AC03",
+        "RV-AC05",
+        "RV-AC09"
+      ],
+      "owner": "Studio provider owner",
+      "status": "not_started",
+      "requirements": [
+        "RV-FR-004",
+        "RV-FR-005",
+        "RV-FR-007"
+      ],
+      "acceptance_ids": [
+        "RV-AC02",
+        "RV-AC03",
+        "RV-AC05",
+        "RV-AC06",
+        "RV-AC07",
+        "RV-AC09"
+      ],
+      "paths": [
+        "services/studio-api/src/xverse_studio/providers/renode_verilator/adapter.py",
+        "services/studio-api/src/xverse_studio/providers/renode_verilator/preparation.py",
+        "tests/contract/test_renode_verilator_admission.py",
+        "tests/contract/test_renode_verilator_preparation.py"
+      ],
+      "evidence": [],
+      "acceptance_link_scope": "contribution; completion_cases are the task's scoped witnesses, not automatic closure of every shared case",
+      "task_local_exit": {
+        "required_before_dependents_start": "Actual installed-provider descriptor, finite public preparation and stale/unsupported admission checks pass before native acquisition. The complete tuple resolves to the stable installation identity.",
+        "coverage_closed_later": "STV-T004 proves public native dispatch/capacity; STV-T005 verifies first-project use. Preparation tests alone do not close RV-AC06/09."
+      },
+      "status_20261128": "implemented; task-local PASS"
+    },
+    {
+      "id": "STV-T004",
+      "title": "Own the direct native process and capture lifecycle",
+      "milestone": "M1",
+      "depends_on": [
+        "STV-T003"
+      ],
+      "external_dependencies": [],
+      "checkpoint_dependencies": [],
+      "work": "Return the existing BackendTask and retain one persistent PublicExecutionService with original OwnedChild handles. Run only the qualified direct Renode apphost and installed no-listener script. Capture actual memory/IP reads into the bounded atomic file, then keep the child waiting until public stop/cleanup; premature exit is failure with raw capture preserved. Observe readiness independently of firmware outcome. Expose childState but processExitCode:null with unsupported-by-public-handle availability. Use one aggregate10second startup budget, short state locks, owner cancellation Event polling at most50ms and5second cooperative cleanup; report overrun/unknown and fence uncertainty.",
+      "done": "Actual direct-process positive and expected-negative captures, startup/timeout/cancel, lost acknowledgement, absent pidfd/owner and unknown-cleanup cases are recorded. No Robot, runner, shell, compiler, process-group shortcut or invented memory value substitutes for the direct child.",
+      "completion_cases": [
+        "RV-AC06",
+        "RV-AC10",
+        "RV-AC11"
+      ],
+      "owner": "Studio provider owner",
+      "status": "not_started",
+      "requirements": [
+        "RV-FR-004",
+        "RV-FR-008"
+      ],
+      "acceptance_ids": [
+        "RV-AC06",
+        "RV-AC09",
+        "RV-AC10",
+        "RV-AC11",
+        "RV-AC14"
+      ],
+      "paths": [
+        "services/studio-api/src/xverse_studio/providers/renode_verilator/owner.py",
+        "services/studio-api/src/xverse_studio/providers/renode_verilator/execution.py",
+        "tests/contract/test_renode_verilator_owner.py",
+        "tests/integration/test_renode_verilator_execution.py"
+      ],
+      "evidence": [],
+      "acceptance_link_scope": "contribution; completion_cases are the task's scoped witnesses, not automatic closure of every shared case",
+      "task_local_exit": {
+        "required_before_dependents_start": "Real Renode runs through the public lifecycle with captures retained; startup/control/cleanup/unknown-owner and claim-capacity tests pass. Typed hardware result API and browser presentation are not prerequisites for this task exit.",
+        "coverage_closed_later": "STV-T006 adds verified hardware evidence/result interpretation; STV-T005 proves browser controls, lost acknowledgement/reconnect and full M1 workflow."
+      },
+      "status_20261128": "implemented; task-local PASS with native Renode runs (d2f11311)"
+    },
+    {
+      "id": "STV-T005",
+      "title": "Complete the actual Studio M1 workflow",
+      "milestone": "M1",
+      "depends_on": [
+        "STV-T001",
+        "STV-T004",
+        "STV-T006"
+      ],
+      "external_dependencies": [],
+      "checkpoint_dependencies": [],
+      "work": "Connect the hardware panels to existing preflight/run/command/events/resync and frozen-input flows plus the typed hardware-result reader. Show expected outcome, firmware verdict, case assessment, execution, cleanup and each evidence source independently. Show mailboxResult and ipResult separately. Apply typed source through existing document PUT: Deployment then Scenario, chaining returned revisions, preserving drafts/untouched documents and generation guards. A partial, ambiguous, stale or conflicting save requires reload/reconciliation and cannot claim atomic success. Verify first project and normal/disconnected-IRQ cases in the actual browser, including keyboard controls, reconnect and retained readback.",
+      "done": "RV-AC08 has real browser-to-backend-to-Maestro-to-Renode/RTL-to-Argus-to-browser evidence on one exact pair. Static UI, screenshots or the earlier standalone proof cannot complete this task or M1.",
+      "completion_cases": [
+        "RV-AC08",
+        "RV-AC14"
+      ],
+      "owner": "Studio UI owner",
+      "status": "not_started",
+      "requirements": [
+        "RV-FR-006",
+        "RV-FR-010"
+      ],
+      "acceptance_ids": [
+        "RV-AC02",
+        "RV-AC03",
+        "RV-AC04",
+        "RV-AC05",
+        "RV-AC06",
+        "RV-AC08",
+        "RV-AC09",
+        "RV-AC14",
+        "RV-AC15",
+        "RV-AC17"
+      ],
+      "paths": [
+        "apps/studio-web/src/features/hardware/HardwareVerificationPanel.tsx",
+        "apps/studio-web/src/features/hardware/HardwareResultsPanel.tsx",
+        "apps/studio-web/src/features/hardware/hardware.css",
+        "apps/studio-web/src/app/App.tsx",
+        "apps/studio-web/src/features/results/ResultsView.tsx",
+        "apps/studio-web/src/features/results/FrozenInputs.tsx",
+        "tests/e2e/hardware-verification.spec.ts"
+      ],
+      "evidence": [],
+      "acceptance_link_scope": "contribution; completion_cases are the task's scoped witnesses, not automatic closure of every shared case",
+      "task_local_exit": {
+        "required_before_dependents_start": "The complete positive and IRQ-negative browser flow, first enrollment application, partial-save recovery, keyboard controls, reconnect and retained readback pass on the exact pair. M1 cannot close without this task.",
+        "coverage_closed_later": "M2 extends traces/imports/rerun; final aggregate regression and evidence review occur under STV-T010/RV-T006."
+      },
+      "status_20261128": "implemented; task-local PARTIAL (completed live resync during an active run NOT_RUN)"
+    },
+    {
+      "id": "STV-T006",
+      "title": "Write and read typed hardware evidence",
+      "milestone": "M1",
+      "depends_on": [
+        "STV-T003"
+      ],
+      "external_dependencies": [],
+      "checkpoint_dependencies": [],
+      "verification_dependencies": [
+        "STV-T004"
+      ],
+      "work": "Create a separate provider-owned public Argus root <runId>.hardware.argus with the same run/plan and distinct source role from Maestro. Retain immutable provenance.json plus original portable build/source receipts and their hashes. Implement the exact closed result/capture-wrapper/annotation contracts, immutable reader and hardware-result API, including provenance and declared/observed clocks. Preserve inputSemanticDigest separately, current recorded/assessed integrity, missing/invalid capture and requestedVirtualTimeNs as requested duration only. Historical reading must not require installed simulator tools.",
+      "done": "Actual dual-source and adverse reader/reducer tests prove original identities, no private writer access, faithful negative outcomes and absent clock mappings. Production result types and generated contracts agree. Live verification waits for STV-T004.",
+      "completion_cases": [
+        "RV-AC12",
+        "RV-AC13",
+        "RV-AC14",
+        "RV-AC15"
+      ],
+      "owner": "Evidence owner",
+      "status": "not_started",
+      "requirements": [
+        "RV-FR-009",
+        "RV-FR-010",
+        "RV-FR-011",
+        "RV-FR-013"
+      ],
+      "acceptance_ids": [
+        "RV-AC06",
+        "RV-AC08",
+        "RV-AC12",
+        "RV-AC13",
+        "RV-AC14",
+        "RV-AC15",
+        "RV-AC18"
+      ],
+      "paths": [
+        "services/studio-api/src/xverse_studio/providers/renode_verilator/evidence.py",
+        "services/studio-api/src/xverse_studio/hardware_verification/__init__.py",
+        "services/studio-api/src/xverse_studio/hardware_verification/models.py",
+        "services/studio-api/src/xverse_studio/hardware_verification/reader.py",
+        "services/studio-api/src/xverse_studio/api/hardware_verification.py",
+        "services/studio-api/src/xverse_studio/api/app.py",
+        "packages/contracts/openapi.json",
+        "packages/contracts/api.ts",
+        "apps/studio-web/src/api/types.ts",
+        "apps/studio-web/src/api/client.ts",
+        "tests/integration/test_hardware_verification_evidence.py"
+      ],
+      "evidence": [],
+      "acceptance_link_scope": "contribution; completion_cases are the task's scoped witnesses, not automatic closure of every shared case",
+      "task_local_exit": {
+        "required_before_dependents_start": "Public writer/reader/reducer/API tests pass, including real captures from STV-T004, distinct source identities, corruption handling and exact clock facts. Pure fixtures alone cannot satisfy the runtime exit.",
+        "coverage_closed_later": "STV-T005 verifies displayed evidence and independent result axes; STV-T007 adds optional artifact download/history extensions."
+      },
+      "status_20261128": "implemented; task-local PASS with fresh native runs"
+    },
+    {
+      "id": "STV-T007",
+      "title": "Expose bounded trace artifacts and retention",
+      "milestone": "M2",
+      "depends_on": [],
+      "external_dependencies": [
+        "RV-T005"
+      ],
+      "checkpoint_dependencies": [
+        "M1"
+      ],
+      "work": "Expose admitted VCD metadata, fixed trace-control/status protocol, local cycle/reset origin, coverage and safe attachment download. Resolve opaque artifact IDs through the immutable manifest, recheck bytes and enforce the canonical limits. Include new owned roots and records in backup/restore/retention while preserving active/unresolved ownership. Do not add a waveform editor, executable preview or external tool launch.",
+      "done": "Real trace metadata plus traversal/link/type/size/hash failures, retained readback, backup/restore and retention boundaries pass. Trace-off remains the default; partial trace coverage remains explicit.",
+      "completion_cases": [
+        "RV-AC17",
+        "RV-AC18"
+      ],
+      "owner": "Evidence/UI owner",
+      "status": "not_started",
+      "requirements": [
+        "RV-FR-012",
+        "RV-FR-017"
+      ],
+      "acceptance_ids": [
+        "RV-AC04",
+        "RV-AC16",
+        "RV-AC17",
+        "RV-AC18",
+        "RV-AC20"
+      ],
+      "paths": [
+        "services/studio-api/src/xverse_studio/hardware_verification/models.py",
+        "services/studio-api/src/xverse_studio/hardware_verification/reader.py",
+        "services/studio-api/src/xverse_studio/api/hardware_verification.py",
+        "services/studio-api/src/xverse_studio/api/app.py",
+        "packages/contracts/openapi.json",
+        "packages/contracts/api.ts",
+        "apps/studio-web/src/api/types.ts",
+        "apps/studio-web/src/api/client.ts",
+        "apps/studio-web/src/features/hardware/HardwareResultsPanel.tsx",
+        "apps/studio-web/src/features/hardware/HardwareArtifactsPanel.tsx",
+        "services/studio-api/src/xverse_studio/retention/service.py",
+        "services/studio-api/src/xverse_studio/retention/files.py",
+        "services/studio-api/src/xverse_studio/host/recovery.py",
+        "tests/integration/test_hardware_artifacts.py",
+        "tests/integration/test_hardware_retention.py"
+      ],
+      "evidence": [
+        "evidence/studio/002-hardware-verification/stv-t007-r3/",
+        "evidence/studio/002-hardware-verification/stv-t007-r4/",
+        "evidence/studio/002-hardware-verification/stv-t010/"
+      ],
+      "acceptance_link_scope": "contribution; completion_cases are the task's scoped witnesses, not automatic closure of every shared case",
+      "task_local_exit": {
+        "required_before_dependents_start": "Manifest-bound original download, path/type/hash/size refusals, current integrity, historical reads without tools, and new-root backup/retention tests pass.",
+        "coverage_closed_later": "STV-T009 closes rerun clauses of RV-AC18; STV-T010 repeats affected whole-candidate regressions."
+      },
+      "status_20261129": "implemented; task-local PASS (repairs r1-r4; review round 5 0/0/3; T7R5-01 repaired in a0dcd109)"
+    },
+    {
+      "id": "STV-T008",
+      "title": "Import normalized external evidence and compare functionally",
+      "milestone": "M2",
+      "depends_on": [],
+      "external_dependencies": [],
+      "checkpoint_dependencies": [
+        "M1"
+      ],
+      "work": "Add strict inert external report/original-byte import and typed functional comparison using existing Store/idempotency/authentication conventions. Label user-normalized provenance, preserve original hashes and unknowns, and compare only the exact fields and identity conditions frozen in the canonical comparison contract. Admit one canonical case with exactly two phase records per import; compare firmwareVerdict separately from derived caseAssessment. Unknown verdict is indeterminate; equal negative signatures preserve firmware failure, and renamed/multi-case reports reject. Use closed HardwareImportView: immutable record plus fresh current integrity, with private storage excluded. Identical retries retain the record reference and recheck originals after idempotency lookup; never cache current as the durable result. Keep generic numeric comparison admission intact.",
+      "done": "Clearly labeled synthetic fixtures exercise equal/different/incompatible/indeterminate outcomes, corruption, unsupported schemas, limits and no execution on import. Actual user Palladium comparison remains NOT_RUN until M3b inputs and reviewed normalization exist.",
+      "completion_cases": [
+        "RV-AC19",
+        "RV-AC20",
+        "RV-AC21"
+      ],
+      "owner": "Evidence/UI owner",
+      "status": "not_started",
+      "requirements": [
+        "RV-FR-011",
+        "RV-FR-014",
+        "RV-FR-015",
+        "RV-FR-017"
+      ],
+      "acceptance_ids": [
+        "RV-AC04",
+        "RV-AC15",
+        "RV-AC17",
+        "RV-AC19",
+        "RV-AC20",
+        "RV-AC21"
+      ],
+      "paths": [
+        "services/studio-api/src/xverse_studio/hardware_verification/models.py",
+        "services/studio-api/src/xverse_studio/hardware_verification/reader.py",
+        "services/studio-api/src/xverse_studio/api/hardware_verification.py",
+        "services/studio-api/src/xverse_studio/api/app.py",
+        "packages/contracts/openapi.json",
+        "packages/contracts/api.ts",
+        "apps/studio-web/src/api/types.ts",
+        "apps/studio-web/src/api/client.ts",
+        "apps/studio-web/src/features/hardware/HardwareResultsPanel.tsx",
+        "services/studio-api/src/xverse_studio/hardware_verification/exchange.py",
+        "services/studio-api/src/xverse_studio/hardware_verification/comparison.py",
+        "apps/studio-web/src/features/hardware/HardwareComparisonPanel.tsx",
+        "apps/studio-web/src/features/comparison/ComparisonWorkspace.tsx",
+        "tests/integration/test_hardware_external_import.py",
+        "tests/integration/test_hardware_comparison.py",
+        "tests/e2e/hardware-comparison.spec.ts"
+      ],
+      "evidence": [
+        "evidence/studio/002-hardware-verification/stv-t008-r1/",
+        "evidence/studio/002-hardware-verification/stv-t010/"
+      ],
+      "acceptance_link_scope": "contribution; completion_cases are the task's scoped witnesses, not automatic closure of every shared case",
+      "task_local_exit": {
+        "required_before_dependents_start": "Implemented API/UI tests cover closed formats, original bytes, fresh retry integrity, capacity and every comparison precedence case using explicitly synthetic external evidence.",
+        "coverage_closed_later": "Real user Palladium evidence remains M3b; synthetic parser/comparison success cannot claim vendor authenticity or equivalence."
+      },
+      "status_20261129": "implemented; task-local PASS with labeled synthetic external evidence (repair r1; review round 2 0/0/4; T8R2-01..04 open); real Palladium comparison NOT_RUN (M3b)"
+    },
+    {
+      "id": "STV-T009",
+      "title": "Admit frozen reruns without replaying ownership",
+      "milestone": "M2",
+      "depends_on": [],
+      "external_dependencies": [],
+      "checkpoint_dependencies": [
+        "M1"
+      ],
+      "work": "Enable frozen rerun only after the original snapshot/artifact identities are verified against fresh current enrollment. Allocate a new run, permit and original child handle; preserve old evidence. Reconnect, idempotency retries and backend restart cannot replay an uncertain start. Keep retained evidence playback read-only even with tools absent.",
+      "done": "Original retained reads have no effects; fresh rerun identities and stale/missing artifact, lost-acknowledgement and restart fences are verified through the public APIs.",
+      "completion_cases": [
+        "RV-AC18"
+      ],
+      "owner": "Studio provider owner",
+      "status": "not_started",
+      "requirements": [
+        "RV-FR-013"
+      ],
+      "acceptance_ids": [
+        "RV-AC18"
+      ],
+      "paths": [
+        "services/studio-api/src/xverse_studio/providers/renode_verilator/owner.py",
+        "services/studio-api/src/xverse_studio/providers/renode_verilator/execution.py",
+        "tests/integration/test_hardware_rerun.py"
+      ],
+      "evidence": [
+        "evidence/studio/002-hardware-verification/stv-t009-r1/",
+        "evidence/studio/002-hardware-verification/stv-t009-r2/",
+        "evidence/studio/002-hardware-verification/stv-t010/"
+      ],
+      "acceptance_link_scope": "contribution; completion_cases are the task's scoped witnesses, not automatic closure of every shared case",
+      "task_local_exit": {
+        "required_before_dependents_start": "A new run/permit is created from frozen inputs; changed/missing original artifacts and unknown ownership refuse activation; original child/permit is never reused.",
+        "coverage_closed_later": "Combined historical readback and rerun coverage closes RV-AC18 with STV-T007; final regression is STV-T010."
+      },
+      "status_20261129": "implemented; task-local PASS (repair r2; T9R2-04 repaired in a0dcd109); separate review of repair r2 and a0dcd109 pending"
+    },
+    {
+      "id": "STV-T010",
+      "title": "Retain regressions, exact-pair evidence and review disposition",
+      "milestone": "M2",
+      "depends_on": [
+        "STV-T007",
+        "STV-T008",
+        "STV-T009"
+      ],
+      "external_dependencies": [],
+      "checkpoint_dependencies": [],
+      "work": "Run the exact existing Linux node/file selection and exclusions in canonical contracts/linux-regression-selection.md and its JSON ledger; do not execute frozen Windows-policy functions or use the earlier whole-file inventory unfiltered. Record actual browser/native candidate evidence, source/configuration identity, limitations, original findings, repairs and affected re-verification. Cross-reference additive002 in001 only as allowed, preserving every old ID/status/history. Supply the Studio portion of RV-T006's acceptance handoff.",
+      "done": "The exact pair has the required scoped regression and review records. Unavailable live environments remain NOT_RUN. No author self-acceptance, automatic main merge or publication occurs.",
+      "completion_cases": [
+        "RV-AC22",
+        "RV-AC23"
+      ],
+      "owner": "Review/QA owner",
+      "status": "not_started",
+      "requirements": [
+        "RV-FR-016",
+        "RV-FR-018"
+      ],
+      "acceptance_ids": [
+        "RV-AC22",
+        "RV-AC23"
+      ],
+      "paths": [
+        "specs/001-industry-agnostic-studio/tasks.md",
+        "specs/001-industry-agnostic-studio/traceability.json"
+      ],
+      "evidence": [
+        "evidence/studio/002-hardware-verification/a002-s-r/",
+        "evidence/studio/002-hardware-verification/rv-ac22-base/",
+        "evidence/studio/002-hardware-verification/rv-ac22-browser/",
+        "evidence/studio/002-hardware-verification/stv-t010-r1/",
+        "evidence/studio/002-hardware-verification/stv-t010-r2/",
+        "evidence/studio/002-hardware-verification/stv-t010-r3/",
+        "evidence/studio/002-hardware-verification/stv-t010-r4/",
+        "evidence/studio/002-hardware-verification/stv-t010/"
+      ],
+      "acceptance_link_scope": "contribution; completion_cases are the task's scoped witnesses, not automatic closure of every shared case",
+      "task_local_exit": {
+        "required_before_dependents_start": "Required affected Linux/core/Autoverse and actual browser checks pass or remain explicitly blocked/NOT_RUN; exact source/evidence/independent review records are complete. No Windows work is run. A blocked required check prevents the verification exit.",
+        "coverage_closed_later": "RV-T006 presents the complete candidate; user acceptance is still a distinct final gate."
+      },
+      "status_20261129": "implemented; verification task-local PASS pending review closure. Round 1 (0/1/7) repaired in r2 026f1f68; A-008 in r3 ed78dd1f (node 5/5 and owner/native 54 at load1 2-4; at load1 >= 8, 17 of 33 attempts missed and the node failed in 2 of 6 variant executions of the aborted 9ca16354 run; A-008 bounds the flake only at low load (load1 2-4 observed); at load1 >= 8 it does not); round 2 (0/1/3) repaired in r4 81a03184. A-002 item 3 passed on 831282f8 under erratum E1; the S-R repeat runs under E1 and the numeric load gate E2 (both pending user acceptance); A-002 S-R re-pin to F 6b8c5367 (Studio 18e26bcb) and section 9 repeat on the final pair passed under errata E1/E2 (item 3 run 2: check exit 0, K1-K9 matched, 2265 testcases, skip set 16; run 1 void at load1 9.81); RV-AC22 exact-pair browser clause run under E1/E2 (rv-ac22-browser, set 2 counts); r5: fresh base classification (rv-ac22-base: identical 10 failing IDs on base 00569aa with its own environment; the counted base set 2 was re-evaluated after the run under the other-worktrees rule, its wrapper-stored verdict being e1Invalid on an own-worktree key only; explicit user decision item); r6: records only (review round 4).",
+      "status_20261130": "review round 4 (0/1/5) addressed records-only in r6; closure review round 5 (0/0/5) closed r6, nits T10R5-01..05 carried; exact candidate accepted by the user on 2026-11-30 (RV-T006)."
+    }
+  ],
+  "external_tasks": [
+    {
+      "id": "RV-T001",
+      "owner": "platform024",
+      "role": "paired source/instruction/lock inventory"
+    },
+    {
+      "id": "RV-T002",
+      "owner": "platform024",
+      "role": "reference asset port and provenance"
+    },
+    {
+      "id": "RV-T003",
+      "owner": "platform024",
+      "role": "canonical schema and contract"
+    },
+    {
+      "id": "RV-T004",
+      "owner": "platform024",
+      "role": "immutable package and qualified no-listener direct apphost"
+    },
+    {
+      "id": "RV-T005",
+      "owner": "platform024",
+      "role": "optional bounded VCD producer"
+    },
+    {
+      "id": "RV-T006",
+      "owner": "platform024",
+      "role": "exact-pair handoff and later acceptance"
+    },
+    {
+      "id": "RV-T007",
+      "owner": "platform024",
+      "role": "M3a public GPIO/UART reviewed admission, then M3b private target intake and contract"
+    }
+  ],
+  "acceptance_cases": [
+    {
+      "id": "RV-AC01",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Consume the verified exact pair, reference provenance and collision disposition; no Studio acceptance inherited.",
+      "requirements": [
+        "RV-FR-001"
+      ],
+      "task_ids": [],
+      "scope": "upstream_or_future_dependency",
+      "required_environment": "canonical case environment; actual native Linux/browser/provider evidence where live behavior is claimed",
+      "evidence": []
+    },
+    {
+      "id": "RV-AC02",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "UI/source/CLI compile the same authored bytes; a layout-only change preserves executable identity.",
+      "requirements": [
+        "RV-FR-002"
+      ],
+      "task_ids": [
+        "STV-T001",
+        "STV-T003",
+        "STV-T005"
+      ],
+      "scope": "Studio_or_shared_evidence",
+      "required_environment": "canonical case environment; actual native Linux/browser/provider evidence where live behavior is claimed",
+      "evidence": []
+    },
+    {
+      "id": "RV-AC03",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Unsupported profile/graph/bus/reset/clock/path/command intent remains preserved but cannot launch.",
+      "requirements": [
+        "RV-FR-002",
+        "RV-FR-005"
+      ],
+      "task_ids": [
+        "STV-T001",
+        "STV-T003",
+        "STV-T005"
+      ],
+      "scope": "Studio_or_shared_evidence",
+      "required_environment": "canonical case environment; actual native Linux/browser/provider evidence where live behavior is claimed",
+      "evidence": []
+    },
+    {
+      "id": "RV-AC04",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Enrollment/import metadata is inert; independent host trust, actual bundle/runtime closure identity and unsafe-alias/self-consistent-forgery failures are checked. Include descriptor inventory and pre-run original receipt/provenance reads with no project/run/permit/acquisition, strict fixed role bounds and no native/host-path bytes. Consume exact embedded native qualification/canonical digest bound to independent trust; reject stale/mixed/incomplete proof, without claiming startup reran tests or closing the full live gate.",
+      "requirements": [
+        "RV-FR-003",
+        "RV-FR-017"
+      ],
+      "task_ids": [
+        "STV-T002",
+        "STV-T005"
+      ],
+      "scope": "Studio_or_shared_evidence",
+      "required_environment": "canonical case environment; actual native Linux/browser/provider evidence where live behavior is claimed",
+      "evidence": []
+    },
+    {
+      "id": "RV-AC05",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Changed or expired inputs, tools, schemas, provider or enrollment invalidate start. Include stale enrollment sets, mixed Deployment/Scenario tuples, partial source saves and fresh current backend admission. Consume exact embedded native qualification/canonical digest bound to independent trust; reject stale/mixed/incomplete proof, without claiming startup reran tests or closing the full live gate.",
+      "requirements": [
+        "RV-FR-003",
+        "RV-FR-007"
+      ],
+      "task_ids": [
+        "STV-T002",
+        "STV-T003",
+        "STV-T005"
+      ],
+      "scope": "Studio_or_shared_evidence",
+      "required_environment": "canonical case environment; actual native Linux/browser/provider evidence where live behavior is claimed",
+      "evidence": []
+    },
+    {
+      "id": "RV-AC06",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Actual direct native execution produces both complete positive and expected-negative captures; no synthesized reads. Consume exact embedded native qualification/canonical digest bound to independent trust; reject stale/mixed/incomplete proof, without claiming startup reran tests or closing the full live gate.",
+      "requirements": [
+        "RV-FR-004",
+        "RV-FR-010"
+      ],
+      "task_ids": [
+        "STV-T002",
+        "STV-T003",
+        "STV-T004",
+        "STV-T006",
+        "STV-T005"
+      ],
+      "scope": "Studio_or_shared_evidence",
+      "required_environment": "canonical case environment; actual native Linux/browser/provider evidence where live behavior is claimed",
+      "evidence": []
+    },
+    {
+      "id": "RV-AC07",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Consume platform-owned RTL/reset/MMIO evidence on the assembled reference; no extra bus claim.",
+      "requirements": [
+        "RV-FR-005"
+      ],
+      "task_ids": [
+        "STV-T003"
+      ],
+      "scope": "upstream_or_future_dependency",
+      "required_environment": "canonical case environment; actual native Linux/browser/provider evidence where live behavior is claimed",
+      "evidence": []
+    },
+    {
+      "id": "RV-AC08",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Real browser journey executes both cases, operates stop/cancel by keyboard, reconnects and reloads retained results. Include unresolved first project, explicit Apply preview, Deployment then Scenario PUT revision chaining, draft preservation, conflict/ambiguous failure and explicit reload reconciliation.",
+      "requirements": [
+        "RV-FR-006",
+        "RV-FR-010"
+      ],
+      "task_ids": [
+        "STV-T001",
+        "STV-T005"
+      ],
+      "scope": "Studio_or_shared_evidence",
+      "required_environment": "canonical case environment; actual native Linux/browser/provider evidence where live behavior is claimed",
+      "evidence": []
+    },
+    {
+      "id": "RV-AC09",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "One active run, cumulative claim128/129 admission boundary and stable idempotency; no root rotation or duplicate launch on lost acknowledgement.",
+      "requirements": [
+        "RV-FR-007"
+      ],
+      "task_ids": [
+        "STV-T002",
+        "STV-T003",
+        "STV-T004",
+        "STV-T005"
+      ],
+      "scope": "Studio_or_shared_evidence",
+      "required_environment": "canonical case environment; actual native Linux/browser/provider evidence where live behavior is claimed",
+      "evidence": []
+    },
+    {
+      "id": "RV-AC10",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Observe capture-wait/public-stop release, immediate-exit and capture/observe/cancel races, delayed-ready cancellation and measured cooperative provider-receipt-to-release budgets; timeout/unknown never pass. Deliberately pause command publication after HTTP acceptance; normal completion can win before delivery and the late operation settles RUN_TERMINAL_BEFORE_COMMAND. Verify first owner-selected intent and no deadline renewal.",
+      "requirements": [
+        "RV-FR-008"
+      ],
+      "task_ids": [
+        "STV-T004"
+      ],
+      "scope": "Studio_or_shared_evidence",
+      "required_environment": "canonical case environment; actual native Linux/browser/provider evidence where live behavior is claimed",
+      "evidence": []
+    },
+    {
+      "id": "RV-AC11",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Lost pidfd/owner, dead task, uncertain cleanup and invalid recovery remain unknown/fenced.",
+      "requirements": [
+        "RV-FR-008"
+      ],
+      "task_ids": [
+        "STV-T004"
+      ],
+      "scope": "Studio_or_shared_evidence",
+      "required_environment": "canonical case environment; actual native Linux/browser/provider evidence where live behavior is claimed",
+      "evidence": []
+    },
+    {
+      "id": "RV-AC12",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Two public Argus sources have distinct IDs/roles and matching run/plan; input semantics stay separate. Synthetic author Argus protocol checks supply no native/Studio acceptance; this case remains NOT_RUN.",
+      "requirements": [
+        "RV-FR-009"
+      ],
+      "task_ids": [
+        "STV-T006"
+      ],
+      "scope": "Studio_or_shared_evidence",
+      "required_environment": "canonical case environment; actual native Linux/browser/provider evidence where live behavior is claimed",
+      "evidence": []
+    },
+    {
+      "id": "RV-AC13",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Tampered/missing/truncated evidence degrades current integrity without rewriting the originals.",
+      "requirements": [
+        "RV-FR-009"
+      ],
+      "task_ids": [
+        "STV-T006"
+      ],
+      "scope": "Studio_or_shared_evidence",
+      "required_environment": "canonical case environment; actual native Linux/browser/provider evidence where live behavior is claimed",
+      "evidence": []
+    },
+    {
+      "id": "RV-AC14",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Firmware outcome, expected-case assessment, process, cleanup and integrity remain independent; mailbox/IP results are distinct.",
+      "requirements": [
+        "RV-FR-010"
+      ],
+      "task_ids": [
+        "STV-T004",
+        "STV-T006",
+        "STV-T005"
+      ],
+      "scope": "Studio_or_shared_evidence",
+      "required_environment": "canonical case environment; actual native Linux/browser/provider evidence where live behavior is claimed",
+      "evidence": []
+    },
+    {
+      "id": "RV-AC15",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Requested duration is not labeled an observed clock; missing mappings prevent timing claims and large ticks remain exact.",
+      "requirements": [
+        "RV-FR-011"
+      ],
+      "task_ids": [
+        "STV-T006",
+        "STV-T005",
+        "STV-T008"
+      ],
+      "scope": "Studio_or_shared_evidence",
+      "required_environment": "canonical case environment; actual native Linux/browser/provider evidence where live behavior is claimed",
+      "evidence": []
+    },
+    {
+      "id": "RV-AC16",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Consume actual bounded optional VCD evidence from platform; trace-off remains default and truncation remains partial.",
+      "requirements": [
+        "RV-FR-012"
+      ],
+      "task_ids": [
+        "STV-T007"
+      ],
+      "scope": "upstream_or_future_dependency",
+      "required_environment": "canonical case environment; actual native Linux/browser/provider evidence where live behavior is claimed",
+      "evidence": [
+        "evidence/studio/002-hardware-verification/stv-t010/"
+      ],
+      "status_20261129": "PARTIAL: native trace (RV-T005) and Studio trace metadata/download/display verified (STV-T007; browser 4/4); complete native trace coverage NOT_RUN (A-004 cap)."
+    },
+    {
+      "id": "RV-AC17",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Verify manifest-bound download, unsafe paths/types/limits/hash refusal, and retained backup/restore. Include bounded pre-run read privacy/role/hash checks; receipt/source provenance only, no native artifact bytes.",
+      "requirements": [
+        "RV-FR-012",
+        "RV-FR-017"
+      ],
+      "task_ids": [
+        "STV-T002",
+        "STV-T005",
+        "STV-T007"
+      ],
+      "scope": "Studio_or_shared_evidence",
+      "required_environment": "canonical case environment; actual native Linux/browser/provider evidence where live behavior is claimed",
+      "evidence": [
+        "evidence/studio/002-hardware-verification/stv-t010/"
+      ],
+      "status_20261129": "PARTIAL: artifact path/type/size/hash refusals, backup/restore and retention verified (STV-T007 r1-r4); aggregate closure awaits the final candidate review."
+    },
+    {
+      "id": "RV-AC18",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Read original capture/provenance/build receipts without tools and without effects; rerun makes a fresh run/permit and rejects stale/missing original artifacts.",
+      "requirements": [
+        "RV-FR-013"
+      ],
+      "task_ids": [
+        "STV-T006",
+        "STV-T007",
+        "STV-T009"
+      ],
+      "scope": "Studio_or_shared_evidence",
+      "required_environment": "canonical case environment; actual native Linux/browser/provider evidence where live behavior is claimed",
+      "evidence": [
+        "evidence/studio/002-hardware-verification/stv-t010/"
+      ],
+      "status_20261129": "PARTIAL: tools-absent readback and fresh rerun/refusals verified (STV-T007, STV-T009; browser probe 1/1, frozen-rerun 34/34); review of STV-T009 r2 pending."
+    },
+    {
+      "id": "RV-AC19",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Retain synthetic normalized report plus original bytes/hash and label user-normalized producer assertions.",
+      "requirements": [
+        "RV-FR-014"
+      ],
+      "task_ids": [
+        "STV-T008"
+      ],
+      "scope": "Studio_or_shared_evidence",
+      "required_environment": "selected native Linux Studio pair; labeled synthetic external evidence for parser/comparator; actual user Palladium lane NOT_RUN",
+      "evidence": [
+        "evidence/studio/002-hardware-verification/stv-t010/"
+      ],
+      "status_20261129": "PARTIAL: synthetic normalized import with original bytes verified (STV-T008); real user Palladium evidence NOT_RUN (M3b)."
+    },
+    {
+      "id": "RV-AC20",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Reject malformed/oversized/unknown/duplicate/nonfinite/unsafe imports and prove no execution from import. Include malformed stored import, changed/missing originals and identical retry returning the immutable record with freshly rechecked current integrity.",
+      "requirements": [
+        "RV-FR-014",
+        "RV-FR-017"
+      ],
+      "task_ids": [
+        "STV-T008"
+      ],
+      "scope": "Studio_or_shared_evidence",
+      "required_environment": "selected native Linux Studio pair; labeled synthetic external evidence for parser/comparator; actual user Palladium lane NOT_RUN",
+      "evidence": [
+        "evidence/studio/002-hardware-verification/stv-t010/"
+      ],
+      "status_20261129": "PARTIAL: import refusals, no execution, immutable record and fresh current integrity verified with synthetic inputs (STV-T008)."
+    },
+    {
+      "id": "RV-AC21",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Test exact status precedence, one canonical case/two phases, firmwareVerdict axis, equal negative signatures, unknown verdict and multi-case/renamed rejection; no timing parity. Valid different canonical source cases retain incompatible; unknown aliases reject. Validate closed comparison record/current projections and synthetic examples.",
+      "requirements": [
+        "RV-FR-015"
+      ],
+      "task_ids": [
+        "STV-T008"
+      ],
+      "scope": "Studio_or_shared_evidence",
+      "required_environment": "selected native Linux Studio pair; labeled synthetic external evidence for parser/comparator; actual user Palladium lane NOT_RUN",
+      "evidence": [
+        "evidence/studio/002-hardware-verification/stv-t010/"
+      ],
+      "status_20261129": "PARTIAL: comparison precedence/status cases verified with synthetic external evidence (STV-T008); no timing parity or vendor equivalence claimed."
+    },
+    {
+      "id": "RV-AC22",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Use exact contracts/linux-regression-selection.md selectors/exclusions at the exact pair; unavailable live lanes remain NOT_RUN, Windows frozen.",
+      "requirements": [
+        "RV-FR-016"
+      ],
+      "task_ids": [
+        "STV-T010"
+      ],
+      "scope": "Studio_or_shared_evidence",
+      "required_environment": "canonical case environment; actual native Linux/browser/provider evidence where live behavior is claimed",
+      "evidence": [
+        "evidence/studio/002-hardware-verification/a002-s-r/",
+        "evidence/studio/002-hardware-verification/rv-ac22-base/",
+        "evidence/studio/002-hardware-verification/rv-ac22-browser/",
+        "evidence/studio/002-hardware-verification/stv-t010-r1/",
+        "evidence/studio/002-hardware-verification/stv-t010-r2/",
+        "evidence/studio/002-hardware-verification/stv-t010-r3/",
+        "evidence/studio/002-hardware-verification/stv-t010-r4/",
+        "evidence/studio/002-hardware-verification/stv-t010/"
+      ],
+      "status_20261129": "PARTIAL: live Autoverse and Windows NOT_RUN; residuals pending the user's explicit disposition at RV-T006 (no rule pre-accepts them): 10 browser failures on the exact pair (frozen-input-inspection new run/back/superseded x2; recorded-comparison deliberate focus/bounded paging x2 in the comparison suite), identical to a fresh base 00569aa run with its own environment (rv-ac22-base: 67 passed, 10 failed); A2-K5 with K1-K9. The 81 Studio selectors are covered by the passing section 9 full suite (128 passed + A2-K5). SDK selection 128 passed; hardware 13/4/4, frozen-rerun 34, probe 1 passed. The base set 2 was counted by a post-run re-evaluation (wrapper stored e1Invalid on an own-worktree key only); explicit user decision item. No acceptance claimed.",
+      "status_20261130": "partial unchanged; residuals (10 browser failures, K1-K9 incl. A2-K5) and the base set 2 re-evaluation accepted by the user on 2026-11-30; live Autoverse and Windows NOT_RUN."
+    },
+    {
+      "id": "RV-AC23",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "Bind source/test/browser/native evidence, original review findings and successor repairs; explicit user acceptance precedes integration. Consume exact embedded native qualification/canonical digest bound to independent trust; reject stale/mixed/incomplete proof, without claiming startup reran tests or closing the full live gate.",
+      "requirements": [
+        "RV-FR-018"
+      ],
+      "task_ids": [
+        "STV-T002",
+        "STV-T010"
+      ],
+      "scope": "Studio_or_shared_evidence",
+      "required_environment": "canonical case environment; actual native Linux/browser/provider evidence where live behavior is claimed",
+      "evidence": [
+        "evidence/studio/002-hardware-verification/a002-s-r/",
+        "evidence/studio/002-hardware-verification/stv-t010-r1/",
+        "evidence/studio/002-hardware-verification/stv-t010-r2/",
+        "evidence/studio/002-hardware-verification/stv-t010-r3/",
+        "evidence/studio/002-hardware-verification/stv-t010-r4/",
+        "evidence/studio/002-hardware-verification/stv-t010/"
+      ],
+      "status_20261129": "PARTIAL: candidate SHAs, argv, environment, exits, logs, hashes and review history retained (stv-t010); separate review of the STV-T010 candidate and explicit user acceptance (RV-T006) pending.",
+      "status_20261130": "user-acceptance clause: exact candidate accepted by the user on 2026-11-30."
+    },
+    {
+      "id": "RV-AC24",
+      "definition_owner": "platform024/design_draft.md#12",
+      "status": "NOT_RUN",
+      "studio_witness": "M3a reviews public GPIO/UART contracts before admission; M3b requires the private target packet and reviewed contract before user IP/HAL/Palladium claims.",
+      "requirements": [
+        "RV-FR-019"
+      ],
+      "task_ids": [],
+      "scope": "upstream_or_future_dependency",
+      "required_environment": "future actual-IP/HAL input packet and separately admitted contract",
+      "evidence": []
+    }
+  ],
+  "milestones": [
+    {
+      "id": "M0",
+      "owner": "platform024",
+      "status": "planned",
+      "studio_role": "consume and verify prerequisites, not duplicate canonical M0",
+      "task_ids": [],
+      "implementation_or_acceptance_claim": false
+    },
+    {
+      "id": "M1",
+      "owner": "joint platform024 / Studio002",
+      "status": "planned",
+      "task_ids": [
+        "STV-T001",
+        "STV-T002",
+        "STV-T003",
+        "STV-T004",
+        "STV-T005",
+        "STV-T006"
+      ],
+      "mandatory_actual_Studio": true,
+      "critical_acceptance_id": "RV-AC08",
+      "exit": "Complete canonical M1 live/native/browser/evidence/ownership checks and separate review; static UI or standalone proof cannot substitute.",
+      "acceptance": "NOT_RUN"
+    },
+    {
+      "id": "M2",
+      "owner": "joint platform024 / Studio002",
+      "status": "planned",
+      "task_ids": [
+        "STV-T007",
+        "STV-T008",
+        "STV-T009",
+        "STV-T010"
+      ],
+      "exit": "Canonical bounded artifacts, normalized import/comparison, rerun, regression and handoff checks.",
+      "acceptance": "NOT_RUN",
+      "status_20261129": "implemented; STV-T010 r1 verified (A-002 item 3 pass); separate review, A-002 S-R and user acceptance pending"
+    },
+    {
+      "id": "M3",
+      "owner": "future platform target admission",
+      "status": "planned_future",
+      "task_ids": [],
+      "implementation_scope": "not_authorized_by_current_plan_task",
+      "input_dependency": "M3a public GPIO/UART contracts first; M3b actual user IP/HAL/bus/map/IRQ/ISA/test/Palladium packet",
+      "acceptance": "NOT_RUN",
+      "stage_order": [
+        "M3a",
+        "M3b"
+      ],
+      "private_inputs_required_for": [
+        "M3b"
+      ]
+    }
+  ],
+  "evidence_architecture": {
+    "lifecycle_owner": "public Maestro service",
+    "hardware_owner": "installed provider through public Argus API",
+    "hardware_root_template": "<runId>.hardware.argus",
+    "source_ids": [
+      "lc-<h>",
+      "hw-<h>"
+    ],
+    "source_id_requirement": "h is first32 lowercase hexadecimal characters of SHA-256 over UTF8 runId; ID grammar/128-character bound retained",
+    "source_roles": [
+      "lifecycle",
+      "hardware-verification"
+    ],
+    "shared_identity": [
+      "runId",
+      "planDigest"
+    ],
+    "separate_identity": "inputSemanticDigest",
+    "private_writer_access": false,
+    "APB_native_XCOM_wrapper": false,
+    "typed_hardware_reader": "planned",
+    "clock_qualification": "requestedVirtualTimeNs is requested duration, not observed clock. Host elapsed time and local RTL rising-edge cycles including reset/MMIO retain separate origins; no cross-domain mapping.",
+    "immutable_provenance": "Retain original versioned provenance.json and portable build/source receipts; bounded projection survives tool removal",
+    "public_exit_code": "processExitCode:null; exitCodeAvailability:unsupported-by-public-handle; childState separately observed",
+    "completion": "Capture publication keeps child alive; original public stop initiates owned cleanup marker then release. Premature exit is failure even with capture.",
+    "enrollment_before_run": "STV-T002 descriptor inventory/read-only original receipt/source provenance GET uses independent enrollment and needs no run, permit or STV-T006 runtime store.",
+    "import_projection": "HardwareImportView retains immutable record plus fresh current checks; idempotency stores original reference and recomputes current after lookup, including identical retries.",
+    "argus_protocol_probe": "Author synthetic annotation/storage check only; correlation_id=None and omitted causation_id. Does not close RV-AC12 or any native/Studio gate.",
+    "verification_receipt": "Complete canonical build-receipt.json.verification object; native qualify produces exact current source/build proof before M1, explicit package --verification-receipt selector, independently trusted digest verified at enrollment; fixed eight members.",
+    "identity_contracts": "installation-identity.md defines the stable enrolled provider identity; qualification-identities.md defines the separate acyclic native test context; dynamic FixedProcessInstallation identity remains launchDigest.",
+    "outer_build_receipt": "build-receipt.md/schema defines the complete outer object, exact four artifact facts and embedded/outer equalities; eight payload members plus their manifest remain fixed."
+  },
+  "sads": {
+    "source": "REF-002",
+    "ids": [
+      "XVE-SYS-0159",
+      "XVE-SYS-0160",
+      "XVE-SYS-0161",
+      "XVE-SYS-0162",
+      "XVE-SYS-0163",
+      "XVE-SYS-0164",
+      "XVE-SYS-0165",
+      "XVE-SYS-0166",
+      "XVE-SYS-0167",
+      "XVE-SYS-0168",
+      "XVE-SYS-0169",
+      "XVE-SYS-0170",
+      "XVE-SYS-0171",
+      "XVE-SYS-0172",
+      "XVE-SYS-0173",
+      "XVE-SYS-0174",
+      "XVE-SYS-0175",
+      "XVE-SYS-0176",
+      "XVE-SYS-0177",
+      "XVE-SYS-0178"
+    ],
+    "existing_owner": "UI / SDK",
+    "architecture_disposition": "allocated",
+    "feature_statement_disposition": "needs_clarification",
+    "source_text_status": "unavailable",
+    "satisfaction": "not_claimed",
+    "canonical_register": "xverse-platform/docs/architecture/sads-requirements-traceability.json",
+    "normative_sentences_invented": false
+  },
+  "author_findings": [
+    {
+      "id": "STV-AUTH-001",
+      "classification": "author_consistency_note_not_independent_review",
+      "status": "author_resolved_pending_separate_review_disposition",
+      "owner": "platform024 author",
+      "evidence": "Canonical draft \u00a710 abbreviates the existing preflight endpoint; selected Studio api/app.py registers POST /api/v1/projects/{projectId}/preflights.",
+      "action": "Use the actual project-scoped route and reconcile canonical text before handoff.",
+      "resolution": "Canonical successor uses project-scoped preflight and exact named mailboxResult/ipResult fields with explicit phase and firmwareVerdict semantics; no companion workaround."
+    },
+    {
+      "id": "STV-AUTH-002",
+      "classification": "author_consistency_note_not_independent_review",
+      "status": "author_resolved_pending_separate_review_disposition",
+      "owner": "platform024 author",
+      "evidence": "Canonical \u00a78 distinguishes mailboxResult/ipResult, while draft \u00a710 comparison lists result.",
+      "action": "Freeze an explicit comparison field mapping in canonical contracts; do not invent a companion alias.",
+      "resolution": "Canonical successor uses project-scoped preflight and exact named mailboxResult/ipResult fields with explicit phase and firmwareVerdict semantics; no companion workaround."
+    }
+  ],
+  "validation_scope": {
+    "existing_validator": "scripts/validate_spec_package.py hardcodes001; not a002 validator",
+    "current_checks": "Author document/JSON/forward-reverse/allowlist consistency only. Canonical hashes must be rebound at final freeze; no runtime or independent review evidence.",
+    "runtime_tests": "NOT_RUN",
+    "browser_tests": "NOT_RUN",
+    "regression_selection": "platform024/contracts/linux-regression-selection.md plus exact JSON ledger; excludes both frozen Windows-policy functions",
+    "runtime_tests_20261129": "A-002 item 3 on 831282f8: pass under erratum E1; r2 026f1f68: A-007 node 5/5, rerun 24, owner/native 53 + 1 sampling-gap miss (superseded); r3 ed78dd1f: A-008 node 5/5 and owner/native 54 passed at load1 2-4 (earlier a245886a/9ca16354 runs at load1 8-48 retained, with node failures in the aborted run); r4 81a03184: bound probe; selections ran on a0dcd109/db3f533fb; see validation.md; final pair 18e26bcb + F: A-002 section 9 items 1-4 pass under E1/E2 (a002-s-r)",
+    "browser_tests_20261129": "STV-T010: hardware-verification 13, hardware-artifacts 4, hardware-comparison 4, frozen-rerun 34, STV-T009 probe 1 passed on real native runs; Linux browser selection 67 passed, 10 failed, identical 10 failing at base 00569aa"
+  },
+  "publication_and_integration": {
+    "current_authorization": "M2 candidate accepted by the user on 2026-11-30 (RV-T006)",
+    "main_acceptance": "granted_by_user_2026-11-30",
+    "merge": "not_performed_into_studio_main; accepted local branch accepted/002-hardware-verification-workbench (see acceptance-decision.json)",
+    "publication": "not_performed"
+  }
+}

@@ -33,6 +33,12 @@ def main():
     parser.add_argument("--autoverse-root", type=Path, help="Enroll the explicitly selected existing Linux Autoverse demo installation; no downloads or builds.")
     parser.add_argument("--autoverse-native-bridge", type=Path,
         help="Explicit verified native bridge build directory; requires --autoverse-root and enables the separate platform simulation provider.")
+    parser.add_argument("--renode-root", type=Path,
+        help="Explicit pinned Renode 1.17.0 portable runtime root for the renode.verilator reference; requires --rtl-reference-bundle and --rtl-trust-record. No downloads or builds.")
+    parser.add_argument("--rtl-reference-bundle", type=Path,
+        help="Explicit qualified M55/APB3 reference bundle directory to enroll; requires --renode-root and --rtl-trust-record.")
+    parser.add_argument("--rtl-trust-record", type=Path,
+        help="Independently operator-selected trust record file outside the bundle; requires --renode-root and --rtl-reference-bundle.")
     maintenance = parser.add_mutually_exclusive_group()
     maintenance.add_argument(
         "--backup",
@@ -61,6 +67,9 @@ def main():
     args.data_dir = args.data_dir or default_root()
     if args.autoverse_native_bridge is not None and args.autoverse_root is None:
         parser.error("--autoverse-native-bridge requires the explicitly enrolled --autoverse-root.")
+    rtl_options = (args.renode_root, args.rtl_reference_bundle, args.rtl_trust_record)
+    if any(value is not None for value in rtl_options) and not all(value is not None for value in rtl_options):
+        parser.error("--renode-root, --rtl-reference-bundle and --rtl-trust-record must be selected together.")
     if not 1024 <= args.port <= 65535:
         parser.error("Choose an unprivileged loopback port 1024–65535.")
     root = args.data_dir.absolute()
@@ -92,7 +101,7 @@ def main():
                 parser.error(
                     "RECOVERY_INCOMPLETE: restore into a new data root; do not start this partial root."
                 )
-            _owned_main(args, root, parser)
+            _owned_main(args, root, parser, owned)
     except RootOwnedError:
         parser.error("This data root is owned by another running Studio launcher.")
     except RootUnsafeError as exc:
@@ -101,7 +110,7 @@ def main():
         parser.error("RECOVERY_UNSAFE_FILE: use a private local data directory without links and an original regular owner lock.")
 
 
-def _owned_main(args, root, parser):
+def _owned_main(args, root, parser, owned=None):
     if args.backup:
         if not (root / "studio.sqlite").is_file():
             parser.error("RECOVERY_DATABASE_MISSING: select an existing data root.")
@@ -154,6 +163,15 @@ def _owned_main(args, root, parser):
             except Exception as error:
                 code = str(error) if isinstance(error, InstallationError) else "AUTOVERSE_PLATFORM_ENROLLMENT_FAILED"
                 installed["autoverse.platform"] = UnavailableProvider("autoverse.platform", code)
+    if getattr(args, "renode_root", None) is not None:
+        # Explicit host enrollment against the already owned data-root anchor; it reads
+        # bytes only. A refusal keeps authoring available with an unavailable provider.
+        from xverse_studio.providers.renode_verilator import PROVIDER_ID as RTL_PROVIDER_ID, install_from_launcher
+
+        installed = {} if installed is None else installed
+        installed[RTL_PROVIDER_ID] = install_from_launcher(
+            owned, renode_root=args.renode_root, bundle_root=args.rtl_reference_bundle,
+            trust_record=args.rtl_trust_record)
     app = create_app(
         root,
         allowed_hosts=[f"127.0.0.1:{args.port}", f"localhost:{args.port}"],

@@ -1,0 +1,73 @@
+..................................................FF.................... [ 49%]
+.....................................................................FEE [ 98%]
+EE                                                                       [100%]
+==================================== ERRORS ====================================
+_ ERROR at teardown of test_cancelled_campaign_does_not_schedule_pending_children _
+
+tmp_path = PosixPath('${TMP}/pytest-of-<user>/pytest-174/test_cancelled_campaign_does_n0')
+
+    @pytest.fixture
+    def client(tmp_path):
+        from xverse_studio.api.app import create_app
+    
+        app = create_app(
+            tmp_path, allowed_hosts=["testserver"], bootstrap_token="test-bootstrap"
+        )
+>       with TestClient(app, base_url="http://testserver") as c:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.13/site-packages/starlette/testclient.py:584: in __exit__
+    self.exit_stack.close()
+${HOME}/.pyenv/versions/3.13.13/lib/python3.13/contextlib.py:627: in close
+    self.__exit__(None, None, None)
+${HOME}/.pyenv/versions/3.13.13/lib/python3.13/contextlib.py:619: in __exit__
+    raise exc
+${HOME}/.pyenv/versions/3.13.13/lib/python3.13/contextlib.py:604: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+${HOME}/.pyenv/versions/3.13.13/lib/python3.13/contextlib.py:482: in _exit_wrapper
+    callback(*args, **kwds)
+.venv/lib/python3.13/site-packages/starlette/testclient.py:576: in wait_shutdown
+    portal.call(self.wait_shutdown)
+.venv/lib/python3.13/site-packages/anyio/from_thread.py:340: in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+${HOME}/.pyenv/versions/3.13.13/lib/python3.13/concurrent/futures/_base.py:456: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+${HOME}/.pyenv/versions/3.13.13/lib/python3.13/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+.venv/lib/python3.13/site-packages/anyio/from_thread.py:265: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/starlette/testclient.py:624: in wait_shutdown
+    await receive()
+.venv/lib/python3.13/site-packages/starlette/testclient.py:614: in receive
+    self.task.result()
+${HOME}/.pyenv/versions/3.13.13/lib/python3.13/concurrent/futures/_base.py:449: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+${HOME}/.pyenv/versions/3.13.13/lib/python3.13/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+.venv/lib/python3.13/site-packages/anyio/from_thread.py:265: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/starlette/testclient.py:589: in lifespan
+    await self.app(scope, self.stream_receive.receive, self.stream_send.send)
+.venv/lib/python3.13/site-packages/fastapi/applications.py:1160: in __call__
+    await super().__call__(scope, receive, send)
+.venv/lib/python3.13/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+.venv/lib/python3.13/site-packages/starlette/middleware/errors.py:151: in __call__
+    await self.app(scope, receive, send)
+.venv/lib/python3.13/site-packages/starlette/middleware/base.py:103: in __call__
+    await self.app(scope, receive, send)
+.venv/lib/python3.13/site-packages/starlette/middleware/exceptions.py:49: in __call__
+    await self.app(scope, receive, send)
+.venv/lib/python3.13/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+.venv/lib/python3.13/site-packages/starlette/routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+.venv/lib/py

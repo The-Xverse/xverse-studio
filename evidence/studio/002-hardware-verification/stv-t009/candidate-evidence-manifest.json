@@ -1,0 +1,574 @@
+{
+ "schemaVersion": "1.0",
+ "title": "STV-T009 frozen rerun without replaying ownership (candidate evidence manifest, design_draft.md section 12)",
+ "status": "Task-local evidence for the exact candidate below. No aggregate acceptance case is closed and no user acceptance is implied.",
+ "repositories": {
+  "xverse-studio": {
+   "branch": "feature/002-hardware-verification-workbench",
+   "base": "b077a2084371f705e953ad08bed4d753d9566fe4",
+   "baseNote": "b077a208 is an evidence-only child of the stated base 4bb9ac00 (committed concurrently; no source/test change).",
+   "revision": "3a48111131325955d6355ee67471a09ce54b2211",
+   "codeCommits": [
+    "91bb2199",
+    "f32be015",
+    "3a481111"
+   ],
+   "dirtyDiffDigest": null,
+   "cleanTreeChecks": "git status --porcelain empty and HEAD unchanged before and after the whole command set"
+  },
+  "xverse-platform": {
+   "branch": "feature/024-rtl-verification-studio",
+   "revision": "7b8234674ff04325be0e7ac14a2e2393cac2b241",
+   "specDirty": false,
+   "access": "read-only"
+  }
+ },
+ "requirements": [
+  "RV-FR-013"
+ ],
+ "tasks": [
+  "STV-T009"
+ ],
+ "acceptanceContributions": [
+  "RV-AC18 (rerun clauses: new ID/current permit, changed/missing original artifacts, inert replay without tools; historical readback portion is STV-T007)"
+ ],
+ "platformInputs": {
+  "design_draft.md": "sha256:e048f36264d77eb60eb5da9db0a39d62d3749189c66107da8043bd51bcb3797e",
+  "implementation-files.json": "sha256:da1d91fb69894a8e97b921b9dcaa518798405ab3a78692ef76836e2d11807a48",
+  "contracts/runtime-and-evidence.md": "sha256:631c96edd8593a3af5c6d40796d09c88b33bc9d1e387be2c6076adcf9f9741f9",
+  "contracts/linux-regression-selection.json": "sha256:f1421fa277de883158c594ea9d50c950d3790d3a35bae3d7a3339580020f4357",
+  "egm/amendments/A-001.md": "sha256:36a1c3a6e312788f514b49d62700f6d09ad131b1de3be27846ccdf55ec83bdde",
+  "egm/amendments/A-003.md": "sha256:ddfed5a05e2f8a78711282508320dccc820535f86e23abe0ebb93cb494bd8212",
+  "egm/amendments/A-004.md": "sha256:707cb0a186ea4c296c06dbf48a895b216d506e7f2d5295352f9309a412f04d52"
+ },
+ "nativeInputs": {
+  "m2r1-none": {
+   "manifest": [
+    "bundle-manifest.json",
+    "sha256:c399019fd1126daf013033edd48960edc3cd57bbaf5473878143925b54bc66f3"
+   ],
+   "trustCandidate": "sha256:2c1f8fbfd44fb48b28c2e9455a39b8f88512853c686dbff3b731bc85efb5063f"
+  },
+  "m2r1-vcd": {
+   "manifest": [
+    "bundle-manifest.json",
+    "sha256:c1857abb16f6540ffa3402fb7f47158f906efcde0fcb3deaf464d131366a97e2"
+   ],
+   "trustCandidate": "sha256:9e89d565f8b6c4e8f16821cb0ee93ae7ca83950f97044b0d83330b313d0eca8a"
+  },
+  "m0-final": {
+   "manifest": [
+    "bundle-manifest.json",
+    "sha256:bd16d028daf022357e6fefe03a1a2897ede63de1bbe4f21dbac04f9f495fd1a1"
+   ],
+   "trustCandidate": "sha256:fa831827e86e48220060e516dce903b25741195d9ab6ceaf740ec2353933c159"
+  }
+ },
+ "environment": {
+  "host": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "release": "6.8.0-149-generic"
+  },
+  "environmentFile": "${VSDX_ROOT}/env.sh sourced (pinned PATH/Node 24, PYTHONPATH unset, TMPDIR on the build disk, PYTEST_DISABLE_PLUGIN_AUTOLOAD=1, PLAYWRIGHT_BROWSERS_PATH)",
+  "identity": {
+   "RENODE_ROOT": "${RENODE_ROOT}",
+   "RTL_BUNDLE": "${RTL_BUNDLE}",
+   "RTL_TRUST_CANDIDATE": "${RTL_TRUST_CANDIDATE}",
+   "PLATFORM_WT": "${PLATFORM_WT}",
+   "STUDIO_WT": "${STUDIO_WT}",
+   "PLAYWRIGHT_BROWSERS_PATH": "${PLAYWRIGHT_BROWSERS_PATH}",
+   "TMPDIR": "${TMPDIR}"
+  },
+  "installation": "existing worktree .venv and node_modules (unchanged lock files)",
+  "tools": [
+   {
+    "name": "python",
+    "version": "Python 3.13.13",
+    "executableSha256": "sha256:9907c621375bc585b55087a939f30310d5bc6e3b6b15a986f734dc24077cf968"
+   },
+   {
+    "name": "pytest",
+    "version": "9.0.3"
+   },
+   {
+    "name": "ruff",
+    "version": "ruff 0.15.4"
+   },
+   {
+    "name": "node",
+    "version": "v24.22.1",
+    "executableSha256": "sha256:e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb"
+   },
+   {
+    "name": "npm",
+    "version": "11.19.1"
+   },
+   {
+    "name": "playwright",
+    "version": "Version 1.64.1"
+   },
+   {
+    "name": "git",
+    "version": "git version 2.34.1"
+   },
+   {
+    "name": "chromium-headless-shell",
+    "revision": "1248",
+    "executableSha256": "sha256:4fa61f0ba0b4f89b7bec242c32ca16d3bccf69dbfef0651924a9ba8fede5f9d6"
+   },
+   {
+    "name": "renode",
+    "version": "1.17.0 (pinned root)",
+    "executableSha256": "sha256:822209a27168e2ce2e5e679ed481686b555c8e154745431b25d8b4104c34138f"
+   },
+   {
+    "name": "fastapi",
+    "version": "0.135.1"
+   },
+   {
+    "name": "pydantic",
+    "version": "2.12.5"
+   },
+   {
+    "name": "xverse platform SDK",
+    "note": "installed distributions xverse-xdl 0.4.0 (provides xverse.maestro/xverse.argus), xverse-hwsim 0.1.0; unchanged from the base"
+   }
+  ]
+ },
+ "sanitization": "Host prefixes replaced by ${PLAYWRIGHT_BROWSERS_PATH}, ${RENODE_ROOT}, ${TMPDIR}, ${STUDIO_WT}, ${PLATFORM_WT}, ${VSDX_ROOT}, ${HOME}, ${MEDIA}; user names by ${USER}; 'pid=N' forms by ${PID}. Each record keeps original and retained size/SHA-256. Logs use .txt names because the repository ignores *.log.",
+ "commands": [
+  {
+   "id": "a",
+   "description": "STV-T009 new integration file (FRESH NATIVE, RETAINED COPY, FAKE CHILD, SYNTHETIC classes)",
+   "argv": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-v",
+    "tests/integration/test_hardware_rerun.py"
+   ],
+   "fullArgvSha256": "sha256:94d9636ddaa8a557ee0bb099a1ac9de9a16295a4b8c6ee3bb188a4cb45cd5a6c",
+   "workingDirectoryRole": "studio worktree root (${STUDIO_WT})",
+   "environmentAdditions": {},
+   "startedAt": "2026-11-28T20:42:25.123Z",
+   "finishedAt": "2026-11-28T20:43:56.769Z",
+   "elapsedSeconds": 91.645,
+   "timedOut": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/a.stdout.txt",
+    "originalSizeBytes": 3099,
+    "originalSha256": "sha256:9246d97bbec91a6de8079fb9249b043fdc3f25291955aa83f453b566476329a0",
+    "retainedSizeBytes": 2784,
+    "retainedSha256": "sha256:797f0dea0baac81a7146d2f888c03f3015c26ba6b2ecd9dcf1302d419e1e9975"
+   },
+   "stderr": {
+    "retained": "commands/a.stderr.txt",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "resultSummary": [
+    "=================== 16 passed, 1 warning in 90.51s (0:01:30) ==================="
+   ]
+  },
+  {
+   "id": "b",
+   "description": "Affected provider/hardware selection: 3 renode_verilator contract files, native execution, evidence, artifacts, retention, external import, comparison and rerun files",
+   "argv": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "tests/contract/test_renode_verilator_admission.py",
+    "tests/contract/test_renode_verilator_owner.py",
+    "tests/contract/test_renode_verilator_preparation.py",
+    "tests/integration/test_renode_verilator_execution.py",
+    "tests/integration/test_hardware_verification_evidence.py",
+    "tests/integration/test_hardware_artifacts.py",
+    "tests/integration/test_hardware_retention.py",
+    "tests/integration/test_hardware_external_import.py",
+    "tests/integration/test_hardware_comparison.py",
+    "tests/integration/test_hardware_rerun.py"
+   ],
+   "fullArgvSha256": "sha256:eed35cf3759821b214fca254f6596834d89ad48b3eb6a67a50e3615fd4210f90",
+   "workingDirectoryRole": "studio worktree root (${STUDIO_WT})",
+   "environmentAdditions": {},
+   "startedAt": "2026-11-28T20:44:33.929Z",
+   "finishedAt": "2026-11-28T20:51:56.982Z",
+   "elapsedSeconds": 443.053,
+   "timedOut": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/b.stdout.txt",
+    "originalSizeBytes": 1178,
+    "originalSha256": "sha256:dd5418ed79261db04403a50e2679b2d8ceee07b7b878a3d6655c866ab6c94761",
+    "retainedSizeBytes": 1073,
+    "retainedSha256": "sha256:d2b397fc3dd41528a907d2cf5d0795fb0f0c3cb5d584004e7403e13fe23893a2"
+   },
+   "stderr": {
+    "retained": "commands/b.stderr.txt",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "resultSummary": [
+    "436 passed, 1 warning in 442.51s (0:07:22)"
+   ]
+  },
+  {
+   "id": "c",
+   "description": "Generic frozen rerun regression (reference provider path, unchanged code)",
+   "argv": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-v",
+    "tests/integration/test_recorded_replay_and_rerun.py"
+   ],
+   "fullArgvSha256": "sha256:d533e9d3684f986dc3a022abf8c5e016bed499d23e82ba553d441ea2e43d1314",
+   "workingDirectoryRole": "studio worktree root (${STUDIO_WT})",
+   "environmentAdditions": {},
+   "startedAt": "2026-11-28T20:43:56.769Z",
+   "finishedAt": "2026-11-28T20:44:33.928Z",
+   "elapsedSeconds": 37.158,
+   "timedOut": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/c.stdout.txt",
+    "originalSizeBytes": 2237,
+    "originalSha256": "sha256:d6d0abd19828121c444db7a5daa5d977b029c3c8a1fa16fdde9a5680474b041d",
+    "retainedSizeBytes": 1922,
+    "retainedSha256": "sha256:6fa2e84e56be89b6b4ce4711058ae89281158a0d8d8b34dd4a1e94fe3eb3d658"
+   },
+   "stderr": {
+    "retained": "commands/c.stderr.txt",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "resultSummary": [
+    "======================== 8 passed, 1 warning in 36.62s ========================="
+   ]
+  },
+  {
+   "id": "d",
+   "description": "ruff on the changed Python files",
+   "argv": [
+    ".venv/bin/ruff",
+    "check",
+    "--no-cache",
+    "services/studio-api/src/xverse_studio/providers/renode_verilator/owner.py",
+    "services/studio-api/src/xverse_studio/providers/renode_verilator/execution.py",
+    "services/studio-api/src/xverse_studio/providers/renode_verilator/adapter.py",
+    "tests/integration/test_hardware_rerun.py"
+   ],
+   "fullArgvSha256": "sha256:db04d5ed14657dc5f5c381e4cabb41fae60cd11b0b3fd621f3a5367219ca8956",
+   "workingDirectoryRole": "studio worktree root (${STUDIO_WT})",
+   "environmentAdditions": {},
+   "startedAt": "2026-11-28T20:42:15.800Z",
+   "finishedAt": "2026-11-28T20:42:15.816Z",
+   "elapsedSeconds": 0.016,
+   "timedOut": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/d.stdout.txt",
+    "originalSizeBytes": 19,
+    "originalSha256": "sha256:82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "retainedSizeBytes": 19,
+    "retainedSha256": "sha256:82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+   },
+   "stderr": {
+    "retained": "commands/d.stderr.txt",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "resultSummary": [
+    "All checks passed!"
+   ]
+  },
+  {
+   "id": "e",
+   "description": "npm run typecheck",
+   "argv": [
+    "npm",
+    "run",
+    "typecheck"
+   ],
+   "fullArgvSha256": "sha256:6e9c62f980769a097b08268682ba5f038d61a980ada47bcc0eb2db97c245f183",
+   "workingDirectoryRole": "studio worktree root (${STUDIO_WT})",
+   "environmentAdditions": {},
+   "startedAt": "2026-11-28T20:42:15.817Z",
+   "finishedAt": "2026-11-28T20:42:19.592Z",
+   "elapsedSeconds": 3.775,
+   "timedOut": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/e.stdout.txt",
+    "originalSizeBytes": 149,
+    "originalSha256": "sha256:88a3b0b327fca4b8a5b64bb735b50ecfa42c132c9bb083af41025e1b5808488d",
+    "retainedSizeBytes": 149,
+    "retainedSha256": "sha256:88a3b0b327fca4b8a5b64bb735b50ecfa42c132c9bb083af41025e1b5808488d"
+   },
+   "stderr": {
+    "retained": "commands/e.stderr.txt",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "resultSummary": []
+  },
+  {
+   "id": "f",
+   "description": "npm run build (frontend unchanged; dist is required by the browser specs)",
+   "argv": [
+    "npm",
+    "run",
+    "build"
+   ],
+   "fullArgvSha256": "sha256:4d06bcf3b463893c44963b2822505625ae8da51142d63d259fe55e476cfbde3c",
+   "workingDirectoryRole": "studio worktree root (${STUDIO_WT})",
+   "environmentAdditions": {},
+   "startedAt": "2026-11-28T20:42:19.593Z",
+   "finishedAt": "2026-11-28T20:42:25.122Z",
+   "elapsedSeconds": 5.529,
+   "timedOut": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/f.stdout.txt",
+    "originalSizeBytes": 688,
+    "originalSha256": "sha256:1f3a20a0c14c444aa4ed7cca3b5fc08d4531abb092fc282b3c73a20c9a4696c9",
+    "retainedSizeBytes": 688,
+    "retainedSha256": "sha256:1f3a20a0c14c444aa4ed7cca3b5fc08d4531abb092fc282b3c73a20c9a4696c9"
+   },
+   "stderr": {
+    "retained": "commands/f.stderr.txt",
+    "originalSizeBytes": 558,
+    "originalSha256": "sha256:9c91afaf8b3910af4f27c3aee7a4f1dca8eef04cfc0239555f520ac1f7b547fa",
+    "retainedSizeBytes": 558,
+    "retainedSha256": "sha256:9c91afaf8b3910af4f27c3aee7a4f1dca8eef04cfc0239555f520ac1f7b547fa"
+   },
+   "resultSummary": []
+  },
+  {
+   "id": "g",
+   "description": "hardware-verification.spec.ts (M1 browser flows; Results view now offers rerun for hardware runs)",
+   "argv": [
+    "npm",
+    "run",
+    "test:e2e",
+    "--",
+    "tests/e2e/hardware-verification.spec.ts"
+   ],
+   "fullArgvSha256": "sha256:b1510c73f73c8b28c5b651a026ddbf89d34a1617ed5b14a201f718106135a0e5",
+   "workingDirectoryRole": "studio worktree root (${STUDIO_WT})",
+   "environmentAdditions": {
+    "STUDIO_BROWSER_REPORT": "${TMPDIR}/stv-t009-evidence/work/g.browser-report.json",
+    "STUDIO_BROWSER_OUTPUT": "${TMPDIR}/stv-t009-evidence/work/g-browser"
+   },
+   "startedAt": "2026-11-28T20:51:56.983Z",
+   "finishedAt": "2026-11-28T20:54:27.252Z",
+   "elapsedSeconds": 150.269,
+   "timedOut": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/g.stdout.txt",
+    "originalSizeBytes": 2325,
+    "originalSha256": "sha256:7485318f6368e0d1c522a3b37d460e526cc2ce93c9b98a75a6cc5b049d15bd7e",
+    "retainedSizeBytes": 2325,
+    "retainedSha256": "sha256:7485318f6368e0d1c522a3b37d460e526cc2ce93c9b98a75a6cc5b049d15bd7e"
+   },
+   "stderr": {
+    "retained": "commands/g.stderr.txt",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "resultSummary": [
+    "13 passed (2.5m)"
+   ],
+   "browserReport": "g.browser-report.json"
+  },
+  {
+   "id": "h",
+   "description": "hardware-artifacts.spec.ts (STV-T007 browser flow on m2r1-vcd)",
+   "argv": [
+    "npm",
+    "run",
+    "test:e2e",
+    "--",
+    "tests/e2e/hardware-artifacts.spec.ts"
+   ],
+   "fullArgvSha256": "sha256:729c758c8da108e226ac7d440b886066a2b145e0c5edf8d48bea9960ea033236",
+   "workingDirectoryRole": "studio worktree root (${STUDIO_WT})",
+   "environmentAdditions": {
+    "STUDIO_BROWSER_REPORT": "${TMPDIR}/stv-t009-evidence/work/h.browser-report.json",
+    "STUDIO_BROWSER_OUTPUT": "${TMPDIR}/stv-t009-evidence/work/h-browser"
+   },
+   "startedAt": "2026-11-28T20:54:27.256Z",
+   "finishedAt": "2026-11-28T20:55:09.237Z",
+   "elapsedSeconds": 41.981,
+   "timedOut": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/h.stdout.txt",
+    "originalSizeBytes": 627,
+    "originalSha256": "sha256:181dcbdb426c940e1aa5e6609f13053e83ab6a9751297ce1de879d7d680fdc86",
+    "retainedSizeBytes": 627,
+    "retainedSha256": "sha256:181dcbdb426c940e1aa5e6609f13053e83ab6a9751297ce1de879d7d680fdc86"
+   },
+   "stderr": {
+    "retained": "commands/h.stderr.txt",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "resultSummary": [
+    "3 passed (41.5s)"
+   ],
+   "browserReport": "h.browser-report.json"
+  },
+  {
+   "id": "i",
+   "description": "hardware-comparison.spec.ts (STV-T008 browser flow)",
+   "argv": [
+    "npm",
+    "run",
+    "test:e2e",
+    "--",
+    "tests/e2e/hardware-comparison.spec.ts"
+   ],
+   "fullArgvSha256": "sha256:e80c69e5a436cca68e48418c76133bcd0d1cb6252392849da7a570b96acc5e74",
+   "workingDirectoryRole": "studio worktree root (${STUDIO_WT})",
+   "environmentAdditions": {
+    "STUDIO_BROWSER_REPORT": "${TMPDIR}/stv-t009-evidence/work/i.browser-report.json",
+    "STUDIO_BROWSER_OUTPUT": "${TMPDIR}/stv-t009-evidence/work/i-browser"
+   },
+   "startedAt": "2026-11-28T20:55:09.241Z",
+   "finishedAt": "2026-11-28T20:55:43.803Z",
+   "elapsedSeconds": 34.562,
+   "timedOut": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/i.stdout.txt",
+    "originalSizeBytes": 760,
+    "originalSha256": "sha256:3d04244cb27d30814a371993cbbc327ede6b7bdf152a256b4dad5a94616630f2",
+    "retainedSizeBytes": 760,
+    "retainedSha256": "sha256:3d04244cb27d30814a371993cbbc327ede6b7bdf152a256b4dad5a94616630f2"
+   },
+   "stderr": {
+    "retained": "commands/i.stderr.txt",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "resultSummary": [
+    "3 passed (34.0s)"
+   ],
+   "browserReport": "i.browser-report.json"
+  },
+  {
+   "id": "j",
+   "description": "Existing frozen-rerun browser specs on an isolated reference launcher (generic rerun UI regression)",
+   "argv": [
+    "npm",
+    "run",
+    "test:e2e",
+    "--",
+    "tests/e2e/frozen-rerun-acknowledgements.spec.ts",
+    "tests/e2e/frozen-rerun-completion.spec.ts",
+    "tests/e2e/frozen-rerun-receipt-guards.spec.ts",
+    "tests/e2e/frozen-rerun-rejections.spec.ts"
+   ],
+   "fullArgvSha256": "sha256:1becc23f6a5477bbbbdf026ae1df699d12d05c93ab6961987b8885b0ff3fa631",
+   "workingDirectoryRole": "studio worktree root (${STUDIO_WT})",
+   "environmentAdditions": {
+    "STUDIO_BROWSER_REPORT": "${TMPDIR}/stv-t009-evidence/work/j.browser-report.json",
+    "STUDIO_BROWSER_OUTPUT": "${TMPDIR}/stv-t009-evidence/work/j-browser",
+    "STUDIO_BASE_URL": "http://127.0.0.1:45413",
+    "STUDIO_BROWSER_DATA": "${TMPDIR}/stv-t009-evidence/work/j-reference.private"
+   },
+   "startedAt": "2026-11-28T20:55:44.594Z",
+   "finishedAt": "2026-11-28T21:01:42.926Z",
+   "elapsedSeconds": 358.332,
+   "timedOut": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/j.stdout.txt",
+    "originalSizeBytes": 4818,
+    "originalSha256": "sha256:ae73c8f0ae4f510e3ca0584a91b1320c9485905a7efc8f7b91952e02dcb7a755",
+    "retainedSizeBytes": 4818,
+    "retainedSha256": "sha256:ae73c8f0ae4f510e3ca0584a91b1320c9485905a7efc8f7b91952e02dcb7a755"
+   },
+   "stderr": {
+    "retained": "commands/j.stderr.txt",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "resultSummary": [
+    "\u2713  23 tests/e2e/frozen-rerun-receipt-guards.spec.ts:17:9 \u203a rejected rerun receipt guard: rejected without error at 1024 (9.5s)",
+    "\u2713  24 tests/e2e/frozen-rerun-receipt-guards.spec.ts:17:9 \u203a rejected rerun receipt guard: rejected without error at 1440 (9.5s)",
+    "34 passed (6.0m)"
+   ],
+   "browserReport": "j.browser-report.json"
+  },
+  {
+   "id": "k",
+   "description": "STV-T009 browser probe: hardware frozen rerun from the Results view (m2r1-none, native)",
+   "argv": [
+    "npx",
+    "playwright",
+    "test",
+    "-c",
+    "evidence/studio/002-hardware-verification/stv-t009/probe/playwright.config.ts"
+   ],
+   "fullArgvSha256": "sha256:16e6988c455272f99f301b70eb32b79db6b1e6fd93a152736a42dd65c25ee5a1",
+   "workingDirectoryRole": "studio worktree root (${STUDIO_WT})",
+   "environmentAdditions": {
+    "STUDIO_BROWSER_REPORT": "${TMPDIR}/stv-t009-evidence/work/k.browser-report.json",
+    "STUDIO_BROWSER_OUTPUT": "${TMPDIR}/stv-t009-evidence/work/k-browser"
+   },
+   "startedAt": "2026-11-28T21:01:43.146Z",
+   "finishedAt": "2026-11-28T21:02:03.211Z",
+   "elapsedSeconds": 20.065,
+   "timedOut": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/k.stdout.txt",
+    "originalSizeBytes": 381,
+    "originalSha256": "sha256:1ea3b6342081f492c23617a44ddd4e6655ef728da79e99456da2a4c266dd5898",
+    "retainedSizeBytes": 381,
+    "retainedSha256": "sha256:1ea3b6342081f492c23617a44ddd4e6655ef728da79e99456da2a4c266dd5898"
+   },
+   "stderr": {
+    "retained": "commands/k.stderr.txt",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "resultSummary": [
+    "1 passed (19.4s)"
+   ],
+   "browserReport": "k.browser-report.json"
+  }
+ ]
+}

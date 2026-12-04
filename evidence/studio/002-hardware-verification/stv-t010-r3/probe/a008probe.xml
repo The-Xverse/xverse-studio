@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="22.313" timestamp="2026-11-29T11:06:42.791670+00:00" hostname="host-redacted"><properties><property name="a008SamplingAttempts[irq-disconnected]" value="[{&quot;attempt&quot;:1,&quot;maxGapSeconds&quot;:0.004429,&quot;load1AtStart&quot;:1.34,&quot;outcome&quot;:&quot;sampling-gap-bound-missed&quot;},{&quot;attempt&quot;:2,&quot;maxGapSeconds&quot;:0.003355,&quot;load1AtStart&quot;:1.55,&quot;outcome&quot;:&quot;sampling-gap-bound-missed&quot;},{&quot;attempt&quot;:3,&quot;maxGapSeconds&quot;:0.002694,&quot;load1AtStart&quot;:1.86,&quot;outcome&quot;:&quot;sampling-gap-bound-missed&quot;}]" /></properties><testcase classname="tests.integration.test_renode_verilator_execution" name="test_native_direct_renode_run_retains_actual_two_phase_capture[irq-disconnected]" time="22.005"><failure message="AssertionError: all 3 attempts missed the 1e-09 s sampling-gap bound: [{'attempt': 1, 'maxGapSeconds': 0.004429, 'load1AtStart': 1.34, 'outcome': 'sampling-gap-bound-missed'}, {'attempt': 2, 'maxGapSeconds': 0.003355, 'load1AtStart': 1.55, 'outcome': 'sampling-gap-bound-missed'}, {'attempt': 3, 'maxGapSeconds': 0.002694, 'load1AtStart': 1.86, 'outcome': 'sampling-gap-bound-missed'}]&#10;assert 'sampling-gap-bound-missed' == 'passed'&#10;  &#10;  - passed&#10;  + sampling-gap-bound-missed">tmp_path = PosixPath('&lt;scratch&gt;-r3/tmp-probe2/pytest-of-&lt;user&gt;/pytest-0/test_native_direct_renode_run_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x731679254640&gt;
+case_id = 'irq-disconnected'
+record_testsuite_property = &lt;bound method LogXML.add_global_property of &lt;_pytest.junitxml.LogXML object at 0x73167b0b4590&gt;&gt;
+
+    @pytest.mark.parametrize("case_id", ["poll-and-irq", "irq-disconnected"])
+    def test_native_direct_renode_run_retains_actual_two_phase_capture(tmp_path, monkeypatch, case_id,
+                                                                       record_testsuite_property):
+        attempts = []
+        try:
+            for attempt in range(1, SAMPLING_ATTEMPTS + 1):
+                directory = tmp_path / f"attempt-{attempt}"
+                directory.mkdir()
+                load1 = os.getloadavg()[0]
+                try:
+                    max_gap = _assert_native_capture_attempt(directory, monkeypatch, case_id)
+                except BaseException as error:
+                    # Any other assertion fails at once; the attempt is still recorded.
+                    attempts.append({"attempt": attempt, "maxGapSeconds": None, "load1AtStart": round(load1, 2),
+                                     "outcome": "failed:" + type(error).__name__})
+                    print(f"A-008 sampling attempt {attempt}: load1={load1:.2f} failed ({type(error).__name__})")
+                    raise
+                outcome = "passed" if max_gap &lt;= SAMPLE_SECONDS else "sampling-gap-bound-missed"
+                attempts.append({"attempt": attempt, "maxGapSeconds": round(max_gap, 6), "load1AtStart": round(load1, 2),
+                                 "outcome": outcome})
+                print(f"A-008 sampling attempt {attempt}: max_gap={max_gap:.6f}s load1={load1:.2f} {outcome}")
+                if outcome == "passed":
+                    break
+        finally:
+            # A JUnit testsuite property (supported by the default xunit2 family; a testcase property is not).
+            record_testsuite_property(f"a008SamplingAttempts[{case_id}]", json.dumps(attempts, separators=(",", ":")))
+&gt;       assert attempts[-1]["outcome"] == "passed", (
+            f"all {SAMPLING_ATTEMPTS} attempts missed the {SAMPLE_SECONDS} s sampling-gap bound: {attempts}")
+E       AssertionError: all 3 attempts missed the 1e-09 s sampling-gap bound: [{'attempt': 1, 'maxGapSeconds': 0.004429, 'load1AtStart': 1.34, 'outcome': 'sampling-gap-bound-missed'}, {'attempt': 2, 'maxGapSeconds': 0.003355, 'load1AtStart': 1.55, 'outcome': 'sampling-gap-bound-missed'}, {'attempt': 3, 'maxGapSeconds': 0.002694, 'load1AtStart': 1.86, 'outcome': 'sampling-gap-bound-missed'}]
+E       assert 'sampling-gap-bound-missed' == 'passed'
+E         
+E         - passed
+E         + sampling-gap-bound-missed
+
+tests/integration/test_renode_verilator_execution.py:530: AssertionError</failure></testcase></testsuite></testsuites>

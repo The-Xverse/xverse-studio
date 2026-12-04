@@ -1,0 +1,154 @@
+...........................F......................FF..                   [100%]
+=================================== FAILURES ===================================
+________________ test_startup_timeout_uses_one_aggregate_budget ________________
+
+enrolled = <xverse_studio.providers.renode_verilator.adapter.RenodeVerilatorProvider object at 0x710773debf20>
+fake_child = {'FAKE_MODE': 'never-ready', 'FAKE_COPY': '<scratch>-r3/run/tmp/pytest-of-<user>/pytest-5/test_startup_timeout_uses_one_0/copy'}
+tmp_path = PosixPath('<scratch>-r3/run/tmp/pytest-of-<user>/pytest-5/test_startup_timeout_uses_one_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x710774c57150>
+
+    @REQUIRES
+    def test_startup_timeout_uses_one_aggregate_budget(enrolled, fake_child, tmp_path, monkeypatch):
+        monkeypatch.setattr(execution, "STARTUP_SECONDS", 1.5)
+        fake_child["FAKE_MODE"] = "never-ready"
+        root = make_run(enrolled, tmp_path)
+        started = time.monotonic()
+        task = dispatch(enrolled, root)
+        report, facts = finished(enrolled, root, task)
+        assert time.monotonic() - started < 1.5 + 5 + 3
+        assert (report["state"], facts["stopReason"], facts["reasonCodes"]) == (
+            "failed", "startup-timeout", ["RTL_STARTUP_TIMEOUT"])
+        assert report["platformStatus"]["failureCode"] == "RTL_STARTUP_TIMEOUT"
+>       assert facts["cleanup"] == "released" and facts["childState"] == "released"
+E       AssertionError: assert ('released' == 'released'
+E         
+E           released and None == 'released')
+
+tests/contract/test_renode_verilator_owner.py:671: AssertionError
+_ test_native_direct_renode_run_retains_actual_two_phase_capture[poll-and-irq] _
+
+tmp_path = PosixPath('<scratch>-r3/run/tmp/pytest-of-<user>/pytest-5/test_native_direct_renode_run_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x710774c47d20>
+case_id = 'poll-and-irq'
+record_testsuite_property = <bound method LogXML.add_global_property of <_pytest.junitxml.LogXML object at 0x7107761b4590>>
+
+    @pytest.mark.parametrize("case_id", ["poll-and-irq", "irq-disconnected"])
+    def test_native_direct_renode_run_retains_actual_two_phase_capture(tmp_path, monkeypatch, case_id,
+                                                                       record_testsuite_property):
+        attempts = []
+        for attempt in range(1, SAMPLING_ATTEMPTS + 1):
+            directory = tmp_path / f"attempt-{attempt}"
+            directory.mkdir()
+            load1 = os.getloadavg()[0]
+>           max_gap = _assert_native_capture_attempt(directory, monkeypatch, case_id)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_renode_verilator_execution.py:512: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('<scratch>-r3/run/tmp/pytest-of-<user>/pytest-5/test_native_direct_renode_run_0/attempt-2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x710774c47d20>
+case_id = 'poll-and-irq'
+
+    def _assert_native_capture_attempt(tmp_path, monkeypatch, case_id):
+        """One native run with every product and inspection assertion; returns the sampler's largest gap."""
+        final, root, inspection, child_env = _native_run(tmp_path, monkeypatch, case_id, inspect=True)
+        facts = final["runtimeStatus"]["execution"]
+>       assert final["state"] == "stopped" and final["cleanup"] == "complete", facts
+E       AssertionError: {'capture': None, 'childState': 'released', 'cleanup': 'released', 'exitCodeAvailability': 'unsupported-by-public-handle', ...}
+E       assert ('failed' == 'stopped'
+E         
+E         - stopped
+E         + failed)
+
+tests/integration/test_renode_verilator_execution.py:529: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:8765
+One-use sign-in token: read <scratch>-r3/run/tmp/pytest-of-<user>/pytest-5/test_native_direct_renode_run_0/attempt-1/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+A-008 sampling attempt 1: max_gap=0.015408s load1=21.20 sampling-gap-bound-missed
+Studio: http://127.0.0.1:8765
+One-use sign-in token: read <scratch>-r3/run/tmp/pytest-of-<user>/pytest-5/test_native_direct_renode_run_0/attempt-2/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+----------------------------- Captured stderr call -----------------------------
+renode.verilator enrolled: installationDigest sha256:ec66314373bfefac49ff41c440686c89c43f0f4b995931c95bccdea182a9a1f3
+renode.verilator enrolled: installationDigest sha256:00902a29cb59a4d42e99c888d9d18728180fcb56c5cf8059dfb437726cf0baba
+_ test_native_direct_renode_run_retains_actual_two_phase_capture[irq-disconnected] _
+
+tmp_path = PosixPath('<scratch>-r3/run/tmp/pytest-of-<user>/pytest-5/test_native_direct_renode_run_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x710770247540>
+case_id = 'irq-disconnected'
+record_testsuite_property = <bound method LogXML.add_global_property of <_pytest.junitxml.LogXML object at 0x7107761b4590>>
+
+    @pytest.mark.parametrize("case_id", ["poll-and-irq", "irq-disconnected"])
+    def test_native_direct_renode_run_retains_actual_two_phase_capture(tmp_path, monkeypatch, case_id,
+                                                                       record_testsuite_property):
+        attempts = []
+        for attempt in range(1, SAMPLING_ATTEMPTS + 1):
+            directory = tmp_path / f"attempt-{attempt}"
+            directory.mkdir()
+            load1 = os.getloadavg()[0]
+>           max_gap = _assert_native_capture_attempt(directory, monkeypatch, case_id)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_renode_verilator_execution.py:512: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('<scratch>-r3/run/tmp/pytest-of-<user>/pytest-5/test_native_direct_renode_run_1/attempt-1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x710770247540>
+case_id = 'irq-disconnected'
+
+    def _assert_native_capture_attempt(tmp_path, monkeypatch, case_id):
+        """One native run with every product and inspection assertion; returns the sampler's largest gap."""
+        final, root, inspection, child_env = _native_run(tmp_path, monkeypatch, case_id, inspect=True)
+        facts = final["runtimeStatus"]["execution"]
+>       assert final["state"] == "stopped" and final["cleanup"] == "complete", facts
+E       AssertionError: {'capture': None, 'childState': 'released', 'cleanup': 'released', 'exitCodeAvailability': 'unsupported-by-public-handle', ...}
+E       assert ('failed' == 'stopped'
+E         
+E         - stopped
+E         + failed)
+
+tests/integration/test_renode_verilator_execution.py:529: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:8765
+One-use sign-in token: read <scratch>-r3/run/tmp/pytest-of-<user>/pytest-5/test_native_direct_renode_run_1/attempt-1/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+----------------------------- Captured stderr call -----------------------------
+renode.verilator enrolled: installationDigest sha256:562473be7e83fca3c8425c9bfe2464e2f7303bcf145796bb9e04377c07587b02
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <venv>/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+___________ test_fake_child_through_existing_routes_and_signed_stop ____________
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:8765
+One-use sign-in token: read <scratch>-r3/run/tmp/pytest-of-<user>/pytest-5/test_fake_child_through_existi0/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+----------------------------- Captured stderr call -----------------------------
+renode.verilator enrolled: installationDigest sha256:67330245a3a63286e04808ee6a4a6e72896b3280b5fa4a8ea5f5c9bb7812f0e4
+_ test_accepted_command_delivered_after_normal_completion_settles_terminal_before_command _
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:8765
+One-use sign-in token: read <scratch>-r3/run/tmp/pytest-of-<user>/pytest-5/test_accepted_command_delivere0/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+----------------------------- Captured stderr call -----------------------------
+renode.verilator enrolled: installationDigest sha256:92ebfcb5544dfb444b142ecb9296f8a268b8a04af437923d40baf8e5b0be404f
+_______ test_native_stop_after_readiness_releases_through_the_owned_path _______
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:8765
+One-use sign-in token: read <scratch>-r3/run/tmp/pytest-of-<user>/pytest-5/test_native_stop_after_readine0/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+----------------------------- Captured stderr call -----------------------------
+renode.verilator enrolled: installationDigest sha256:53e58cbd6fe1d27738a1a269d3053b266ac6763fd012951abd120b367698dce3
+______________ test_native_cancel_before_ready_keeps_cancellation ______________
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:8765
+One-use sign-in token: read <scratch>-r3/run/tmp/pytest-of-<user>/pytest-5/test_native_cancel_before_read0/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+----------------------------- Captured stderr call -----------------------------
+renode.verilator enrolled: installationDigest sha256:75992bdb97d923a55800d8418a6e25db0f21d055ff1ff71f4774d08f84b5dd65
+3 failed, 51 passed, 1 warning in 311.94s (0:05:11)

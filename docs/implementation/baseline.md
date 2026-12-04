@@ -12,18 +12,22 @@ or milestone acceptance. See the [dated native dependency maintenance evidence](
 
 | Input | Selected immutable revision | Admission scope |
 |---|---|---|
-| [xverse-platform](https://github.com/The-Xverse/xverse-platform/tree/7e6f91e385f836f0f0e944b8c830aee930f5c771) | `7e6f91e385f836f0f0e944b8c830aee930f5c771` | `xverse-xdl`0.4.0 maintenance successor to 12615d4 for c-ares `.4` and build documentation. Library/API/native source bytes are unchanged. Fresh installation, offline checks and bridge tests retain their own dated evidence; prior full Autoverse evidence is not promoted to this pin. No unrelated Lite/compat/blueprint admission. |
+| [xverse-platform](https://github.com/The-Xverse/xverse-platform/tree/6b8c536715af8a978615fcfba9638855fc137e21) | `6b8c536715af8a978615fcfba9638855fc137e21` | `xverse-xdl`0.4.0 feature 024 candidate descending from 7e6f91e385f836f0f0e944b8c830aee930f5c771. The installed package differs from that maintenance successor only by the added `xverse_xdl/profiles/rtl-verification-v1.schema.json` and `xverse_xdl/profiles/rtl-verification-v1.README.md`; library/API/native source bytes are unchanged. Local unpublished candidate; prior full Autoverse evidence is not promoted to this pin. No unrelated Lite/compat/blueprint admission. |
 | [xverse-compat](https://github.com/The-Xverse/xverse-compat/tree/f5b3957ca84cccfd98cddd9eb3ab95b0a4643eed) | `f5b3957ca84cccfd98cddd9eb3ab95b0a4643eed` | Source inspection only; no driver/simulator admission. |
 | [xverse-blueprints](https://github.com/The-Xverse/xverse-blueprints/tree/0741e01b9e86b9bb9360e2feb220807b36bcbdc4) | `0741e01b9e86b9bb9360e2feb220807b36bcbdc4` | Source inspection only; no live blueprint admission. |
 
 The initial source register retains platform `7fab6a290c3731533c2b88517158055c768b9d4e`
-as its historical inspection identity. ADR-0034 records this successor admission.
+as its historical inspection identity. ADR-0034 records the 7e6f91e3 successor
+admission; the feature 024 candidate pin above is recorded in
+`specs/002-hardware-verification-workbench/validation.md`.
 The original 12615d4 provisioning used an explicitly recorded temporary local Git
 URL rewrite before publication. It was subsequently published at the user's
-request, and a fresh HTTPS-only dependency fetch was verified. The maintenance
-successor above is published on `studio/autoverse-sdk-build-fixes`; it does not
-rewrite the original commit or imply platform `main` acceptance. The Studio pin,
-lock, installed SDK and explicit native source checkout must agree.
+request, and a fresh HTTPS-only dependency fetch was verified. The feature 024
+candidate above is a local, unpublished commit on `feature/024-rtl-verification-studio`.
+It is installed through an ephemeral per-command Git URL rewrite to a local platform
+checkout; no Git configuration file changes. It does not imply platform `main`
+acceptance, and fresh HTTPS-only installation is NOT_RUN until publication. The Studio
+pin, lock, installed SDK and explicit native source checkout must agree.
 
 These revisions differ from the historical rc.1 compatibility set. Their selection
 does not establish a mutually admitted live runtime set. The selected XDL file

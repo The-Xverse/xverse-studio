@@ -1,0 +1,48 @@
+{
+ "schemaVersion": "1.0",
+ "title": "STV-T010 successor r4: closure review round 2 repairs and disclosures",
+ "supersedes": "../stv-t010-r3/",
+ "status": "records and test-only repair; no full suite (section 9 repeat after S-R under E1/E2); no aggregate case closed; no user acceptance",
+ "repositories": {
+  "xverse-studio": {
+   "revision": "81a03184d5980c4eacbf321343934a2ecf7b71e4",
+   "dirty": false
+  },
+  "xverse-platform": {
+   "revision": "34eaab0bf (E2) and later records commits",
+   "allowlistSha256": "8a5ab62c16c392a6f5c1b47f3c47e05f61b21c736791ad51e056b74f7771e9fd"
+  }
+ },
+ "review": {
+  "report": "../reviews/stv-t010-review-round2.md",
+  "counts": "0/1/3"
+ },
+ "priorRunsCorrected": {
+  "prior-aborted-9ca16354": "n1 passed (both variants on attempt 3); n2 and n3 FAILED: poll-and-irq missed 10 ms on all 3 attempts at load1 11-15; stopped by the author after n3",
+  "prior-a245886a": "o: owner startup-budget test failed on childState None (not the wall-time bound); o2-1 17.1 s and o2-2 9.99 s against 9.5 s; native failure cause RTL_STARTUP_TIMEOUT unconfirmed (reason codes not retained)"
+ },
+ "attemptStatistics": {
+  "load1>=8": "17 of 33 gap-evaluated attempts missed; 2 of 6 variant executions exhausted all attempts in the aborted run",
+  "load1 2-4": "0 of 12 missed",
+  "note": "attempts failing another assertion were unrecorded before ed78dd1f"
+ },
+ "assessment": "A-008 bounds the sampling-gap flake only at moderate load; the r3 statement that it removes the flake is withdrawn; the section 9 run is gated by A-002 erratum E2",
+ "probe": {
+  "commit": "81a03184",
+  "gitState": "probe/git-state.txt",
+  "result": "exit 1; one recorded failed:AssertionError attempt with state/stopReason/reasonCodes"
+ },
+ "errata": [
+  "A-008 test edit 9ca16354 preceded its allowlist row a744e28e0 by 19 s; no run in between",
+  "r3 probes not bound to a git state"
+ ],
+ "notRun": [
+  "full suite (after S-R)",
+  "Windows (ADR-0069)",
+  "live Autoverse",
+  "real Palladium (M3b)",
+  "live resync during an active hardware run",
+  "native cancel-before-trace-close",
+  "natively complete trace coverage (A-004)"
+ ]
+}

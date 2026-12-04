@@ -1,0 +1,1363 @@
+{
+  "config": {
+    "argv": [
+      "${VSDX_ROOT}/toolchains/node-24.22.1/bin/node",
+      "${STUDIO_T008_WT}/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "tests/e2e/playwright.config.ts",
+      "tests/e2e/recorded-comparison.spec.ts"
+    ],
+    "configFile": "${STUDIO_T008_WT}/tests/e2e/playwright.config.ts",
+    "rootDir": "${STUDIO_T008_WT}/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "${TMPDIR}/t008-evidence/work/i-browser",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "${STUDIO_T008_WT}/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "${TMPDIR}/t008-evidence/work/i-browser",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "${STUDIO_T008_WT}/tests/e2e",
+        "snapshotDir": "${STUDIO_T008_WT}/tests/e2e",
+        "testIgnore": [],
+        "testMatch": "*.spec.ts",
+        "timeout": 120000,
+        "use": {
+          "baseURL": "http://127.0.0.1:44765",
+          "browserName": "chromium",
+          "actionTimeout": 15000,
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "trace": "off",
+          "screenshot": "only-on-failure",
+          "video": "off"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "${TMPDIR}/t008-evidence/work/i.browser-report.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "recorded-comparison.spec.ts",
+      "file": "recorded-comparison.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "recorded comparison: immutable provenance, unequal windows and playback admission at 1024",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 143,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:109:24",
+                    "location": {
+                      "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                      "column": 14,
+                      "line": 13
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mconnect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                        "column": 14,
+                        "line": 13
+                      },
+                      "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n\n   at connect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:109:24"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:56:28.136Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-record-10ff9--playback-admission-at-1024/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-record-10ff9--playback-admission-at-1024/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                    "column": 14,
+                    "line": 13
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "29d0ba9b0f87fcf050b3-3e7977e6111a229cc6e2",
+          "file": "recorded-comparison.spec.ts",
+          "line": 105,
+          "column": 7
+        },
+        {
+          "title": "recorded comparison: immutable provenance, unequal windows and playback admission at 1440",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 144,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:109:24",
+                    "location": {
+                      "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                      "column": 14,
+                      "line": 13
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mconnect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                        "column": 14,
+                        "line": 13
+                      },
+                      "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n\n   at connect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:109:24"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:56:28.807Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-record-6f94d--playback-admission-at-1440/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-record-6f94d--playback-admission-at-1440/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                    "column": 14,
+                    "line": 13
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "29d0ba9b0f87fcf050b3-9a481f57c35e35affb9d",
+          "file": "recorded-comparison.spec.ts",
+          "line": 105,
+          "column": 7
+        },
+        {
+          "title": "comparison completion: held real report preserves newer baseline at 1024",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 157,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:233:26",
+                    "location": {
+                      "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                      "column": 14,
+                      "line": 13
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mconnect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                        "column": 14,
+                        "line": 13
+                      },
+                      "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n\n   at connect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:233:26"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:56:29.484Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-b25bf-rves-newer-baseline-at-1024/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-b25bf-rves-newer-baseline-at-1024/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                    "column": 14,
+                    "line": 13
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "29d0ba9b0f87fcf050b3-77bd2edb34eddfd60d72",
+          "file": "recorded-comparison.spec.ts",
+          "line": 229,
+          "column": 9
+        },
+        {
+          "title": "comparison completion: held real report preserves Home at 1024",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 178,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:233:26",
+                    "location": {
+                      "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                      "column": 14,
+                      "line": 13
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mconnect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                        "column": 14,
+                        "line": 13
+                      },
+                      "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n\n   at connect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:233:26"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:56:30.111Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-0ad9b-port-preserves-Home-at-1024/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-0ad9b-port-preserves-Home-at-1024/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                    "column": 14,
+                    "line": 13
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "29d0ba9b0f87fcf050b3-f3a8d95e10ae28b69464",
+          "file": "recorded-comparison.spec.ts",
+          "line": 229,
+          "column": 9
+        },
+        {
+          "title": "comparison completion: held real report preserves deliberate focus at 1024",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 151,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:233:26",
+                    "location": {
+                      "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                      "column": 14,
+                      "line": 13
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mconnect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                        "column": 14,
+                        "line": 13
+                      },
+                      "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n\n   at connect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:233:26"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:56:30.784Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-f5c40-es-deliberate-focus-at-1024/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-f5c40-es-deliberate-focus-at-1024/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                    "column": 14,
+                    "line": 13
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "29d0ba9b0f87fcf050b3-cde86cd859939ec8c287",
+          "file": "recorded-comparison.spec.ts",
+          "line": 229,
+          "column": 9
+        },
+        {
+          "title": "comparison response guards: wrong identity fixture is rejected and actual retry succeeds at 1024",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 137,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26",
+                    "location": {
+                      "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                      "column": 14,
+                      "line": 13
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mconnect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                        "column": 14,
+                        "line": 13
+                      },
+                      "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n\n   at connect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:56:31.444Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-1ff4d-tual-retry-succeeds-at-1024/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-1ff4d-tual-retry-succeeds-at-1024/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                    "column": 14,
+                    "line": 13
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "29d0ba9b0f87fcf050b3-06264877140df900af2e",
+          "file": "recorded-comparison.spec.ts",
+          "line": 336,
+          "column": 9
+        },
+        {
+          "title": "comparison response guards: unknown version fixture is rejected and actual retry succeeds at 1024",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 145,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26",
+                    "location": {
+                      "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                      "column": 14,
+                      "line": 13
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mconnect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                        "column": 14,
+                        "line": 13
+                      },
+                      "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n\n   at connect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:56:32.108Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-f5a30-tual-retry-succeeds-at-1024/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-f5a30-tual-retry-succeeds-at-1024/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                    "column": 14,
+                    "line": 13
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "29d0ba9b0f87fcf050b3-5f04b109ad21e213c833",
+          "file": "recorded-comparison.spec.ts",
+          "line": 336,
+          "column": 9
+        },
+        {
+          "title": "comparison response guards: deep metadata fixture is rejected and actual retry succeeds at 1024",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 7,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 141,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26",
+                    "location": {
+                      "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                      "column": 14,
+                      "line": 13
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mconnect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                        "column": 14,
+                        "line": 13
+                      },
+                      "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n\n   at connect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:56:32.764Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-3702f-tual-retry-succeeds-at-1024/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-3702f-tual-retry-succeeds-at-1024/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                    "column": 14,
+                    "line": 13
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "29d0ba9b0f87fcf050b3-6c6cabf91b1ec290b471",
+          "file": "recorded-comparison.spec.ts",
+          "line": 336,
+          "column": 9
+        },
+        {
+          "title": "comparison response guards: contradictory summary fixture is rejected and actual retry succeeds at 1024",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 8,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 127,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26",
+                    "location": {
+                      "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                      "column": 14,
+                      "line": 13
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mconnect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                        "column": 14,
+                        "line": 13
+                      },
+                      "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n\n   at connect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:56:33.328Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-05958-tual-retry-succeeds-at-1024/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-05958-tual-retry-succeeds-at-1024/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                    "column": 14,
+                    "line": 13
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "29d0ba9b0f87fcf050b3-7224cce85f3c09965bcd",
+          "file": "recorded-comparison.spec.ts",
+          "line": 336,
+          "column": 9
+        },
+        {
+          "title": "comparison completion: held real report preserves newer baseline at 1440",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 9,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 164,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:233:26",
+                    "location": {
+                      "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                      "column": 14,
+                      "line": 13
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mconnect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                        "column": 14,
+                        "line": 13
+                      },
+                      "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n\n   at connect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:233:26"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:56:33.929Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-5cb3e-rves-newer-baseline-at-1440/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-5cb3e-rves-newer-baseline-at-1440/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                    "column": 14,
+                    "line": 13
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "29d0ba9b0f87fcf050b3-0a3bc18ffd03ea60539e",
+          "file": "recorded-comparison.spec.ts",
+          "line": 229,
+          "column": 9
+        },
+        {
+          "title": "comparison completion: held real report preserves Home at 1440",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 10,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 142,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:233:26",
+                    "location": {
+                      "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                      "column": 14,
+                      "line": 13
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mconnect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                        "column": 14,
+                        "line": 13
+                      },
+                      "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n\n   at connect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:233:26"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:56:34.574Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-0d7f3-port-preserves-Home-at-1440/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-0d7f3-port-preserves-Home-at-1440/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                    "column": 14,
+                    "line": 13
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "29d0ba9b0f87fcf050b3-f5451ac2c209a90bd35f",
+          "file": "recorded-comparison.spec.ts",
+          "line": 229,
+          "column": 9
+        },
+        {
+          "title": "comparison completion: held real report preserves deliberate focus at 1440",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 11,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 134,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:233:26",
+                    "location": {
+                      "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                      "column": 14,
+                      "line": 13
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mconnect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                        "column": 14,
+                        "line": 13
+                      },
+                      "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n\n   at connect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:233:26"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:56:35.206Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-4c4a2-es-deliberate-focus-at-1440/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-4c4a2-es-deliberate-focus-at-1440/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                    "column": 14,
+                    "line": 13
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "29d0ba9b0f87fcf050b3-15a55dc3dec905064f56",
+          "file": "recorded-comparison.spec.ts",
+          "line": 229,
+          "column": 9
+        },
+        {
+          "title": "comparison response guards: wrong identity fixture is rejected and actual retry succeeds at 1440",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 12,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 116,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26",
+                    "location": {
+                      "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                      "column": 14,
+                      "line": 13
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mconnect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                        "column": 14,
+                        "line": 13
+                      },
+                      "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n\n   at connect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:56:35.788Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-0b2ad-tual-retry-succeeds-at-1440/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-0b2ad-tual-retry-succeeds-at-1440/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                    "column": 14,
+                    "line": 13
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "29d0ba9b0f87fcf050b3-06cbb4d406f8366d0fc4",
+          "file": "recorded-comparison.spec.ts",
+          "line": 336,
+          "column": 9
+        },
+        {
+          "title": "comparison response guards: unknown version fixture is rejected and actual retry succeeds at 1440",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 13,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 165,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26",
+                    "location": {
+                      "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                      "column": 14,
+                      "line": 13
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mconnect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                        "column": 14,
+                        "line": 13
+                      },
+                      "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n\n   at connect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:56:36.371Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-a0f0d-tual-retry-succeeds-at-1440/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-a0f0d-tual-retry-succeeds-at-1440/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                    "column": 14,
+                    "line": 13
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "29d0ba9b0f87fcf050b3-c386836e849aee682211",
+          "file": "recorded-comparison.spec.ts",
+          "line": 336,
+          "column": 9
+        },
+        {
+          "title": "comparison response guards: deep metadata fixture is rejected and actual retry succeeds at 1440",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 14,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 133,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26",
+                    "location": {
+                      "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                      "column": 14,
+                      "line": 13
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mconnect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                        "column": 14,
+                        "line": 13
+                      },
+                      "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n\n   at connect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:56:37.023Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-3f97d-tual-retry-succeeds-at-1440/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-3f97d-tual-retry-succeeds-at-1440/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                    "column": 14,
+                    "line": 13
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "29d0ba9b0f87fcf050b3-8147e5b15f1f209fe15e",
+          "file": "recorded-comparison.spec.ts",
+          "line": 336,
+          "column": 9
+        },
+        {
+          "title": "comparison response guards: contradictory summary fixture is rejected and actual retry succeeds at 1440",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 15,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 134,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26",
+                    "location": {
+                      "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                      "column": 14,
+                      "line": 13
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mconnect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                        "column": 14,
+                        "line": 13
+                      },
+                      "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n\n   at connect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:340:26"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:56:37.632Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-27e54-tual-retry-succeeds-at-1440/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-27e54-tual-retry-succeeds-at-1440/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                    "column": 14,
+                    "line": 13
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "29d0ba9b0f87fcf050b3-d7500bd0accf4dc89b58",
+          "file": "recorded-comparison.spec.ts",
+          "line": 336,
+          "column": 9
+        },
+        {
+          "title": "comparison history: bounded paging, empty and unavailable transport fixtures at 1024",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 16,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 131,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:408:24",
+                    "location": {
+                      "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                      "column": 14,
+                      "line": 13
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mconnect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                        "column": 14,
+                        "line": 13
+                      },
+                      "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n\n   at connect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:408:24"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:56:38.205Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-f113c--transport-fixtures-at-1024/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-f113c--transport-fixtures-at-1024/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                    "column": 14,
+                    "line": 13
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "29d0ba9b0f87fcf050b3-e3469a4f7c8b46132ba0",
+          "file": "recorded-comparison.spec.ts",
+          "line": 404,
+          "column": 7
+        },
+        {
+          "title": "comparison history: bounded paging, empty and unavailable transport fixtures at 1440",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 17,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 147,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:408:24",
+                    "location": {
+                      "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                      "column": 14,
+                      "line": 13
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mconnect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                        "column": 14,
+                        "line": 13
+                      },
+                      "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:44765/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:44765/\", waiting until \"load\"\u001b[22m\n\n\n   at connect-studio.ts:13\n\n  11 |     await page.context().addCookies(state.cookies);\n  12 |   }\n> 13 |   await page.goto(\"/\");\n     |              ^\n  14 |   if (!existsSync(session)) {\n  15 |     await expect(\n  16 |       page.getByRole(\"heading\", { name: \"Connect to Studio\", exact: true }),\n    at connectStudio (${STUDIO_T008_WT}/tests/e2e/connect-studio.ts:13:14)\n    at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:408:24"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:56:38.763Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-1ab48--transport-fixtures-at-1440/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "${TMPDIR}/t008-evidence/work/i-browser/recorded-comparison-compar-1ab48--transport-fixtures-at-1440/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "${STUDIO_T008_WT}/tests/e2e/connect-studio.ts",
+                    "column": 14,
+                    "line": 13
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "29d0ba9b0f87fcf050b3-d7449ed789b1a14939fc",
+          "file": "recorded-comparison.spec.ts",
+          "line": 404,
+          "column": 7
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-28T16:56:27.586Z",
+    "duration": 11458.019,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 18,
+    "flaky": 0
+  }
+}

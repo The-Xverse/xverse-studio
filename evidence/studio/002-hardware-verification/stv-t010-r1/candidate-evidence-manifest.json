@@ -1,0 +1,1345 @@
+{
+ "schemaVersion": "1.0",
+ "title": "STV-T010 successor r1: A-007 applied; A-002 item 3 repeated",
+ "supersedes": "../stv-t010/",
+ "status": "verification evidence; A-002 item 3 PASS; no aggregate case closed; no user acceptance",
+ "repositories": {
+  "xverse-studio": {
+   "branch": "feature/002-hardware-verification-workbench",
+   "revision": "831282f82942f4b02ca1f4545b1f65f9973b1e72",
+   "dirty": false
+  },
+  "xverse-platform": {
+   "branch": "feature/024-rtl-verification-studio",
+   "revision": "1f3c4c75c89be8c83a02750efeb750641a674e73",
+   "dirty": false,
+   "allowlistSha256": "a3c6c735dbb0a6ec2623495d311a41c830b018c27d28a03f6fe380c47576c660"
+  },
+  "installedSdkPin": "ba3439a7fe110c818aa370f5477dd4f07aeae45c"
+ },
+ "requirements": [
+  "RV-FR-016",
+  "RV-FR-018"
+ ],
+ "tasks": [
+  "STV-T010"
+ ],
+ "amendments": [
+  "A-007"
+ ],
+ "acceptanceContributions": [
+  "RV-AC22",
+  "RV-AC23"
+ ],
+ "a002": {
+  "item3": {
+   "pytestExit": 1,
+   "counts": {
+    "failed": 9,
+    "passed": 2239,
+    "skipped": 16,
+    "deselected": 2,
+    "testcases": 2264
+   },
+   "checkExit": 0,
+   "pass": true,
+   "matchedKnown": 9,
+   "unmatched": [],
+   "redactedVerdictByteEqual": true
+  },
+  "idleRule": "no pytest/playwright/renode process of ours (cwd or argv in the DX build area); external processes recorded: 68 of 148 samples (pytest and/or Renode), load1 1.9-18.4"
+ },
+ "a007NodeAlternation": {
+  "candidate": "20/20",
+  "base00569aaPlusPatch": "20/20",
+  "summary": "run/n-summary.json"
+ },
+ "platformRvT003ProfileTests": "72 passed at 1f3c4c75c",
+ "carriedFrom": "../stv-t010/ (results of commands that do not select the A-007 test file)",
+ "commands": [
+  {
+   "id": "a3-full",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "xfail_strict=true",
+    "-rfE",
+    "--owned-failure-dir",
+    "<scratch>-r1/run/tmp-a3/owned-3",
+    "--deselect",
+    "tests/contract/test_capabilities.py::test_studio_required_hosts_and_verified_hosts_are_separate_from_provider_declarations",
+    "--deselect",
+    "tests/contract/test_platform_argus.py::test_unsupported_host_reports_actionable_integration_limit",
+    "--junitxml=<scratch>-r1/run/tmp-a3/full.xml",
+    "tests"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:54:05Z",
+    "finishedAt": "2026-11-29T09:43:13Z",
+    "timedOut": false
+   },
+   "exitCode": 1,
+   "console": {
+    "retained": {
+     "sha256": "sha256:b16db0619a11a60e7c9c9b1e735374ac7bd52fc1b97e540a8b4d8425e474f213",
+     "sizeBytes": 71825
+    },
+    "original": {
+     "sha256": "sha256:5f1cef2b4c223bd47a9e13c5074f029c6b89da48d448751bea0daa6aae134a2a",
+     "sizeBytes": 71942
+    }
+   },
+   "a002Check": {
+    "exit": 0,
+    "verdict": "commands/a3-full/verdict.json"
+   }
+  },
+  {
+   "id": "n-01-base",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<scratch>-r1/base-wt",
+   "times": {
+    "startedAt": "2026-11-29T08:13:42Z",
+    "finishedAt": "2026-11-29T08:13:52Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:6eb8b3b07494f531430fc470af0b7b528764406e81e97ba9d3f684d0348730d7",
+     "sizeBytes": 597
+    },
+    "original": {
+     "sha256": "sha256:4e4428c6a572851eff3d835bfceff0ca7a32f24bead73e8081b81afe684fe4df",
+     "sizeBytes": 714
+    }
+   }
+  },
+  {
+   "id": "n-01-candidate",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:13:52Z",
+    "finishedAt": "2026-11-29T08:14:00Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:f133c2c2664334fe0cbe9ef056492d0bb724a988e785066385514839e64c9f02",
+     "sizeBytes": 567
+    },
+    "original": {
+     "sha256": "sha256:31380c72c16598e296b4c44f30fb743fe29bcda4fbb68efa081fedddbc0bf68d",
+     "sizeBytes": 684
+    }
+   }
+  },
+  {
+   "id": "n-02-base",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<scratch>-r1/base-wt",
+   "times": {
+    "startedAt": "2026-11-29T08:14:00Z",
+    "finishedAt": "2026-11-29T08:14:09Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:531b6cb08c08368cb3aab41b0b47f67d09d2d7673c09be180dba0219b488c42e",
+     "sizeBytes": 597
+    },
+    "original": {
+     "sha256": "sha256:e7023ea06737ac418a078654c8076c7000dba0656865ed512163549fc180c0e0",
+     "sizeBytes": 714
+    }
+   }
+  },
+  {
+   "id": "n-02-candidate",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:14:09Z",
+    "finishedAt": "2026-11-29T08:14:18Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:a8c58f43565255182a5e1b8212c817460b66f6d789e9bb2684d8e6a03300cf1d",
+     "sizeBytes": 567
+    },
+    "original": {
+     "sha256": "sha256:0e33bd82e760a4772ea231ab749e712dcbbf8563ab92ea265e8158759422b2e4",
+     "sizeBytes": 684
+    }
+   }
+  },
+  {
+   "id": "n-03-base",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<scratch>-r1/base-wt",
+   "times": {
+    "startedAt": "2026-11-29T08:14:18Z",
+    "finishedAt": "2026-11-29T08:14:27Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:292c137a0508bbb627d9c93e23a9204a029da7ecc4b7a2c2794f63dcaba5f924",
+     "sizeBytes": 597
+    },
+    "original": {
+     "sha256": "sha256:3aacb291eeffcd571e1d6a0153c8ef28eac4c9eee44a698c81561a1d9ebb91bf",
+     "sizeBytes": 714
+    }
+   }
+  },
+  {
+   "id": "n-03-candidate",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:14:27Z",
+    "finishedAt": "2026-11-29T08:14:36Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:4c3adaa9d1d6f2a9f70296d6268cc301a943ccdd1124dd8b87e8b971882b379a",
+     "sizeBytes": 567
+    },
+    "original": {
+     "sha256": "sha256:76bc7d535bd779b25db7c7104e5a0d3108d1f9bf70382830b5be6a5effa4e17b",
+     "sizeBytes": 684
+    }
+   }
+  },
+  {
+   "id": "n-04-base",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<scratch>-r1/base-wt",
+   "times": {
+    "startedAt": "2026-11-29T08:14:36Z",
+    "finishedAt": "2026-11-29T08:14:45Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:c6208f61635054643960b742d593ff269e38e50f6726cd186c4c733e01988702",
+     "sizeBytes": 597
+    },
+    "original": {
+     "sha256": "sha256:c14a7aa8c7b625c1226c8bca356d9160ae7251206bfa9cb702c416780b322c2e",
+     "sizeBytes": 714
+    }
+   }
+  },
+  {
+   "id": "n-04-candidate",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:14:45Z",
+    "finishedAt": "2026-11-29T08:14:54Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:98d74280ee604ebd37e94218fd6dd022f357be546a1a43b446db392d0100c924",
+     "sizeBytes": 567
+    },
+    "original": {
+     "sha256": "sha256:6cb5705e2242ce88789f9704072373d463217ddc887717376a9990fe3373f7e6",
+     "sizeBytes": 684
+    }
+   }
+  },
+  {
+   "id": "n-05-base",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<scratch>-r1/base-wt",
+   "times": {
+    "startedAt": "2026-11-29T08:14:54Z",
+    "finishedAt": "2026-11-29T08:15:02Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:6eb8b3b07494f531430fc470af0b7b528764406e81e97ba9d3f684d0348730d7",
+     "sizeBytes": 597
+    },
+    "original": {
+     "sha256": "sha256:4e4428c6a572851eff3d835bfceff0ca7a32f24bead73e8081b81afe684fe4df",
+     "sizeBytes": 714
+    }
+   }
+  },
+  {
+   "id": "n-05-candidate",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:15:02Z",
+    "finishedAt": "2026-11-29T08:15:11Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:a8c58f43565255182a5e1b8212c817460b66f6d789e9bb2684d8e6a03300cf1d",
+     "sizeBytes": 567
+    },
+    "original": {
+     "sha256": "sha256:0e33bd82e760a4772ea231ab749e712dcbbf8563ab92ea265e8158759422b2e4",
+     "sizeBytes": 684
+    }
+   }
+  },
+  {
+   "id": "n-06-base",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<scratch>-r1/base-wt",
+   "times": {
+    "startedAt": "2026-11-29T08:15:11Z",
+    "finishedAt": "2026-11-29T08:15:19Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:5fc1dc8a9ce2beb5a6a89f0f76a7096dddafdceb476ad1e589b8a64565487a1c",
+     "sizeBytes": 597
+    },
+    "original": {
+     "sha256": "sha256:2bca6c1923d21f12abb8f1f4da2c883aa6bd8fa294a200a0338299d67aaddf43",
+     "sizeBytes": 714
+    }
+   }
+  },
+  {
+   "id": "n-06-candidate",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:15:19Z",
+    "finishedAt": "2026-11-29T08:15:28Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:ef8b88653617b4817371ec3ff867c2e41aa471cf62461c111d5fe51fda9b38cb",
+     "sizeBytes": 567
+    },
+    "original": {
+     "sha256": "sha256:8b66dfcd48ddf71919f78cc5182ca19907069cb0f230583760f962d84ce4f9cb",
+     "sizeBytes": 684
+    }
+   }
+  },
+  {
+   "id": "n-07-base",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<scratch>-r1/base-wt",
+   "times": {
+    "startedAt": "2026-11-29T08:15:28Z",
+    "finishedAt": "2026-11-29T08:15:37Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:58f2c97db728a16922d98bc994a09a72d4c05ef2fee05073b690d196d66316d5",
+     "sizeBytes": 597
+    },
+    "original": {
+     "sha256": "sha256:214f487376c810f102024d38fdfca460321ddf7a7c81d7e44c3b1bc0f1f770f6",
+     "sizeBytes": 714
+    }
+   }
+  },
+  {
+   "id": "n-07-candidate",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:15:37Z",
+    "finishedAt": "2026-11-29T08:15:46Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:f80dbdeb557d7a5bfb54fe6c683c1b3ce39064f6b450a96ef8f12a66305491a1",
+     "sizeBytes": 567
+    },
+    "original": {
+     "sha256": "sha256:fb986d2094b3da40db2e950458028b215cfeb95202a5e9f8809f83a7d8b42f53",
+     "sizeBytes": 684
+    }
+   }
+  },
+  {
+   "id": "n-08-base",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<scratch>-r1/base-wt",
+   "times": {
+    "startedAt": "2026-11-29T08:15:46Z",
+    "finishedAt": "2026-11-29T08:15:55Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:1d0d7d3083e205da4414e4f654fc7ec06b8f54b9e75b172bba456d0942ea4d3f",
+     "sizeBytes": 597
+    },
+    "original": {
+     "sha256": "sha256:a18a2cc4ffd6013d88e7001676fccaf322048fc26e5d3e76b3b9637614aec342",
+     "sizeBytes": 714
+    }
+   }
+  },
+  {
+   "id": "n-08-candidate",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:15:55Z",
+    "finishedAt": "2026-11-29T08:16:03Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:e6cfd89a580bd34b37d6a67a9f87f8db0ffa3511e19f80876abf4cf63f866293",
+     "sizeBytes": 567
+    },
+    "original": {
+     "sha256": "sha256:30469924db21f6484a472df0e1154cd84bb6d9ed3891b1d58ae037672c588eb9",
+     "sizeBytes": 684
+    }
+   }
+  },
+  {
+   "id": "n-09-base",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<scratch>-r1/base-wt",
+   "times": {
+    "startedAt": "2026-11-29T08:16:03Z",
+    "finishedAt": "2026-11-29T08:16:12Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:13d4c49a7c9d9d587d8f68810d309a3af61d4630e67c2d9506ac7b68ae1a4780",
+     "sizeBytes": 597
+    },
+    "original": {
+     "sha256": "sha256:5df1b465a3d04188499f355cf7f21b9c15dd316ea45b69a493c33c177be74580",
+     "sizeBytes": 714
+    }
+   }
+  },
+  {
+   "id": "n-09-candidate",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:16:12Z",
+    "finishedAt": "2026-11-29T08:16:22Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:b79084fc5891bc174e2217f71a816a689c94d8c622de1d026b0174a5e799972a",
+     "sizeBytes": 567
+    },
+    "original": {
+     "sha256": "sha256:8634091f9e4599ecf3fc48ebd38a5989cf05def53763d105a6100d9283518bd6",
+     "sizeBytes": 684
+    }
+   }
+  },
+  {
+   "id": "n-10-base",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<scratch>-r1/base-wt",
+   "times": {
+    "startedAt": "2026-11-29T08:16:22Z",
+    "finishedAt": "2026-11-29T08:16:31Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:5b11585d45d78469449bf49de7ae45002ece274df13c6e09114d5df11ec587bd",
+     "sizeBytes": 597
+    },
+    "original": {
+     "sha256": "sha256:8d990a04a64573f25bc1f31e0342b3837f4d1d4886c7691c5fd81c1280fd4e91",
+     "sizeBytes": 714
+    }
+   }
+  },
+  {
+   "id": "n-10-candidate",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:16:31Z",
+    "finishedAt": "2026-11-29T08:16:40Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:98d74280ee604ebd37e94218fd6dd022f357be546a1a43b446db392d0100c924",
+     "sizeBytes": 567
+    },
+    "original": {
+     "sha256": "sha256:6cb5705e2242ce88789f9704072373d463217ddc887717376a9990fe3373f7e6",
+     "sizeBytes": 684
+    }
+   }
+  },
+  {
+   "id": "n-11-base",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<scratch>-r1/base-wt",
+   "times": {
+    "startedAt": "2026-11-29T08:16:40Z",
+    "finishedAt": "2026-11-29T08:16:48Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:4fd76f03cf710f7067192f78a631303e2b4a49a85596bc2341f3053bc1f7f9e1",
+     "sizeBytes": 597
+    },
+    "original": {
+     "sha256": "sha256:d466ea28418a6fb0f34d800954f288f12f8fbb19faf3bdf03afaad281507f20b",
+     "sizeBytes": 714
+    }
+   }
+  },
+  {
+   "id": "n-11-candidate",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:16:48Z",
+    "finishedAt": "2026-11-29T08:16:56Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:3c1214148c43432a5aab1624207ebe2470a8daa9b37c6ec0166f85dfc16fcb46",
+     "sizeBytes": 567
+    },
+    "original": {
+     "sha256": "sha256:3f6c0311fde0815d7c4e4dbb8d814a4532423985b961aedaa3ce4bfbf378a3db",
+     "sizeBytes": 684
+    }
+   }
+  },
+  {
+   "id": "n-12-base",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<scratch>-r1/base-wt",
+   "times": {
+    "startedAt": "2026-11-29T08:16:56Z",
+    "finishedAt": "2026-11-29T08:17:03Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:c77751ca1f95d38f9bc67bf2a5cdb23cdc15dc9b6d860151dd8bb02d353d69a4",
+     "sizeBytes": 597
+    },
+    "original": {
+     "sha256": "sha256:724eda56c11916625276949f3862773153c2a2a59123e721f88b748dad0adc39",
+     "sizeBytes": 714
+    }
+   }
+  },
+  {
+   "id": "n-12-candidate",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:17:03Z",
+    "finishedAt": "2026-11-29T08:17:10Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:289a6ebf38a5741770c36972d5e33153bcebd8433dd71b8a28c61b6396729104",
+     "sizeBytes": 567
+    },
+    "original": {
+     "sha256": "sha256:3992d05fd5e16efa14f96abda1cbca89ce9b11d23065c83f18dda7f0b4d93ff1",
+     "sizeBytes": 684
+    }
+   }
+  },
+  {
+   "id": "n-13-base",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<scratch>-r1/base-wt",
+   "times": {
+    "startedAt": "2026-11-29T08:17:10Z",
+    "finishedAt": "2026-11-29T08:17:17Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:a584deafd73bb6dacf2ed0773920b2d2530dd41df47d43b02970fc2811b5fd75",
+     "sizeBytes": 597
+    },
+    "original": {
+     "sha256": "sha256:b730a2c833cbb40114edb16deb1849fb4bffb19f283c8431371f3e9b7d64b5a0",
+     "sizeBytes": 714
+    }
+   }
+  },
+  {
+   "id": "n-13-candidate",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:17:17Z",
+    "finishedAt": "2026-11-29T08:17:24Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:d408fd2bb0916d7dca5a929646bf0bfc0be4c492c5bd6b995658988d274f8636",
+     "sizeBytes": 567
+    },
+    "original": {
+     "sha256": "sha256:25b3e3c580258d8579c296ccb520c6e893beddaf91f565812cae4a7c23fd20b3",
+     "sizeBytes": 684
+    }
+   }
+  },
+  {
+   "id": "n-14-base",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<scratch>-r1/base-wt",
+   "times": {
+    "startedAt": "2026-11-29T08:17:24Z",
+    "finishedAt": "2026-11-29T08:17:31Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:2dac3f2bc6696fe05028fb8bf673637b51c896a2d1c5771041420ef40ccf2322",
+     "sizeBytes": 597
+    },
+    "original": {
+     "sha256": "sha256:48d4d2631fbd2fd5996cb91a5b0e467d50c9dd151f97c4adb45f4d045ff8363d",
+     "sizeBytes": 714
+    }
+   }
+  },
+  {
+   "id": "n-14-candidate",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:17:31Z",
+    "finishedAt": "2026-11-29T08:17:38Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:41984da0f21a806b8daecc07bcb35ef2d7bfeb3d0d1de7c68a6051c91ffa24e6",
+     "sizeBytes": 567
+    },
+    "original": {
+     "sha256": "sha256:576b9ea3326820e42428343d423682d3d5a8324d87881cbc141a552f1f8572ef",
+     "sizeBytes": 684
+    }
+   }
+  },
+  {
+   "id": "n-15-base",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<scratch>-r1/base-wt",
+   "times": {
+    "startedAt": "2026-11-29T08:17:38Z",
+    "finishedAt": "2026-11-29T08:17:45Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:a3cdc2ecbb0f55bae65e795eb63dcdb6885e67b25644c407f88df6c741a3d49d",
+     "sizeBytes": 597
+    },
+    "original": {
+     "sha256": "sha256:44c0ff619add59cf516c4d039acfaa2e736c455b65a5f943cafd8df281ea0add",
+     "sizeBytes": 714
+    }
+   }
+  },
+  {
+   "id": "n-15-candidate",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:17:45Z",
+    "finishedAt": "2026-11-29T08:17:52Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:076d94fdeca955a521ffab3135874e515d5235cb9bcbff7f37c9185a16c5bfe3",
+     "sizeBytes": 567
+    },
+    "original": {
+     "sha256": "sha256:f51fb23f714469c6cc63449719efd9a54cbe2dea4f2b0d1ea3bf4ba1d532727c",
+     "sizeBytes": 684
+    }
+   }
+  },
+  {
+   "id": "n-16-base",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<scratch>-r1/base-wt",
+   "times": {
+    "startedAt": "2026-11-29T08:17:52Z",
+    "finishedAt": "2026-11-29T08:17:59Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:431213c13a34490a9d0aa6e60a0903a6f5716adee64780d7e38099534304722a",
+     "sizeBytes": 597
+    },
+    "original": {
+     "sha256": "sha256:2dac7852ef5df68a3bfcbd76a7d7cef4b32db4849e3bf04811ffec5aa2d29bc5",
+     "sizeBytes": 714
+    }
+   }
+  },
+  {
+   "id": "n-16-candidate",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:17:59Z",
+    "finishedAt": "2026-11-29T08:18:06Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:3fe757417c91e2514c4fdddba9230cc0aa1e52f638129ec9cf7d78e496b49ba2",
+     "sizeBytes": 567
+    },
+    "original": {
+     "sha256": "sha256:19b1c3e8cffdfa0e6c0a23eb6db554e4352ebf6db801782d759adcaa29d73914",
+     "sizeBytes": 684
+    }
+   }
+  },
+  {
+   "id": "n-17-base",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<scratch>-r1/base-wt",
+   "times": {
+    "startedAt": "2026-11-29T08:18:06Z",
+    "finishedAt": "2026-11-29T08:18:13Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:7f84a8852e468d20bc76915d463670ff825926a81b4f80b4410c57cd5e342bd6",
+     "sizeBytes": 597
+    },
+    "original": {
+     "sha256": "sha256:a53b80865747b08d91bee5af6ea7154e66a82e5073c11c9193bc7ae8bb5be68e",
+     "sizeBytes": 714
+    }
+   }
+  },
+  {
+   "id": "n-17-candidate",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:18:13Z",
+    "finishedAt": "2026-11-29T08:18:20Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:9054e3ecaf99b1a5a93846147bec9fcf49e985d77e89586680223e051cbaab5d",
+     "sizeBytes": 567
+    },
+    "original": {
+     "sha256": "sha256:c325a220596e7381e3d586af467e72ed27f8b551f16f2602bef89a44a9c3b0ec",
+     "sizeBytes": 684
+    }
+   }
+  },
+  {
+   "id": "n-18-base",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<scratch>-r1/base-wt",
+   "times": {
+    "startedAt": "2026-11-29T08:18:20Z",
+    "finishedAt": "2026-11-29T08:18:27Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:152ed1ee9291aba72dab7fe76fa7d9f6606fd22261943c3139488f9f7b2cb6a0",
+     "sizeBytes": 597
+    },
+    "original": {
+     "sha256": "sha256:3c69b57dea7cf17cd0b918beb5db988ba2ec61a710e1053e09f43942beae77a1",
+     "sizeBytes": 714
+    }
+   }
+  },
+  {
+   "id": "n-18-candidate",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:18:27Z",
+    "finishedAt": "2026-11-29T08:18:34Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:d408fd2bb0916d7dca5a929646bf0bfc0be4c492c5bd6b995658988d274f8636",
+     "sizeBytes": 567
+    },
+    "original": {
+     "sha256": "sha256:25b3e3c580258d8579c296ccb520c6e893beddaf91f565812cae4a7c23fd20b3",
+     "sizeBytes": 684
+    }
+   }
+  },
+  {
+   "id": "n-19-base",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<scratch>-r1/base-wt",
+   "times": {
+    "startedAt": "2026-11-29T08:18:34Z",
+    "finishedAt": "2026-11-29T08:18:41Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:892e2351997dd9188a3694fb43bb6d8701c3b2229e2c24978d26ae1683f6c88f",
+     "sizeBytes": 597
+    },
+    "original": {
+     "sha256": "sha256:263a16688eaaf42a641d4d91fd2e152bc10e335ab7b8d72cce8be2b30fb68d20",
+     "sizeBytes": 714
+    }
+   }
+  },
+  {
+   "id": "n-19-candidate",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:18:41Z",
+    "finishedAt": "2026-11-29T08:18:48Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:bbae1104a29bc8e80e9a4b1f7ca17e41a105b77fbd1efd6d35a2779829b64523",
+     "sizeBytes": 567
+    },
+    "original": {
+     "sha256": "sha256:ef93490b41fe9c4bf2079a76d46c432d536b7987919e0a6d13bb572cd7df31a8",
+     "sizeBytes": 684
+    }
+   }
+  },
+  {
+   "id": "n-20-base",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<scratch>-r1/base-wt",
+   "times": {
+    "startedAt": "2026-11-29T08:18:48Z",
+    "finishedAt": "2026-11-29T08:18:55Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:800f95cbfa285e6753dcb938c21b804f4cec1908620e5b65eba616e21c1e0544",
+     "sizeBytes": 597
+    },
+    "original": {
+     "sha256": "sha256:717f2297a8f8a024f7465b6964e245809cbb00d12ec9c96faab278799c598db8",
+     "sizeBytes": 714
+    }
+   }
+  },
+  {
+   "id": "n-20-candidate",
+   "argv": [
+    "<python>",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "tests/contract/test_autoverse_platform_mode.py::test_public_service_start_cancellation_releases_actual_owned_children"
+   ],
+   "workingDirectory": "<studio>",
+   "times": {
+    "startedAt": "2026-11-29T08:18:55Z",
+    "finishedAt": "2026-11-29T08:19:03Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:602efe0f9292ecf4386211f82a924faaa29795639b4c29643b34b3e211034b7c",
+     "sizeBytes": 567
+    },
+    "original": {
+     "sha256": "sha256:9e4343f434cf6b4f39c7ae5db611213d9f2dfd1910923c5f0a5a9d900e8c6798",
+     "sizeBytes": 684
+    }
+   }
+  },
+  {
+   "id": "p-rtl-profile",
+   "argv": [
+    "<platform-venv>/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--junitxml=<scratch>-r1/run/tmp-p/p.xml",
+    "tests/test_rtl_verification_profile.py"
+   ],
+   "workingDirectory": "<platform>",
+   "times": {
+    "startedAt": "2026-11-29T08:13:11Z",
+    "finishedAt": "2026-11-29T08:13:42Z",
+    "timedOut": false
+   },
+   "exitCode": 0,
+   "console": {
+    "retained": {
+     "sha256": "sha256:4b9c20d5da766b2702dbaafe981e598b5c09446c8b3a54b0756cc5b6d39d6a24",
+     "sizeBytes": 153
+    },
+    "original": {
+     "sha256": "sha256:94a1d696e394cce91089dfb5b0051802136f3c3f5ff7c3a8f6fa56f9a3076a83",
+     "sizeBytes": 257
+    }
+   }
+  }
+ ],
+ "notRun": [
+  "Windows (ADR-0069)",
+  "live Autoverse",
+  "real Palladium (M3b)",
+  "completed live resync during an active hardware run",
+  "native cancel-before-trace-close",
+  "natively complete trace coverage (A-004)",
+  "A-002 S-R and its section 9 repeat",
+  "separate review of the STV-T010 candidate"
+ ],
+ "portableTransformation": "../stv-t010/scripts/sanitize.py; transform.json"
+}

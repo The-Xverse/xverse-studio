@@ -33,12 +33,14 @@ bridge still requires the admitted offline native dependencies and matching
 source/build identities described below. See the
 [dependency handoff verification](../../evidence/studio/autoverse-dependency-handoff-20261111/README.md).
 
-Subsequent native-build maintenance selects platform
+Subsequent native-build maintenance selected platform
 **`7e6f91e385f836f0f0e944b8c830aee930f5c771`**, with Ubuntu's available c-ares
 `1.18.1-1ubuntu0.22.04.4` pin and corrected thirteen-package/T025 instructions.
-The current Studio dependency and lock agree with that successor. Platform
-library code and CMake are unchanged from 12615d4. A teammate already running a
-12615d4 experiment can finish it using its frozen inputs; upgrading is a separate
+The current Studio dependency and lock pin the feature 024 platform candidate
+**`6b8c536715af8a978615fcfba9638855fc137e21`**, which descends from that successor; its native sources (`src`, `cmake`,
+`CMakeLists.txt`, `proto`) are byte-identical to it. Platform library code and
+CMake are unchanged from 12615d4. A teammate already running a 12615d4 or
+7e6f91e3 experiment can finish it using its frozen inputs; upgrading is a separate
 installation/admission, not a rewrite of that run.
 
 The existing blueprint does **not** yet execute every Lite subsystem:
@@ -58,24 +60,28 @@ running disconnected fixtures or relabelling provider logs does not establish it
 
 ## Repository checkout for an independent tester
 
-The handoff is the Studio repository branch **`feat/autoverse-reproduction-guide`**,
-including this guide, the existing blueprint factory, repeatable tests and dated
-development evidence. It is published; the teammate needs repository access:
+The handoff for this candidate is the exact Studio/platform candidate pair
+recorded at RV-T006 in the platform's
+`specs/024-rtl-verification-studio/validation.md`. Its Studio side is a commit on
+`feature/002-hardware-verification-workbench`, and its platform side is `6b8c536715af8a978615fcfba9638855fc137e21`.
+Until they are published, both are local commits; obtain them as local
+checkouts from the person handing over the candidate:
 
 ```sh
-git clone --branch feat/autoverse-reproduction-guide https://github.com/The-Xverse/xverse-studio.git
-cd xverse-studio
-git rev-parse HEAD
-git status --short
+git -C /path/to/xverse-studio rev-parse HEAD
+git -C /path/to/xverse-studio status --short
 ```
 
-Record the full commit ID and a clean working tree in the independent report.
-Use the commit supplied with the handoff; a branch name can advance. The full
-recorded runtime candidate is 93ef1d9; later documentation/test-only commits retain
-those unchanged production inputs. Do not assume another branch or current
-companion heads identify the same tested candidate.
+Record the full commit ID and a clean working tree in the independent report,
+and check that it equals the Studio commit of the recorded pair. A branch name
+can advance. Do not assume another branch or current companion heads identify
+the same tested candidate.
 
-The exact platform SDK commit is published in `The-Xverse/xverse-platform`.
+The exact platform SDK commit is `PLATFORM_REVISION` in
+`services/studio-api/src/xverse_studio/xdl/__init__.py`. The feature 024 candidate
+`6b8c536715af8a978615fcfba9638855fc137e21` is a local commit that is not yet published in `The-Xverse/xverse-platform`;
+until it is, obtain it as a local platform checkout from the person handing over
+the candidate.
 The exact multi-repository Autoverse source pins are checked in as
 [`config/autoverse-development.repos`](../../config/autoverse-development.repos).
 Native dependency artifacts, CARLA/Cuttlefish system images and locally built
@@ -281,30 +287,46 @@ CARLA or a second Zenoh router concurrently with Studio's selected stack.
 ## 3. Install Studio and build its UI
 
 Obtain the reviewed Studio checkout and the exact platform source prerequisite
-from the development handoff. From the Studio repository root:
+from the development handoff. The pinned platform commit `6b8c536715af8a978615fcfba9638855fc137e21` (`PLATFORM_REVISION`)
+is not yet published, so a plain `uv sync --frozen` cannot fetch it from the
+canonical URL and fails with `not our ref`. Until it is published, install it from
+a local platform checkout that contains `6b8c536715af8a978615fcfba9638855fc137e21`, redirecting the canonical URL for
+that one command only. From the Studio repository root:
 
 ```sh
-uv sync --frozen
+git -C /path/to/xverse-platform cat-file -e 6b8c536715af8a978615fcfba9638855fc137e21^{commit}
+env GIT_CONFIG_COUNT=1 \
+    GIT_CONFIG_KEY_0="url.file:///path/to/xverse-platform.insteadOf" \
+    GIT_CONFIG_VALUE_0="https://github.com/The-Xverse/xverse-platform.git" \
+    uv sync --frozen
 npm ci
 npm run build
 ```
 
-The previous `not our ref` failure was resolved by publishing the exact pinned
-platform commit. If synchronization still fails, record the fetch URL/error and
-check access to that published source.
+The lock keeps the canonical URL and the exact commit, and no Git configuration
+file changes. A tester without such a checkout records the installation as
+BLOCKED until `6b8c536715af8a978615fcfba9638855fc137e21` is published.
 Do not copy another machine's `.venv`, invent Git provenance or edit installed
 package metadata. The checked-in dependency pin and lock remain authoritative.
 The browser assets should now exist in `apps/studio-web/dist`.
 
 ## 4. Prepare the matching native X-COM bridge
 
-Use platform source at the **same pinned commit** as the installed SDK. Its
-source can now be cloned explicitly:
+Use platform source at the **same pinned commit** as the installed SDK
+(`PLATFORM_REVISION`, currently `6b8c536715af8a978615fcfba9638855fc137e21`). Once that commit is published, clone it
+explicitly; until then, use the local platform checkout that contains it:
 
 ```sh
-git clone --branch studio/autoverse-sdk-build-fixes --single-branch https://github.com/The-Xverse/xverse-platform.git /path/to/xverse-platform
-git -C /path/to/xverse-platform checkout --detach 7e6f91e385f836f0f0e944b8c830aee930f5c771
+git clone https://github.com/The-Xverse/xverse-platform.git /path/to/xverse-platform
+git -C /path/to/xverse-platform checkout --detach 6b8c536715af8a978615fcfba9638855fc137e21
 ```
+
+`scripts/build_native_bridge.py` refuses any other source with "Explicit native
+source is not the accepted SDK revision." A bridge built for an earlier pin is
+refused at enrollment with `AUTOVERSE_NATIVE_MANIFEST_INVALID`, because its
+manifest's `platformRevision` differs from the pin; rebuild it from this source.
+A host already enrolled under an earlier pin is refused with
+`AUTOVERSE_PLATFORM_INSTALLATION_CHANGED`; rebuild the bridge and re-enroll.
 
 The platform's native SDK requires **thirteen** retained package archives plus
 their JSON manifest and a verified extracted prefix. Follow its

@@ -12,9 +12,12 @@ from xverse_studio.retention import _selection, plan_retention, check_plan
 from .files import (
     ProofBudget,
     ProofLimit,
+    hardware_evidence_paths,
     inspect_tree,
     managed_path,
+    provider_claim_status,
     read_bounded,
+    HARDWARE_PROVIDER_ID,
     MAX_DEPENDENCY_RECORDS,
 )
 
@@ -133,11 +136,20 @@ class RetentionService:
                     "code": "RETAINED_RECOVERY_INPUTS_UNRESOLVED",
                 }
             )
+        comparisons = None
         try:
             for rid in selection.get("runIds", []):
                 state["filesystem"]["run:" + rid] = inspect_tree(
                     self.store.root, self.runs.directory(rid), budget
                 )
+                record = next(
+                    (r for r in state["runs"] if isinstance(r, dict) and r.get("runId") == rid),
+                    None,
+                )
+                if record is not None and record.get("providerId") == HARDWARE_PROVIDER_ID:
+                    if comparisons is None:  # one bounded scan per plan, shared by all selected runs
+                        comparisons = self._comparison_index(db, budget)
+                    self._hardware_run_proofs(rid, state, budget, comparisons)
             targets = set(selection.get("projectIds", []))
             for project in state.get("projects", []):
                 pid = project["projectId"]
@@ -291,6 +303,56 @@ class RetentionService:
                 }
             )
         return state
+
+    def _hardware_run_proofs(self, rid, state, budget, comparisons):
+        """STV-T007: provider-owned hardware evidence of one selected `renode.verilator` run.
+
+        The two public Argus roots (Maestro lifecycle and provider hardware source) are proved and
+        fingerprinted so a plan goes stale if they change, but run retention never deletes them: they
+        belong to a durable claim in the provider service root, whose 128-claim capacity is never
+        restored by deletion. An unresolved provider claim, an unsafe evidence path or a retained typed
+        hardware comparison of this run protects the run's owned files from removal.
+        """
+        run_proof = state["filesystem"]["run:" + rid]
+        blocked = list(run_proof.get("blockedReasons", []))
+        for key, path in hardware_evidence_paths(self.store.root, rid).items():
+            proof = inspect_tree(self.store.root, path, budget)
+            state["filesystem"][key + ":" + rid] = proof
+            if proof["blockedReasons"]:
+                blocked.append("HARDWARE_EVIDENCE_UNSAFE")
+        if provider_claim_status(self.store.root, rid, budget) not in (None, "released"):
+            blocked.append("PROVIDER_CLAIM_UNRESOLVED")
+        pinned, unresolved = comparisons
+        if unresolved:
+            blocked.append("HARDWARE_COMPARISON_UNRESOLVED")
+        if rid in pinned:
+            blocked.append("HARDWARE_COMPARISON_DEPENDS_ON_RUN")
+        run_proof["blockedReasons"] = sorted(set(blocked))
+
+    def _comparison_index(self, db, budget):
+        """`(pinned run IDs, unresolved)` over every retained typed hardware comparison (T7-03, T7R2-03).
+
+        Contract records (comparison-result.md sections 2-3) name the run at
+        `record.sources.native.runId` (pinned identity) and `record.request.runId`. Both are read once per
+        plan. A wrapper or record that is not the admitted storage/record version, or whose two run IDs
+        are missing or disagree, cannot prove which run it pins: `unresolved` then protects every selected
+        hardware run. At most 128 comparisons are retained, so the bounded scan reads them all.
+        """
+        pinned, unresolved = set(), False
+        for wrapper in self._all("hardwareComparison", db, budget):
+            record = wrapper.get("record") if isinstance(wrapper, dict) else None
+            try:
+                if (wrapper.get("schemaVersion") != "xverse.hardware-comparison-storage/1.0"
+                        or record.get("schemaVersion") != "xverse.hardware-comparison/1.0"):
+                    raise ValueError()
+                run_id = record["sources"]["native"]["runId"]
+                if not isinstance(run_id, str) or run_id != record["request"]["runId"]:
+                    raise ValueError()
+            except (AttributeError, KeyError, TypeError, ValueError):
+                unresolved = True
+                continue
+            pinned.add(run_id)
+        return frozenset(pinned), unresolved
 
     def reconcile_runs(self, run_ids):
         for rid in run_ids:
@@ -718,6 +780,9 @@ class RetentionService:
                                 "status": "removed",
                                 "snapshotPreserved": True,
                             }
+                            if "hardware:" + identifier in plan["filesystem"]:
+                                # Provider-owned hardware Argus sources are never removed here.
+                                outcome["providerEvidencePreserved"] = True
                     except ProofLimit:
                         outcome = {
                             id_field: identifier,

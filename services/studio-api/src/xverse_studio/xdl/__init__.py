@@ -21,9 +21,9 @@ from xverse_xdl import (
 
 from .examples import (API_VERSION, CONNECTIONS_NAMESPACE, CONVERTER_BOUND, CONVERTER_TEMPLATE, EVALUATION_NAMESPACE, EVALUATION_SCHEMA_ID, PARAMETERS,
                        PROFILE_NAMESPACE, LIVE_NAMESPACE, LIVE_SCHEMA_ID, LIVE_INPUT, examples, reference_resources,
-                       NATIVE_RUNTIME_NAMESPACE, NATIVE_RUNTIME_SCHEMA_ID)
+                       NATIVE_RUNTIME_NAMESPACE, NATIVE_RUNTIME_SCHEMA_ID, RTL_SCHEMA_FILE)
 
-PLATFORM_REVISION = "7e6f91e385f836f0f0e944b8c830aee930f5c771"
+PLATFORM_REVISION = "6b8c536715af8a978615fcfba9638855fc137e21"
 MAX_DOCUMENTS = 128
 MAX_DOCUMENT_BYTES = 1024 * 1024
 VALIDATION_CACHE_ENTRIES = 8
@@ -60,7 +60,9 @@ class XDLAdapter:
         domain = Path(__file__).parent.parent / "profiles" / "domain-presentation-v1.schema.json"
         live_controls = Path(__file__).parent / "reference-controls-v1.schema.json"
         native_runtime = Path(__file__).parent.parent / "profiles/native-runtime-v1.schema.json"
-        self.profile_schema_paths = tuple(dict.fromkeys((str(packaged), str(evaluation), str(connections), str(domain), str(live_controls), str(native_runtime), *tuple(str(p) for p in profile_schema_paths))))
+        # Canonical platform024 RTL Profile: the pinned SDK's own packaged bytes, never a Studio copy.
+        rtl_verification = files("xverse_xdl").joinpath("profiles", RTL_SCHEMA_FILE)
+        self.profile_schema_paths = tuple(dict.fromkeys((str(packaged), str(evaluation), str(connections), str(domain), str(live_controls), str(native_runtime), str(rtl_verification), *tuple(str(p) for p in profile_schema_paths))))
         self._validation_cache = OrderedDict()
         self._validation_cache_lock = threading.RLock()
         self._cache_result_bytes = self._cache_source_bytes = 0

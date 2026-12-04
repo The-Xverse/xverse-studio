@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="6.505" timestamp="2026-11-29T11:58:28.820001+00:00" hostname="host-redacted"><properties><property name="a008SamplingAttempts[irq-disconnected]" value="[{&quot;attempt&quot;:1,&quot;maxGapSeconds&quot;:null,&quot;load1AtStart&quot;:2.65,&quot;outcome&quot;:&quot;failed:AssertionError&quot;,&quot;state&quot;:&quot;stopped&quot;,&quot;stopReason&quot;:&quot;completed&quot;,&quot;reasonCodes&quot;:[]}]" /></properties><testcase classname="tests.integration.test_renode_verilator_execution" name="test_native_direct_renode_run_retains_actual_two_phase_capture[irq-disconnected]" time="6.277"><failure message="assert False&#10; +  where False = all(&lt;generator object _assert_native_capture_attempt.&lt;locals&gt;.&lt;genexpr&gt; at 0x745e99030820&gt;)">tmp_path = PosixPath('&lt;scratch&gt;-r4/tmp-probe/pytest-of-&lt;user&gt;/pytest-0/test_native_direct_renode_run_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x745e99748640&gt;
+case_id = 'irq-disconnected'
+record_testsuite_property = &lt;bound method LogXML.add_global_property of &lt;_pytest.junitxml.LogXML object at 0x745e9b540590&gt;&gt;
+
+    @pytest.mark.parametrize("case_id", ["poll-and-irq", "irq-disconnected"])
+    def test_native_direct_renode_run_retains_actual_two_phase_capture(tmp_path, monkeypatch, case_id,
+                                                                       record_testsuite_property):
+        attempts = []
+        try:
+            for attempt in range(1, SAMPLING_ATTEMPTS + 1):
+                directory = tmp_path / f"attempt-{attempt}"
+                directory.mkdir()
+                load1 = os.getloadavg()[0]
+                observed = {}
+                try:
+&gt;                   max_gap = _assert_native_capture_attempt(directory, monkeypatch, case_id, observed)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_renode_verilator_execution.py:515: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('&lt;scratch&gt;-r4/tmp-probe/pytest-of-&lt;user&gt;/pytest-0/test_native_direct_renode_run_0/attempt-1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x745e99748640&gt;
+case_id = 'irq-disconnected'
+observed = {'reasonCodes': [], 'state': 'stopped', 'stopReason': 'completed'}
+
+    def _assert_native_capture_attempt(tmp_path, monkeypatch, case_id, observed=None):
+        """One native run with every product and inspection assertion; returns the sampler's largest gap.
+    
+        `observed` receives the run's state, stop reason and reason codes before any assertion (A-008 record).
+        """
+        final, root, inspection, child_env = _native_run(tmp_path, monkeypatch, case_id, inspect=True)
+        facts = final["runtimeStatus"]["execution"]
+        if observed is not None:
+            observed.update(state=final.get("state"), stopReason=facts.get("stopReason"),
+                            reasonCodes=list(facts.get("reasonCodes") or ()))
+        assert final["state"] == "stopped" and final["cleanup"] == "complete", facts
+        assert facts["stopReason"] == "completed" and facts["exitObserved"] == "after-stop-marker"
+        assert facts["signalledByPublicStop"] is False and facts["processExitCode"] is None
+        assert facts["exitCodeAvailability"] == "unsupported-by-public-handle" and facts["reasonCodes"] == []
+        data = (root / "hardware-capture.json").read_bytes()
+        capture = json.loads(data)
+        assert facts["capture"]["byteDigest"] == H(data) and facts["capture"]["status"] == "verified"
+        # Actual memory/IP reads, both phases; the oracle comparison itself belongs to the result reducer.
+        assert [s["phase"] for s in capture["snapshots"]] == ["after-run", "after-settle"]
+&gt;       assert all(s["raw"] == ORACLE[case_id] for s in capture["snapshots"])
+E       assert False
+E        +  where False = all(&lt;generator object _assert_native_capture_attempt.&lt;locals&gt;.&lt;genexpr&gt; at 0x745e99030820&gt;)
+
+tests/integration/test_renode_verilator_execution.py:555: AssertionError</failure></testcase></testsuite></testsuites>

@@ -84,12 +84,20 @@ def test_prepared_examples_preserve_bytes_scope_and_provider_admission(client, m
         "studio.reference": ("owned_reference", "fixture"),
         "autoverse.demo": ("external_demo", "prototype"),
         "autoverse.platform": ("platform_simulation", "prototype"),
+        "renode.verilator": ("firmware_rtl_reference", "prototype"),
     }
     assert (entry["scope"], entry["maturity"]) == declared[entry["providerId"]]
     assert entry["limitations"] and entry["expectedObservations"]
     validation = client.post(f"/api/v1/projects/{project['projectId']}/validations",
                              json={"revision": project["revision"]}).json()
-    assert validation["valid"]
+    if example == "m55-rtl-reference":
+        assert validation["valid"] is False
+        assert sorted((d["code"], d["pointer"]) for d in validation["diagnostics"]) == [
+            ("XDL-SCHEMA-FORMAT", "/spec/artifacts/0/sourceRef"), ("XDL-SCHEMA-FORMAT", "/spec/artifacts/1/sourceRef"),
+            ("XDL-SCHEMA-FORMAT", "/spec/artifacts/2/sourceRef"), ("XDL-SCHEMA-INVALID", "/spec/artifacts/0/digest"),
+            ("XDL-SCHEMA-INVALID", "/spec/artifacts/1/digest"), ("XDL-SCHEMA-INVALID", "/spec/artifacts/2/digest")]
+    else:
+        assert validation["valid"]
     preflight = client.post(f"/api/v1/projects/{project['projectId']}/preflights",
                             json={"revision": project["revision"], "providerId": entry["providerId"]}).json()
     assert preflight["providerId"] == entry["providerId"]

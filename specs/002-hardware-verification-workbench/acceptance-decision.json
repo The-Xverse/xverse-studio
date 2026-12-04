@@ -1,0 +1,153 @@
+{
+  "decision": "accepted",
+  "task": "RV-T006",
+  "date": "2026-11-30",
+  "source": "User message after being presented the RV-T006 acceptance request",
+  "userWordsVerbatim": "I accept",
+  "scopeInterpretation": "The orchestrator offered 'accept all of it, or decide item by item'; the user gave no item-level exception; recorded as acceptance of all items in the request.",
+  "acceptanceRequest": {
+    "repository": "xverse-studio",
+    "path": "specs/002-hardware-verification-workbench/acceptance-request.md",
+    "commit": "43a69008b8378f24c94c59c456a28b9af4da1f81",
+    "sha256": "sha256:00e30859dd65e5aafaa785381a9fab1b9c834174b7c890eee4aec1fc61d452f1"
+  },
+  "acceptedPair": {
+    "studio": {
+      "branch": "feature/002-hardware-verification-workbench",
+      "presentedHead": "43a69008b8378f24c94c59c456a28b9af4da1f81",
+      "verifiedCode": "18e26bcb8b67c4ed910be87074672d2ce8d3864f",
+      "headRule": "differs from verifiedCode only under evidence/ and specs/"
+    },
+    "platform": {
+      "branch": "feature/024-rtl-verification-studio",
+      "presentedHead": "1eff30a173b26b69beb3fa3c06abcbc006bf8281",
+      "verifiedF": "6b8c536715af8a978615fcfba9638855fc137e21",
+      "headRule": "differs from F only under specs/024-rtl-verification-studio/"
+    }
+  },
+  "items": [
+    {
+      "request": "§1",
+      "item": "Exact pair: Studio presented head `43a69008` (verified code tree `18e26bcb`); platform presented head `1eff30a17` (verified F `6b8c5367`)",
+      "decision": "accepted"
+    },
+    {
+      "request": "§2",
+      "item": "A-001 errata E-1 and E-2",
+      "decision": "ratified"
+    },
+    {
+      "request": "§2",
+      "item": "A-002, with erratum E1, erratum E2 and erratum note E2a (with its isolation correction and its clarification, platform `dd19a6202`)",
+      "decision": "accepted"
+    },
+    {
+      "request": "§2",
+      "item": "A-003 (trace output directory)",
+      "decision": "accepted"
+    },
+    {
+      "request": "§2",
+      "item": "A-004 (accepted partial reference traces, 110000-cycle cap; gated trace probe)",
+      "decision": "accepted"
+    },
+    {
+      "request": "§2",
+      "item": "A-005 (`RTL_FRESH_RUN_REQUIRED` refusal code)",
+      "decision": "accepted"
+    },
+    {
+      "request": "§2",
+      "item": "A-006 (M2 Studio allowlist deviations, incl. `request_digest`)",
+      "decision": "accepted"
+    },
+    {
+      "request": "§2",
+      "item": "A-007 (robust timing in the existing Autoverse cancellation test)",
+      "decision": "accepted"
+    },
+    {
+      "request": "§2",
+      "item": "A-008 with its errata (test edit preceded its allowlist row by 19 s; wording \"low load\"); it bounds the flake only at low load",
+      "decision": "accepted"
+    },
+    {
+      "request": "§3.1",
+      "item": "Known Python failures K1–K9, including A2-K5",
+      "decision": "accepted as residuals"
+    },
+    {
+      "request": "§3.2",
+      "item": "The 10 browser failures in the six-file Linux browser selection on the exact pair (6 `frozen-input-inspection.spec.ts`, 4 `recorded-comparison.spec.ts`)",
+      "decision": "accepted as residuals"
+    },
+    {
+      "request": "§3.2 decision item",
+      "item": "The post-run re-evaluation of fresh base set 2 (attempt 2), stored by the wrapper as `e1Invalid: true` on its own worktree's key only",
+      "decision": "accepted"
+    },
+    {
+      "request": "§3.3",
+      "item": "Substitution of the 81-selector Studio Linux selection by the passing A-002 §9 full suite",
+      "decision": "accepted"
+    },
+    {
+      "request": "§3.4",
+      "item": "Isolation audit, including the sub-second reservation-poll limitation",
+      "decision": "accepted as disclosed"
+    },
+    {
+      "request": "§3.5",
+      "item": "Load qualification under E2 (results qualified for load1 ≤ 8)",
+      "decision": "accepted as disclosed"
+    },
+    {
+      "request": "§3.6",
+      "item": "Other recorded limitations (staging-path window, whole-source download refusal, run record as trust root, quarantined handles, `RunDriver` third read, M1-04/05/09/11/12, nits T8R2-01..04)",
+      "decision": "accepted as disclosed"
+    },
+    {
+      "request": "§3.7",
+      "item": "Retained PIDs in the hash-locked `stv-t010/` and `stv-t010-r1/` reports",
+      "decision": "accepted as disclosed"
+    },
+    {
+      "request": "§4",
+      "item": "NOT_RUN items: live Autoverse; Windows (ADR-0069); fresh HTTPS-only SDK installation; real Palladium (M3b); live resync during an active hardware run, native cancel before trace close, natively complete trace coverage (A-004)",
+      "decision": "acknowledged; they remain NOT_RUN"
+    }
+  ],
+  "carriedReviewItems": {
+    "review": "STV-T010 closure review round 5 (records check of r6)",
+    "counts": "0/0/5",
+    "reportSha256": "sha256:a44085cac0f4dce83d870953702bc8090b26e82bf0f5221935588e772dad4b0e",
+    "carried": [
+      "T10R5-01",
+      "T10R5-02",
+      "T10R5-03",
+      "T10R5-04",
+      "T10R5-05"
+    ],
+    "status": "disclosed at presentation; open, not repaired"
+  },
+  "platformAcceptanceRecord": {
+    "repository": "xverse-platform",
+    "path": "specs/024-rtl-verification-studio/acceptance-decision.json",
+    "commit": "2b229f9f5957fff5c339f0685e2b8648aca63bf3"
+  },
+  "mainIntegration": {
+    "platform": "authorized_pending_assembled_verification",
+    "studio": {
+      "decision": "not merged into Studio main",
+      "acceptedBranch": "accepted/002-hardware-verification-workbench",
+      "acceptedBranchAt": "the commit that adds this record",
+      "rationale": "Studio main holds only its initial commit 9b1d5fe0; the accepted head 43a69008 is 431 commits ahead of main, of which 72 are this feature (d1bfbe04..43a69008) and 359 (main..d1bfbe04) are earlier Studio development never presented or accepted as a milestone (357 up to 00569aa, shared with feat/autoverse-reproduction-guide, 114 of them also with implement/studio-m0-m4; 2 planning commits 00569aa..d1bfbe04); merging would integrate unaccepted work, which the rules forbid. Rebasing would create an unverified tree and is not done.",
+      "measuredOn": "2026-11-30"
+    }
+  },
+  "assembledVerification": "pending (recorded separately after main integration)",
+  "publication": false,
+  "push": false,
+  "windows": "NOT_RUN (ADR-0069)",
+  "legacyChanges": false
+}

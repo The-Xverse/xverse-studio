@@ -1,0 +1,658 @@
+{
+ "schemaVersion": "1.0",
+ "title": "STV-T004 S2: Studio native re-verification under accepted amendment A-001 (candidate evidence manifest, design_draft.md section 12)",
+ "status": "Task-local evidence for the exact S1 tree; no acceptance case is closed and no user acceptance is implied.",
+ "repositories": {
+  "xverse-studio": {
+   "branch": "feature/002-hardware-verification-workbench",
+   "revision": "d2f11311cf6058de34a0d9e4f2f7fb9376d305d3",
+   "s1Commit": "d2f11311",
+   "dirtyDiffDigest": null,
+   "cleanTreeChecks": {
+    "before": true,
+    "after": true,
+    "afterStatusEntries": []
+   }
+  },
+  "xverse-platform": {
+   "checkedOutRevision": "fb5b95a3aa4cba6e963e61ce13f1c77a59ce078a",
+   "qualifiedSourceRevision": "0f7a50b3bfb5eb90713f409c93348029b27a46a8",
+   "provenanceCommit": "0f7a50b3b",
+   "qualificationId": "20261128T101923Z-db0316dd"
+  }
+ },
+ "requirements": [
+  "RV-FR-004",
+  "RV-FR-008",
+  "RV-FR-006",
+  "RV-FR-009",
+  "RV-FR-010"
+ ],
+ "tasks": [
+  "STV-T004 (S1 items 1-5)",
+  "STV-T002/STV-T003 (admission gate expectations)",
+  "STV-T006 (evidence gate expectations)",
+  "STV-T005 (browser gate expectations)"
+ ],
+ "acceptanceContributions": [
+  "RV-AC06",
+  "RV-AC08",
+  "RV-AC09",
+  "RV-AC10",
+  "RV-AC11",
+  "RV-AC12",
+  "RV-AC14",
+  "RV-AC23"
+ ],
+ "amendment": {
+  "id": "A-001",
+  "status": "accepted by the user 2026-11-28 (successor 10; errata E-1/E-2 recorded)",
+  "studioNotes": [
+   "Live-child environ comparisons start only after env_start/env_end are published (erratum E-2); at least five non-empty compared samples are required."
+  ]
+ },
+ "environment": {
+  "host": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "release": "6.8.0-149-generic"
+  },
+  "environmentFile": "${VSDX_ROOT}/env.sh sourced (pinned PATH/Node 24, PYTHONPATH unset, TMPDIR on the build disk, PYTEST_DISABLE_PLUGIN_AUTOLOAD=1)",
+  "identity": {
+   "RENODE_ROOT": "${RENODE_ROOT}",
+   "RTL_BUNDLE": "${RTL_BUNDLE}",
+   "RTL_TRUST_CANDIDATE": "${RTL_TRUST_CANDIDATE}",
+   "RTL_QUALIFICATION_DIR": "${RTL_QUALIFICATION_DIR}",
+   "PLATFORM_WT": "${PLATFORM_WT}",
+   "STUDIO_WT": "${STUDIO_WT}",
+   "PLAYWRIGHT_BROWSERS_PATH": "${PLAYWRIGHT_BROWSERS_PATH}",
+   "TMPDIR": "${TMP}",
+   "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"
+  },
+  "directChildEnvironment": "closed A-001 table, verified live by the native execution tests",
+  "browserTrace": "playwright.config.ts keeps trace off; the JSON reporter output is retained as the browser test record",
+  "tools": [
+   {
+    "name": "python",
+    "version": "Python 3.13.13",
+    "executableSha256": "sha256:9907c621375bc585b55087a939f30310d5bc6e3b6b15a986f734dc24077cf968"
+   },
+   {
+    "name": "pytest",
+    "version": "pytest 9.0.2"
+   },
+   {
+    "name": "node",
+    "version": "v24.22.1",
+    "executableSha256": "sha256:e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb"
+   },
+   {
+    "name": "npm",
+    "version": "11.19.1"
+   },
+   {
+    "name": "playwright",
+    "version": "Version 1.64.1"
+   },
+   {
+    "name": "chromium-headless-shell",
+    "revision": "1248",
+    "executableSha256": "sha256:4fa61f0ba0b4f89b7bec242c32ca16d3bccf69dbfef0651924a9ba8fede5f9d6"
+   },
+   {
+    "name": "renode",
+    "version": "1.17.0",
+    "executableSha256": "sha256:822209a27168e2ce2e5e679ed481686b555c8e154745431b25d8b4104c34138f",
+    "trustRecordSha256": "sha256:822209a27168e2ce2e5e679ed481686b555c8e154745431b25d8b4104c34138f"
+   },
+   {
+    "name": "git",
+    "version": "git version 2.34.1"
+   }
+  ]
+ },
+ "commands": [
+  {
+   "id": "a",
+   "description": "Studio re-verification (a): four STV-T004/STV-T006 pytest files",
+   "argv": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "tests/contract/test_renode_verilator_owner.py",
+    "tests/integration/test_renode_verilator_execution.py",
+    "tests/contract/test_renode_verilator_admission.py",
+    "tests/integration/test_hardware_verification_evidence.py"
+   ],
+   "environmentAdditions": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+   },
+   "workingDirectoryRole": "studio repo root (${STUDIO_WT})",
+   "startedAt": "2026-11-28T11:42:25.243Z",
+   "finishedAt": "2026-11-28T11:46:14.533Z",
+   "elapsedSeconds": 229.289,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "resultSummary": [
+    "229 passed, 1 warning in 228.75s (0:03:48)"
+   ],
+   "stdout": {
+    "retained": "commands/a.stdout.log",
+    "originalSizeBytes": 938,
+    "originalSha256": "sha256:a6ce42ac35a6d0f93ef0380a9099e5248f960c317e2c086c49e3eb1169a4790b",
+    "retainedSizeBytes": 833,
+    "retainedSha256": "sha256:70895bfc7a0eb1dcbac610b2b7d1cb2a009478ebcf8659f29fa873d5d58da791"
+   },
+   "stderr": {
+    "retained": "commands/a.stderr.log",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  },
+  {
+   "id": "b",
+   "description": "Studio re-verification (b): hardware-verification browser spec",
+   "argv": [
+    "npm",
+    "run",
+    "test:e2e",
+    "--",
+    "tests/e2e/hardware-verification.spec.ts"
+   ],
+   "environmentAdditions": {},
+   "workingDirectoryRole": "studio repo root (${STUDIO_WT})",
+   "startedAt": "2026-11-28T11:46:14.533Z",
+   "finishedAt": "2026-11-28T11:48:52.082Z",
+   "elapsedSeconds": 157.549,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "resultSummary": [
+    "13 passed (2.6m)"
+   ],
+   "stdout": {
+    "retained": "commands/b.stdout.log",
+    "originalSizeBytes": 2325,
+    "originalSha256": "sha256:b78718fc6e319dc45485ce20322c15f0e0a114a12aa2d7705747befd0e562b12",
+    "retainedSizeBytes": 2325,
+    "retainedSha256": "sha256:b78718fc6e319dc45485ce20322c15f0e0a114a12aa2d7705747befd0e562b12"
+   },
+   "stderr": {
+    "retained": "commands/b.stderr.log",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  }
+ ],
+ "identities": {
+  "bundleManifestSha256": "sha256:bd16d028daf022357e6fefe03a1a2897ede63de1bbe4f21dbac04f9f495fd1a1",
+  "trustCandidateSha256": "sha256:fa831827e86e48220060e516dce903b25741195d9ab6ceaf740ec2353933c159",
+  "verificationReceiptSha256": "sha256:03aa502b97c4bfa6ef956fa0161d9bb90fcaef4f1241eb16230a2e411c41580f",
+  "s1SourceFiles": {
+   "services/studio-api/src/xverse_studio/providers/renode_verilator/adapter.py": "sha256:7fdfebc3cf3f23c197402013ac0ad2756c474d8af376d496814682d249db3e93",
+   "services/studio-api/src/xverse_studio/providers/renode_verilator/evidence.py": "sha256:fff2939f2ede2872bf89ea32c86312b279caf59a29e0f72a22334b826f12632f",
+   "services/studio-api/src/xverse_studio/providers/renode_verilator/execution.py": "sha256:4865787cf1e455e26278662033035322f79c080e178dfe04dd2a2d491b0ba2c9",
+   "tests/contract/test_renode_verilator_admission.py": "sha256:6b1fc1a2b2b91aa36c386067b296ff845e23ccbfe5aab9a09ad4e2651896d129",
+   "tests/contract/test_renode_verilator_owner.py": "sha256:48c5a9bd7c330cc99f152e198fdf212d62b2c73282dff5b70a789318e4aa2444",
+   "tests/e2e/hardware-verification.spec.ts": "sha256:41174a5b536d6ec14867a0e2a0af2f2abaec8b67a880fffc601b985dea9d2629",
+   "tests/integration/test_renode_verilator_execution.py": "sha256:43918123a60ab9148840ab75612edfd35513e8126e5f1c5574351c05fa1b526b"
+  }
+ },
+ "nativeRuns": {
+  "a": [
+   {
+    "testDirectory": "test_dispatch_admission_refuse0",
+    "runId": "run-593548de-91ec-4857-9bce-f349363efda7",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "completed",
+    "reasonCodes": [],
+    "childState": "released",
+    "exitObserved": "after-stop-marker",
+    "signalledByPublicStop": false,
+    "captureByteDigest": "sha256:a438b5aa81b7cce1111fabfdc568c23b57a872b48ed7d15b6e5964a51adb4c6f",
+    "launchDigest": "sha256:1fba92b6dc71ff6b49444c7e13b09b44531b029cf179de4f22e7f61c7a95bc6c",
+    "generatedScriptDigest": "sha256:4ecc80b73bf68970759f9ea3d06168005c76593ca2dd399532ec0b5df0713062",
+    "hardwareEvidence": "complete"
+   },
+   {
+    "testDirectory": "test_dispatch_admission_refuse1",
+    "runId": "run-a0221a09-9211-41f0-8912-2fcbd507553e",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "completed",
+    "reasonCodes": [],
+    "childState": "released",
+    "exitObserved": "after-stop-marker",
+    "signalledByPublicStop": false,
+    "captureByteDigest": "sha256:040535a21eaa93e17016463992fde6f6cc1193cae19b69f69b9c57a443f6e5bc",
+    "launchDigest": "sha256:a7d8de000aacf176d0520ff729da863ed0d5b55e69b736ed4069c8882b31e6b8",
+    "generatedScriptDigest": "sha256:0ee7c2bf0072a60fa1725b8cbd88df9a4e5e058ab8b3dbbf3da18d0c81cfa4a9",
+    "hardwareEvidence": "complete"
+   },
+   {
+    "testDirectory": "test_dispatch_admission_refuse2",
+    "runId": "run-00b7790f-a3f7-40e6-abd6-37335371b09f",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "completed",
+    "reasonCodes": [],
+    "childState": "released",
+    "exitObserved": "after-stop-marker",
+    "signalledByPublicStop": false,
+    "captureByteDigest": "sha256:07aebc4f32a9c34baee4af9c73149c910f814036041f5a3788f30e9ac35f5529",
+    "launchDigest": "sha256:9353495223dd66e4b34e1f48f6fb9ea8fc7f23e4e7a6ce2aa7a6c3f284156899",
+    "generatedScriptDigest": "sha256:c5890d8c8cb548f3deb9be9bbaa61fd7d8fc10718cc2ac8b6927548a5a0fb249",
+    "hardwareEvidence": "complete"
+   },
+   {
+    "testDirectory": "test_dispatch_admission_refuse3",
+    "runId": "run-f703f004-5a6e-4b6d-9928-4b04d8e67bfe",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "completed",
+    "reasonCodes": [],
+    "childState": "released",
+    "exitObserved": "after-stop-marker",
+    "signalledByPublicStop": false,
+    "captureByteDigest": "sha256:c48828e6b845dd01bb1ad6d80b56f24da36606e51fe3e8921c90e5c77a7715b9",
+    "launchDigest": "sha256:c0e3b689a9327314215a65829a20e52952e98983aeb9c4fef11389fe1e286b55",
+    "generatedScriptDigest": "sha256:0eed4d27c5bf3f03d15d039160bf950034ee744081abddcfb23e3e5cb6ffca03",
+    "hardwareEvidence": "complete"
+   },
+   {
+    "testDirectory": "test_dispatch_admission_refuse4",
+    "runId": "run-aa76dd76-e6ab-402d-af19-92e6bd47087a",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "completed",
+    "reasonCodes": [],
+    "childState": "released",
+    "exitObserved": "after-stop-marker",
+    "signalledByPublicStop": false,
+    "captureByteDigest": "sha256:35ab5e64a26d802019a716838431cbd3e42bf75a5c5ef2a636a19b36b17a73c8",
+    "launchDigest": "sha256:bc0184d8cc378ea976d36d284b8465700247ef5ab97d069bc18c89551378d288",
+    "generatedScriptDigest": "sha256:d3330b89c891a33669c1ac51d196ecf29714613fd15644c469091c5f95cac60e",
+    "hardwareEvidence": "complete"
+   },
+   {
+    "testDirectory": "test_dispatch_admission_refuse5",
+    "runId": "run-c70ad999-1a71-4fab-bfbd-57f492f0094a",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "completed",
+    "reasonCodes": [],
+    "childState": "released",
+    "exitObserved": "after-stop-marker",
+    "signalledByPublicStop": false,
+    "captureByteDigest": "sha256:2d2f620b485660bf221d8918680f2b31969178d5e4d8eecd5ddc7bf205a5c3aa",
+    "launchDigest": "sha256:164db91472a0665e96632d1c64a1a34657804f2ac073382d52f21b345fa661c2",
+    "generatedScriptDigest": "sha256:c86ca4c7e408005c69e017cc24da2938750d032d05afe883279bd0db1930f56d",
+    "hardwareEvidence": "complete"
+   },
+   {
+    "testDirectory": "test_enrolled_tuple_preflights0",
+    "runId": "run-10d7d65e-7fcf-4a38-8ac7-9e7a706eb0ef",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "completed",
+    "reasonCodes": [],
+    "childState": "released",
+    "exitObserved": "after-stop-marker",
+    "signalledByPublicStop": false,
+    "captureByteDigest": "sha256:cde274fddbdb9b5fb5751bc422210afdeb8fb8ee11834a9eed8bcb418211960a",
+    "launchDigest": "sha256:725d453a4d4c35226994aee2fce274b3831858b7eb76db16a87c14dc6184fa90",
+    "generatedScriptDigest": "sha256:daeede4f2b99ab761444e0d48f5d267b0380dcecd61411529ff7f78004b5bc45",
+    "hardwareEvidence": "complete"
+   },
+   {
+    "testDirectory": "test_fresh_native_studio_run_w0",
+    "runId": "run-69b1c2cf-80eb-4a8c-a2ae-d30bac840133",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "completed",
+    "reasonCodes": [],
+    "childState": "released",
+    "exitObserved": "after-stop-marker",
+    "signalledByPublicStop": false,
+    "captureByteDigest": "sha256:0aa2ff0dfc21817709a6ec9d80d71ec8939bea50ca5febcf184284182a3f3819",
+    "launchDigest": "sha256:791c1ef823177d9f775c3d1b8b73b2c94531bb99edc28b5b56b67b75e0774606",
+    "generatedScriptDigest": "sha256:f2eb5e3c82a3e6464088367f3848d72ac2bb36018f88c37b8013e20399f6ffd7",
+    "hardwareEvidence": "complete"
+   },
+   {
+    "testDirectory": "test_fresh_native_studio_run_w1",
+    "runId": "run-52eb2910-ac5d-401f-b0ce-87792737b478",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "completed",
+    "reasonCodes": [],
+    "childState": "released",
+    "exitObserved": "after-stop-marker",
+    "signalledByPublicStop": false,
+    "captureByteDigest": "sha256:d4629e7fceedcc96ff35e939af9b5d9891b34355d878b145df320f69253a8964",
+    "launchDigest": "sha256:daa33e3d1b94b65ba32408732a3b53ab25ff3573db873f584b20cdce5bc185d4",
+    "generatedScriptDigest": "sha256:dad63be21d46200ad97940e37476c29eba204c06955494a1a5e127cc4cb06254",
+    "hardwareEvidence": "complete"
+   },
+   {
+    "testDirectory": "test_native_cancel_before_read0",
+    "runId": "run-b2094b8e-70cd-47cd-9387-88f971c47870",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "user-cancel",
+    "reasonCodes": [
+     "RTL_CANCELLED"
+    ],
+    "childState": "released",
+    "exitObserved": null,
+    "signalledByPublicStop": true,
+    "captureByteDigest": null,
+    "launchDigest": "sha256:2a54bbeb4e4046bab52652001a7e677c2361fd1d458951f795ef0e35a73b85dc",
+    "generatedScriptDigest": "sha256:1210bb60dd85b1680fb037e4f1c3f951e85063c77e31c628a54f0b47cb84a2c9",
+    "hardwareEvidence": "complete"
+   },
+   {
+    "testDirectory": "test_native_direct_renode_run_0",
+    "runId": "run-09829e9f-f485-4923-9c25-b4594731c5c9",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "completed",
+    "reasonCodes": [],
+    "childState": "released",
+    "exitObserved": "after-stop-marker",
+    "signalledByPublicStop": false,
+    "captureByteDigest": "sha256:8681683743eb92f15a65af1e178b2a23e60e9b61b2235f22502696afd13c06a5",
+    "launchDigest": "sha256:cdf01c481e83657f463169851b82891753137de77c685ad21437a48213b13256",
+    "generatedScriptDigest": "sha256:3ba4300cbf3e6ebe463d75084417a5ad4c8e9be47615badd1ae889c2a0f96e61",
+    "hardwareEvidence": "complete"
+   },
+   {
+    "testDirectory": "test_native_direct_renode_run_1",
+    "runId": "run-fca61d92-ec28-46d4-a74b-63072fb8469b",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "completed",
+    "reasonCodes": [],
+    "childState": "released",
+    "exitObserved": "after-stop-marker",
+    "signalledByPublicStop": false,
+    "captureByteDigest": "sha256:a411a206f26acbf40bcbbe7f2ce31c72b766cf9a85e650eec3f27a40c0bc7747",
+    "launchDigest": "sha256:9ff728eee0ad0f642fcabd877d80a34bfcdf132429875bdedf3002a18ad9d6f6",
+    "generatedScriptDigest": "sha256:0717a7fc719f09af5869ce43e5a61d04bb38cf4a756c9dc2db7c67752a85d39c",
+    "hardwareEvidence": "complete"
+   },
+   {
+    "testDirectory": "test_native_stop_after_readine0",
+    "runId": "run-f622def7-64dd-40b2-9a3b-c26d914118c1",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "user-stop",
+    "reasonCodes": [
+     "RTL_CANCELLED"
+    ],
+    "childState": "released",
+    "exitObserved": "after-stop-marker",
+    "signalledByPublicStop": false,
+    "captureByteDigest": "sha256:0c5dbcf04b9d35a29467e5db621969669d2c5cc653674fcc07926d3fcecf5ee6",
+    "launchDigest": "sha256:aef3f7df9f46d1c3ffaf428d1a9f700726719a4dc444675a1f947e41ebc8d5b1",
+    "generatedScriptDigest": "sha256:6363995418de7e689b5cb5b6ab2bc93195b1ad85c62379d4a585de354659e5f6",
+    "hardwareEvidence": "complete"
+   }
+  ],
+  "b": [
+   {
+    "runId": "run-02b12fd4-a535-4132-941a-852f22928212",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "completed",
+    "reasonCodes": [],
+    "childState": "released",
+    "exitObserved": "after-stop-marker",
+    "signalledByPublicStop": false,
+    "captureByteDigest": "sha256:d141346ca926249dd2a9cfe1d2fe2f7af31a151989ec311c27ed600e1009e193",
+    "launchDigest": "sha256:787627fae072e334a7c86b6e462cc2e893335c4f3f995573a449cbb498e3b0a0",
+    "generatedScriptDigest": "sha256:e3c8e4ea654c3cf615ce0c971767fb8c5f39c46b286b7f05244394f6157cd1a8",
+    "hardwareEvidence": "complete"
+   },
+   {
+    "runId": "run-1aa42c99-bdcb-4348-abb9-cd0a403ad534",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "completed",
+    "reasonCodes": [],
+    "childState": "released",
+    "exitObserved": "after-stop-marker",
+    "signalledByPublicStop": false,
+    "captureByteDigest": "sha256:6db36f88a437ad1eb0badaf44f5b0ab8e225a35a75ec9b482a0c48f6f0deb635",
+    "launchDigest": "sha256:05324aae880c3ac5cd6f0c960f9f4936fdb14dec232cf7862d1aa22024fc2ab2",
+    "generatedScriptDigest": "sha256:8742d840557109786aef16cb388ea8747237ab796cc39699e8c7d318bc56499c",
+    "hardwareEvidence": "complete"
+   },
+   {
+    "runId": "run-3defd51f-41e6-45ea-b60b-0d2229e10591",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "user-cancel",
+    "reasonCodes": [
+     "RTL_CANCELLED"
+    ],
+    "childState": "released",
+    "exitObserved": null,
+    "signalledByPublicStop": true,
+    "captureByteDigest": null,
+    "launchDigest": "sha256:b7300a5566c3d7d5ef89a683b2c54748883bc97e27ab88cff4c4f1820bec7658",
+    "generatedScriptDigest": "sha256:8ea8562a4d4bff2fcc6d5ce60e03116b1eff277fafb87b61731e2070c0016437",
+    "hardwareEvidence": "complete"
+   },
+   {
+    "runId": "run-51ee25c5-9ed4-4b7c-bf7e-296568270ce6",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "completed",
+    "reasonCodes": [],
+    "childState": "released",
+    "exitObserved": "after-stop-marker",
+    "signalledByPublicStop": false,
+    "captureByteDigest": "sha256:be6cdf19288edf4166e29fad4221421523ca5c02b489e44316191d4f0433dbf4",
+    "launchDigest": "sha256:f955b9f52a7b13909fb4e5ff1ca4d942af250e56b9b0f83a0717fd9baddedfe4",
+    "generatedScriptDigest": "sha256:588ead965c0351266f63a1339fc5fa7f6049d7ddf604730aa3e4bacbc8a0e2f8",
+    "hardwareEvidence": "complete"
+   },
+   {
+    "runId": "run-6a09ac05-e615-49f4-b40e-c5977e431a1a",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "completed",
+    "reasonCodes": [],
+    "childState": "released",
+    "exitObserved": "after-stop-marker",
+    "signalledByPublicStop": false,
+    "captureByteDigest": "sha256:09414fb497bb8d0f863586444a0ecf811486ea94884e5e5831d0102160c3f022",
+    "launchDigest": "sha256:765a76b171b29566bc4b7acefb49e45b0c9fc008d4e9dcef1c55e87f6587b6f7",
+    "generatedScriptDigest": "sha256:3a3bb4e4174d4a706b5197f10f93d2fb95df5c63b4b390cbeabc36b6a0f222c6",
+    "hardwareEvidence": "complete"
+   },
+   {
+    "runId": "run-73632de1-a936-43be-8fb6-cbe76879f404",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "completed",
+    "reasonCodes": [],
+    "childState": "released",
+    "exitObserved": "after-stop-marker",
+    "signalledByPublicStop": false,
+    "captureByteDigest": "sha256:8a54e492404dfa0368f6956eebe7e952df239c291cf941b7cdb6c4b331d2cafd",
+    "launchDigest": "sha256:1b47384b18fd2678e06955e9bd74586825c1e4ae021e36bbe9e6b22f4a11e8cf",
+    "generatedScriptDigest": "sha256:6b203bee920a29b32a77f3edff8837c0f8021a787ac8da6d768a2eb8f9588851",
+    "hardwareEvidence": "complete"
+   },
+   {
+    "runId": "run-c4398c7a-5144-4293-9cc4-f1b65a641526",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "user-stop",
+    "reasonCodes": [
+     "RTL_CANCELLED"
+    ],
+    "childState": "released",
+    "exitObserved": null,
+    "signalledByPublicStop": true,
+    "captureByteDigest": null,
+    "launchDigest": "sha256:420f15de210fb74e978cd55226a1b77dc19c6e96c1338064c94b79a76bfcba60",
+    "generatedScriptDigest": "sha256:cf9021f7f07c1cff5a7be0efb2401931bd8d75bbd6de93813ac56d272f152dc8",
+    "hardwareEvidence": "complete"
+   },
+   {
+    "runId": "run-d0c5d165-8927-40a6-8baf-c2ed9f9b902b",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "completed",
+    "reasonCodes": [],
+    "childState": "released",
+    "exitObserved": "after-stop-marker",
+    "signalledByPublicStop": false,
+    "captureByteDigest": "sha256:e9dc73037acc97fbf58530fb0a3f8fda996e5816cdac935193627f33787d84ac",
+    "launchDigest": "sha256:f461ee4df36ab36ea5f8e541d548942e62cb77415103aa8889f1ab8644ab25e5",
+    "generatedScriptDigest": "sha256:e0ef01cc8d3562558c97bdf749764d3f036308ef2ca5b86ca8aa54d65b101e04",
+    "hardwareEvidence": "complete"
+   },
+   {
+    "runId": "run-f7169b16-a719-4294-9d23-c66004f1e797",
+    "studioState": "stopped",
+    "cleanup": "complete",
+    "stopReason": "completed",
+    "reasonCodes": [],
+    "childState": "released",
+    "exitObserved": "after-stop-marker",
+    "signalledByPublicStop": false,
+    "captureByteDigest": "sha256:a06e5e59dde1c674f3e156baf3fdeb674923c6c758d00093e0a20556b8678f0d",
+    "launchDigest": "sha256:0b39cce4d47fec77b369ac6f9bb14aedf4025fd7a14111735ff8b6ff8159616f",
+    "generatedScriptDigest": "sha256:9bd59da7d4a929a0bc512f018915d2a135b4b8853b09a930aa02e0b1d5c51520",
+    "hardwareEvidence": "complete"
+   }
+  ]
+ },
+ "browser": {
+  "cases": [
+   {
+    "title": "static reference blueprint stays inspectable and unresolved; real enrollment and original receipts are inspectable before a run",
+    "status": "passed",
+    "durationMs": 4706
+   },
+   {
+    "title": "Apply chains Deployment then Scenario revisions and defers while an unsaved source draft exists",
+    "status": "passed",
+    "durationMs": 4235
+   },
+   {
+    "title": "a concurrent tab's newer revision refuses Apply before any write and is resolved by reload",
+    "status": "passed",
+    "durationMs": 13592
+   },
+   {
+    "title": "a genuinely stale second save leaves an incomplete Apply that blocks preflight until reload and reconciliation",
+    "status": "passed",
+    "durationMs": 12940
+   },
+   {
+    "title": "preflight reports separate readiness facts and a keyboard Start of poll-and-irq completes natively with its case outcome",
+    "status": "passed",
+    "durationMs": 15459
+   },
+   {
+    "title": "preflight reports separate readiness facts and a keyboard Start of irq-disconnected completes natively with its case outcome",
+    "status": "passed",
+    "durationMs": 13832
+   },
+   {
+    "title": "live positive poll-and-irq run completes with firmware PASS and case PASS through Studio",
+    "status": "passed",
+    "durationMs": 13390
+   },
+   {
+    "title": "live expected-negative irq-disconnected run shows Expected IRQ failure detected with firmware FAIL visible",
+    "status": "passed",
+    "durationMs": 13704
+   },
+   {
+    "title": "keyboard Cancel during the native startup window releases with user-cancel",
+    "status": "passed",
+    "durationMs": 10948
+   },
+   {
+    "title": "keyboard Stop during the native startup window releases with user-stop",
+    "status": "passed",
+    "durationMs": 11661
+   },
+   {
+    "title": "keyboard Stop as soon as the native run is running settles one contract-valid outcome",
+    "status": "passed",
+    "durationMs": 12313
+   },
+   {
+    "title": "reconnect during a real native run resyncs without duplicate execution",
+    "status": "passed",
+    "durationMs": 13010
+   },
+   {
+    "title": "retained hardware result reads back after backend restart without execution tools",
+    "status": "passed",
+    "durationMs": 15441
+   }
+  ],
+  "stopBranchAnnotation": "completed; stale-version stop refused (sent 1, current 4 stopped)"
+ },
+ "portableTransformation": "Host prefixes are replaced, longest first, by ${PYTEST_BASETEMP}, ${PLAYWRIGHT_BROWSERS_PATH}, ${RTL_QUALIFICATION_DIR}, ${RTL_TRUST_CANDIDATE}, ${RTL_BUNDLE}, ${RENODE_ROOT}, ${STUDIO_WT}, ${PLATFORM_WT}, ${TMP}, ${VSDX_ROOT}, ${HOME} (both the literal and the resolved spelling); ${SYSTEM_TMP} is replaced by ${SYSTEM_TMP}. Every retained file records original and retained size/SHA-256.",
+ "retained": [
+  {
+   "retained": "commands/a.stdout.log",
+   "original": "a stdout",
+   "originalSizeBytes": 938,
+   "originalSha256": "sha256:a6ce42ac35a6d0f93ef0380a9099e5248f960c317e2c086c49e3eb1169a4790b",
+   "retainedSizeBytes": 833,
+   "retainedSha256": "sha256:70895bfc7a0eb1dcbac610b2b7d1cb2a009478ebcf8659f29fa873d5d58da791"
+  },
+  {
+   "retained": "commands/a.stderr.log",
+   "original": "a stderr",
+   "originalSizeBytes": 0,
+   "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "retainedSizeBytes": 0,
+   "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "retained": "commands/b.stdout.log",
+   "original": "b stdout",
+   "originalSizeBytes": 2325,
+   "originalSha256": "sha256:b78718fc6e319dc45485ce20322c15f0e0a114a12aa2d7705747befd0e562b12",
+   "retainedSizeBytes": 2325,
+   "retainedSha256": "sha256:b78718fc6e319dc45485ce20322c15f0e0a114a12aa2d7705747befd0e562b12"
+  },
+  {
+   "retained": "commands/b.stderr.log",
+   "original": "b stderr",
+   "originalSizeBytes": 0,
+   "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "retainedSizeBytes": 0,
+   "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "retained": "b.browser-report.json",
+   "original": "${STUDIO_WT}/tests/e2e/test-results/browser-report.json",
+   "originalSizeBytes": 30202,
+   "originalSha256": "sha256:dfc108645478c18a20c021b1aa68f0f1207666294b4991ce89a6ffc6df1e9019",
+   "retainedSizeBytes": 26548,
+   "retainedSha256": "sha256:fd08c0e8fbfd9e0b8e42804426652ae9da7e970a558bdb7b0b1f76d7416ab908"
+  }
+ ],
+ "reviewFindings": "None recorded for S1 yet; the separate post-implementation review of S1 against A-001 is pending."
+}

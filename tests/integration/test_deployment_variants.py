@@ -117,6 +117,7 @@ def test_http_profile_locks_and_catalog_are_revisioned_and_inert(client):
     assert {profile["profileId"] for profile in profiles} == {
         "io.xverse.experiment", "io.xverse.studio.experiments", "io.xverse.studio.connections",
         "io.xverse.studio.reference-controls", "io.xverse.studio.native-runtime",
+        "io.xverse.verification.rtl",
         "io.xverse.studio.domain.process-control", "io.xverse.studio.domain.automotive",
     }
     assert [{"profileId": profile["namespace"],

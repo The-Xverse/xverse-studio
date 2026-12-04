@@ -1,0 +1,133 @@
+
+> xverse-studio-workspace@0.1.0 test:e2e
+> playwright test -c tests/e2e/playwright.config.ts tests/e2e/recorded-comparison.spec.ts
+
+
+Running 18 tests using 1 worker
+
+  ✓   1 tests/e2e/recorded-comparison.spec.ts:105:7 › recorded comparison: immutable provenance, unequal windows and playback admission at 1024 (19.3s)
+  ✓   2 tests/e2e/recorded-comparison.spec.ts:105:7 › recorded comparison: immutable provenance, unequal windows and playback admission at 1440 (17.3s)
+  ✓   3 tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves newer baseline at 1024 (16.2s)
+  ✓   4 tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves Home at 1024 (15.6s)
+  ✘   5 tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves deliberate focus at 1024 (14.9s)
+  ✓   6 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: wrong identity fixture is rejected and actual retry succeeds at 1024 (15.4s)
+  ✓   7 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: unknown version fixture is rejected and actual retry succeeds at 1024 (15.5s)
+  ✓   8 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: deep metadata fixture is rejected and actual retry succeeds at 1024 (14.8s)
+  ✓   9 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: contradictory summary fixture is rejected and actual retry succeeds at 1024 (15.0s)
+  ✓  10 tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves newer baseline at 1440 (15.1s)
+  ✓  11 tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves Home at 1440 (15.4s)
+  ✘  12 tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves deliberate focus at 1440 (15.1s)
+  ✓  13 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: wrong identity fixture is rejected and actual retry succeeds at 1440 (14.7s)
+  ✓  14 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: unknown version fixture is rejected and actual retry succeeds at 1440 (15.1s)
+  ✓  15 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: deep metadata fixture is rejected and actual retry succeeds at 1440 (15.2s)
+  ✓  16 tests/e2e/recorded-comparison.spec.ts:336:9 › comparison response guards: contradictory summary fixture is rejected and actual retry succeeds at 1440 (15.3s)
+  ✘  17 tests/e2e/recorded-comparison.spec.ts:404:7 › comparison history: bounded paging, empty and unavailable transport fixtures at 1024 (13.5s)
+  ✘  18 tests/e2e/recorded-comparison.spec.ts:404:7 › comparison history: bounded paging, empty and unavailable transport fixtures at 1440 (13.6s)
+
+
+  1) tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves deliberate focus at 1024 
+
+    Error: locator.focus: Error: strict mode violation: getByRole('button', { name: 'Refresh recorded runs', exact: true }) resolved to 2 elements:
+        1) <button class="button" aria-disabled="false">Refresh recorded runs</button> aka getByRole('group', { name: 'Recorded runs' }).getByRole('button', { name: 'Refresh recorded runs' })
+        2) <button class="button">Refresh recorded runs</button> aka getByRole('region', { name: 'Recorded comparison selection' }).getByRole('button', { name: 'Refresh recorded runs' })
+
+    Call log:
+      - waiting for getByRole('button', { name: 'Refresh recorded runs', exact: true })
+
+
+      274 |           await page
+      275 |             .getByRole("button", { name: "Refresh recorded runs", exact: true })
+    > 276 |             .focus();
+          |              ^
+      277 |         }
+      278 |         release();
+      279 |         await expect.poll(() => delivered).toBe(true);
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:276:14
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i2-browser/recorded-comparison-compar-f5c40-es-deliberate-focus-at-1024/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i2-browser/recorded-comparison-compar-f5c40-es-deliberate-focus-at-1024/error-context.md
+
+  2) tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves deliberate focus at 1440 
+
+    Error: locator.focus: Error: strict mode violation: getByRole('button', { name: 'Refresh recorded runs', exact: true }) resolved to 2 elements:
+        1) <button class="button" aria-disabled="false">Refresh recorded runs</button> aka getByRole('group', { name: 'Recorded runs' }).getByRole('button', { name: 'Refresh recorded runs' })
+        2) <button class="button">Refresh recorded runs</button> aka getByRole('region', { name: 'Recorded comparison selection' }).getByRole('button', { name: 'Refresh recorded runs' })
+
+    Call log:
+      - waiting for getByRole('button', { name: 'Refresh recorded runs', exact: true })
+
+
+      274 |           await page
+      275 |             .getByRole("button", { name: "Refresh recorded runs", exact: true })
+    > 276 |             .focus();
+          |              ^
+      277 |         }
+      278 |         release();
+      279 |         await expect.poll(() => delivered).toBe(true);
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:276:14
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i2-browser/recorded-comparison-compar-4c4a2-es-deliberate-focus-at-1440/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i2-browser/recorded-comparison-compar-4c4a2-es-deliberate-focus-at-1440/error-context.md
+
+  3) tests/e2e/recorded-comparison.spec.ts:404:7 › comparison history: bounded paging, empty and unavailable transport fixtures at 1024 
+
+    Error: locator.click: Error: strict mode violation: getByRole('button', { name: 'Refresh recorded runs', exact: true }) resolved to 2 elements:
+        1) <button class="button" aria-disabled="true">Refresh recorded runs</button> aka getByRole('group', { name: 'Recorded runs' }).getByRole('button', { name: 'Refresh recorded runs' })
+        2) <button class="button">Refresh recorded runs</button> aka getByRole('region', { name: 'Recorded comparison selection' }).getByRole('button', { name: 'Refresh recorded runs' })
+
+    Call log:
+      - waiting for getByRole('button', { name: 'Refresh recorded runs', exact: true })
+
+
+      449 |       await page
+      450 |         .getByRole("button", { name: "Refresh recorded runs", exact: true })
+    > 451 |         .click();
+          |          ^
+      452 |       await expect(
+      453 |         page.getByLabel("Baseline run", { exact: true }).locator("option"),
+      454 |       ).toHaveCount(21);
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:451:10
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i2-browser/recorded-comparison-compar-f113c--transport-fixtures-at-1024/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i2-browser/recorded-comparison-compar-f113c--transport-fixtures-at-1024/error-context.md
+
+  4) tests/e2e/recorded-comparison.spec.ts:404:7 › comparison history: bounded paging, empty and unavailable transport fixtures at 1440 
+
+    Error: locator.click: Error: strict mode violation: getByRole('button', { name: 'Refresh recorded runs', exact: true }) resolved to 2 elements:
+        1) <button class="button" aria-disabled="true">Refresh recorded runs</button> aka getByRole('group', { name: 'Recorded runs' }).getByRole('button', { name: 'Refresh recorded runs' })
+        2) <button class="button">Refresh recorded runs</button> aka getByRole('region', { name: 'Recorded comparison selection' }).getByRole('button', { name: 'Refresh recorded runs' })
+
+    Call log:
+      - waiting for getByRole('button', { name: 'Refresh recorded runs', exact: true })
+
+
+      449 |       await page
+      450 |         .getByRole("button", { name: "Refresh recorded runs", exact: true })
+    > 451 |         .click();
+          |          ^
+      452 |       await expect(
+      453 |         page.getByLabel("Baseline run", { exact: true }).locator("option"),
+      454 |       ).toHaveCount(21);
+        at ${STUDIO_T008_WT}/tests/e2e/recorded-comparison.spec.ts:451:10
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/t008-evidence/work/i2-browser/recorded-comparison-compar-1ab48--transport-fixtures-at-1440/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/t008-evidence/work/i2-browser/recorded-comparison-compar-1ab48--transport-fixtures-at-1440/error-context.md
+
+  4 failed
+    tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves deliberate focus at 1024 
+    tests/e2e/recorded-comparison.spec.ts:229:9 › comparison completion: held real report preserves deliberate focus at 1440 
+    tests/e2e/recorded-comparison.spec.ts:404:7 › comparison history: bounded paging, empty and unavailable transport fixtures at 1024 
+    tests/e2e/recorded-comparison.spec.ts:404:7 › comparison history: bounded paging, empty and unavailable transport fixtures at 1440 
+  14 passed (4.6m)

@@ -1366,6 +1366,20 @@
             }
           },
           {
+            "name": "formatVersion",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "1.0",
+                "1.1"
+              ],
+              "type": "string",
+              "default": "1.0",
+              "title": "Formatversion"
+            }
+          },
+          {
             "name": "snapshotId",
             "in": "query",
             "required": false,
@@ -2257,6 +2271,83 @@
               "type": "string",
               "default": "1.0",
               "title": "Streamversion"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/scenario-admission": {
+      "get": {
+        "summary": "Inspect Scenario",
+        "operationId": "inspect_scenario_api_v1_projects__projectId__scenario_admission_get",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projectid"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "title": "Revision"
+            }
+          },
+          {
+            "name": "providerId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "title": "Providerid"
+            }
+          },
+          {
+            "name": "scenarioRef",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scenarioref"
             }
           }
         ],
@@ -3287,6 +3378,397 @@
         }
       }
     },
+    "/api/v1/providers/renode.verilator/enrollments/{enrollmentId}/artifacts/{artifactKind}": {
+      "get": {
+        "summary": "Enrollment Artifact",
+        "description": "Original host-enrolled build receipt or source provenance; never executable bytes.",
+        "operationId": "enrollment_artifact_api_v1_providers_renode_verilator_enrollments__enrollmentId__artifacts__artifactKind__get",
+        "parameters": [
+          {
+            "name": "enrollmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 79,
+              "pattern": "^rtl-enrollment-[0-9a-f]{64}$",
+              "title": "Enrollmentid"
+            }
+          },
+          {
+            "name": "artifactKind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "build-receipt",
+                "source-provenance"
+              ],
+              "type": "string",
+              "title": "Artifactkind"
+            }
+          },
+          {
+            "name": "enrollmentSetDigest",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "title": "Enrollmentsetdigest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrollmentArtifactResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{runId}/hardware-result": {
+      "get": {
+        "summary": "Hardware Result",
+        "description": "Read-only typed hardware projection (<=64 KiB) over the run's two retained Argus sources.\n\n404 when the run's provider has no admitted hardware result, 409 when a retained source\nnames another run/plan/provider identity, 422 for an unsupported retained schema version.\nA supported run without retained capture returns 200 with capture/provenance/clocks null.",
+        "operationId": "hardware_result_api_v1_runs__runId__hardware_result_get",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "title": "Runid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HardwareResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{runId}/hardware-artifacts/{artifactId}": {
+      "get": {
+        "summary": "Hardware Artifact",
+        "description": "Bounded verified attachment resolved through the run's immutable hardware manifest.\n\nThe opaque artifact ID never selects a filesystem path. Bytes are rechecked against the original\nsize/SHA-256 and fixed type before any byte is returned: 404 unknown/missing, 409 changed or\nintegrity-invalid, 413 over its bound. No preview, executable member, tool launch or host path.",
+        "operationId": "hardware_artifact_api_v1_runs__runId__hardware_artifacts__artifactId__get",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "title": "Runid"
+            }
+          },
+          {
+            "name": "artifactId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 34,
+              "maxLength": 34,
+              "pattern": "^a-[0-9a-f]{32}$",
+              "title": "Artifactid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One verified original retained hardware artifact as an attachment (<= 8 MiB, fixed media type per role).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "text/vnd.xverse.vcd": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hardware-evidence/imports": {
+      "post": {
+        "summary": "Hardware Import",
+        "description": "Inert bounded external JSON + original bytes import (Idempotency-Key required).\n\nNever parses a vendor grammar or executes imported content; the report stays an explicitly\nuser-normalized, unattested assertion. 201 new, 200 identical retry with fresh current integrity.",
+        "operationId": "hardware_import_api_v1_hardware_evidence_imports_post",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HardwareImportView"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HardwareImportRequest"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ]
+      },
+      "get": {
+        "summary": "Hardware Imports",
+        "description": "Newest-first bounded metadata page; each selected row's originals are freshly rechecked.",
+        "operationId": "hardware_imports_api_v1_hardware_evidence_imports_get",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 32
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HardwareImportListPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hardware-evidence/imports/{bundleId}": {
+      "get": {
+        "summary": "Hardware Import Detail",
+        "description": "Immutable original record plus freshly recomputed current integrity; never execution.",
+        "operationId": "hardware_import_detail_api_v1_hardware_evidence_imports__bundleId__get",
+        "parameters": [
+          {
+            "name": "bundleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "title": "Bundleid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HardwareImportView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hardware-comparisons": {
+      "post": {
+        "summary": "Hardware Comparison",
+        "description": "Compare one run and one import under explicit phase mappings (Idempotency-Key required).",
+        "operationId": "hardware_comparison_api_v1_hardware_comparisons_post",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HardwareComparisonView"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HardwareComparisonRequest"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/hardware-comparisons/{comparisonId}": {
+      "get": {
+        "summary": "Hardware Comparison Detail",
+        "description": "Original decision plus a current projection rechecked against its original source pins.",
+        "operationId": "hardware_comparison_detail_api_v1_hardware_comparisons__comparisonId__get",
+        "parameters": [
+          {
+            "name": "comparisonId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "title": "Comparisonid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HardwareComparisonView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/assets/{assetId}/probe-options": {
       "get": {
         "summary": "Probe Options",
@@ -3795,6 +4277,43 @@
       "get": {
         "summary": "Run Definitions",
         "operationId": "run_definitions_api_v1_runs__runId__definitions_get",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Runid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{runId}/assessment-support": {
+      "get": {
+        "summary": "Assessment Support",
+        "operationId": "assessment_support_api_v1_runs__runId__assessment_support_get",
         "parameters": [
           {
             "name": "runId",
@@ -5139,6 +5658,390 @@
         ],
         "title": "Compare"
       },
+      "ComparisonCaseAssessments": {
+        "properties": {
+          "native": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "indeterminate",
+              "error"
+            ],
+            "title": "Native"
+          },
+          "external": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "indeterminate",
+              "error"
+            ],
+            "title": "External"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "native",
+          "external"
+        ],
+        "title": "ComparisonCaseAssessments"
+      },
+      "ComparisonField": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "verdictWord",
+              "irqCount",
+              "mailboxResult",
+              "stage",
+              "ipStatus",
+              "ipResult",
+              "pending"
+            ],
+            "title": "Name"
+          },
+          "native": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 4294967295.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native"
+          },
+          "external": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 4294967295.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "equal",
+              "different",
+              "indeterminate",
+              "not-compared"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "native",
+          "external",
+          "status"
+        ],
+        "title": "ComparisonField"
+      },
+      "ComparisonFirmwareVerdicts": {
+        "properties": {
+          "native": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "unknown"
+            ],
+            "title": "Native"
+          },
+          "external": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "unknown"
+            ],
+            "title": "External"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "equal",
+              "different",
+              "indeterminate",
+              "not-compared"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "native",
+          "external",
+          "status"
+        ],
+        "title": "ComparisonFirmwareVerdicts"
+      },
+      "ComparisonMapping": {
+        "properties": {
+          "runCaseId": {
+            "type": "string",
+            "enum": [
+              "poll-and-irq",
+              "irq-disconnected"
+            ],
+            "title": "Runcaseid"
+          },
+          "externalCaseId": {
+            "type": "string",
+            "enum": [
+              "poll-and-irq",
+              "irq-disconnected"
+            ],
+            "title": "Externalcaseid"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "after-run",
+              "after-settle"
+            ],
+            "title": "Phase"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "runCaseId",
+          "externalCaseId",
+          "phase"
+        ],
+        "title": "ComparisonMapping"
+      },
+      "ComparisonQualification": {
+        "properties": {
+          "scope": {
+            "type": "string",
+            "const": "selected-functional-fields",
+            "title": "Scope"
+          },
+          "normalizationAuthority": {
+            "type": "string",
+            "const": "user-supplied",
+            "title": "Normalizationauthority"
+          },
+          "producerAuthenticity": {
+            "type": "string",
+            "const": "not-attested",
+            "title": "Producerauthenticity"
+          },
+          "timing": {
+            "type": "string",
+            "const": "not-evaluated",
+            "title": "Timing"
+          },
+          "fullSystemEquivalence": {
+            "type": "string",
+            "const": "not-evaluated",
+            "title": "Fullsystemequivalence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scope",
+          "normalizationAuthority",
+          "producerAuthenticity",
+          "timing",
+          "fullSystemEquivalence"
+        ],
+        "title": "ComparisonQualification"
+      },
+      "ComparisonRow": {
+        "properties": {
+          "mapping": {
+            "$ref": "#/components/schemas/ComparisonMapping"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "equal-for-selected-functional-fields",
+              "different",
+              "incompatible",
+              "indeterminate"
+            ],
+            "title": "Status"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/ComparisonField"
+            },
+            "type": "array",
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Fields"
+          },
+          "firmwareVerdicts": {
+            "$ref": "#/components/schemas/ComparisonFirmwareVerdicts"
+          },
+          "caseAssessments": {
+            "$ref": "#/components/schemas/ComparisonCaseAssessments"
+          },
+          "reasonCodes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "NATIVE_SOURCE_UNAVAILABLE",
+                "NATIVE_SOURCE_INTEGRITY_INVALID",
+                "EXTERNAL_SOURCE_UNAVAILABLE",
+                "EXTERNAL_SOURCE_INTEGRITY_INVALID",
+                "NATIVE_OBSERVATION_MISSING",
+                "EXTERNAL_OBSERVATION_MISSING",
+                "PARTIAL_COVERAGE",
+                "COVERAGE_UNKNOWN",
+                "UNKNOWN_FIRMWARE_VERDICT",
+                "IDENTITY_UNAVAILABLE",
+                "CONTRACT_MISMATCH",
+                "CASE_MISMATCH",
+                "FIRMWARE_IDENTITY_MISMATCH",
+                "RTL_IDENTITY_MISMATCH",
+                "FUNCTIONAL_CONFIG_MISMATCH",
+                "FIELD_DIFFERENCE",
+                "FIRMWARE_VERDICT_DIFFERENCE",
+                "NATIVE_SOURCE_CHANGED",
+                "EXTERNAL_SOURCE_CHANGED",
+                "SOURCE_NOT_PINNED"
+              ]
+            },
+            "type": "array",
+            "maxItems": 16,
+            "title": "Reasoncodes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mapping",
+          "status",
+          "fields",
+          "firmwareVerdicts",
+          "caseAssessments",
+          "reasonCodes"
+        ],
+        "title": "ComparisonRow"
+      },
+      "ComparisonSourceState": {
+        "properties": {
+          "availability": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Availability"
+          },
+          "integrity": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "invalid",
+              "unavailable"
+            ],
+            "title": "Integrity"
+          },
+          "completeness": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "unknown"
+            ],
+            "title": "Completeness"
+          },
+          "reasonCodes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "NATIVE_SOURCE_UNAVAILABLE",
+                "NATIVE_SOURCE_INTEGRITY_INVALID",
+                "EXTERNAL_SOURCE_UNAVAILABLE",
+                "EXTERNAL_SOURCE_INTEGRITY_INVALID",
+                "NATIVE_OBSERVATION_MISSING",
+                "EXTERNAL_OBSERVATION_MISSING",
+                "PARTIAL_COVERAGE",
+                "COVERAGE_UNKNOWN",
+                "UNKNOWN_FIRMWARE_VERDICT",
+                "IDENTITY_UNAVAILABLE",
+                "CONTRACT_MISMATCH",
+                "CASE_MISMATCH",
+                "FIRMWARE_IDENTITY_MISMATCH",
+                "RTL_IDENTITY_MISMATCH",
+                "FUNCTIONAL_CONFIG_MISMATCH",
+                "FIELD_DIFFERENCE",
+                "FIRMWARE_VERDICT_DIFFERENCE",
+                "NATIVE_SOURCE_CHANGED",
+                "EXTERNAL_SOURCE_CHANGED",
+                "SOURCE_NOT_PINNED"
+              ]
+            },
+            "type": "array",
+            "maxItems": 16,
+            "title": "Reasoncodes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "availability",
+          "integrity",
+          "completeness",
+          "reasonCodes"
+        ],
+        "title": "ComparisonSourceState"
+      },
+      "ComparisonSourceStates": {
+        "properties": {
+          "native": {
+            "$ref": "#/components/schemas/ComparisonSourceState"
+          },
+          "external": {
+            "$ref": "#/components/schemas/ComparisonSourceState"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "native",
+          "external"
+        ],
+        "title": "ComparisonSourceStates"
+      },
+      "ComparisonSources": {
+        "properties": {
+          "native": {
+            "$ref": "#/components/schemas/NativePins"
+          },
+          "external": {
+            "$ref": "#/components/schemas/ExternalPins"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "native",
+          "external"
+        ],
+        "title": "ComparisonSources"
+      },
       "CredentialBinding": {
         "properties": {
           "bindingId": {
@@ -5234,6 +6137,110 @@
         "type": "object",
         "title": "Empty"
       },
+      "EnrollmentArtifact": {
+        "properties": {
+          "uri": {
+            "type": "string",
+            "pattern": "^urn:xverse:artifact:sha256:[0-9a-f]{64}$",
+            "title": "Uri"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Sha256"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "maximum": 1048576.0,
+            "minimum": 1.0,
+            "title": "Sizebytes"
+          },
+          "fileName": {
+            "type": "string",
+            "enum": [
+              "build-receipt.json",
+              "reference-provenance.json"
+            ],
+            "title": "Filename"
+          },
+          "mediaType": {
+            "type": "string",
+            "const": "application/json",
+            "title": "Mediatype"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "uri",
+          "sha256",
+          "sizeBytes",
+          "fileName",
+          "mediaType"
+        ],
+        "title": "EnrollmentArtifact"
+      },
+      "EnrollmentArtifactResponse": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "xverse.rtl-enrollment-artifact/1.0",
+            "title": "Schemaversion"
+          },
+          "providerId": {
+            "type": "string",
+            "const": "renode.verilator",
+            "title": "Providerid"
+          },
+          "enrollmentId": {
+            "type": "string",
+            "pattern": "^rtl-enrollment-[0-9a-f]{64}$",
+            "title": "Enrollmentid"
+          },
+          "enrollmentSetDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Enrollmentsetdigest"
+          },
+          "artifactKind": {
+            "type": "string",
+            "enum": [
+              "build-receipt",
+              "source-provenance"
+            ],
+            "title": "Artifactkind"
+          },
+          "artifact": {
+            "$ref": "#/components/schemas/EnrollmentArtifact"
+          },
+          "encoding": {
+            "type": "string",
+            "const": "base64",
+            "title": "Encoding"
+          },
+          "contentBase64": {
+            "type": "string",
+            "maxLength": 1398104,
+            "minLength": 4,
+            "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+            "title": "Contentbase64"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "providerId",
+          "enrollmentId",
+          "enrollmentSetDigest",
+          "artifactKind",
+          "artifact",
+          "encoding",
+          "contentBase64"
+        ],
+        "title": "EnrollmentArtifactResponse",
+        "description": "Original host-enrolled build receipt or source provenance bytes, base64 encoded."
+      },
       "Evaluation": {
         "properties": {
           "snapshotId": {
@@ -5302,6 +6309,436 @@
         ],
         "title": "Export"
       },
+      "ExternalClock": {
+        "properties": {
+          "domain": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Domain"
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Unit"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "domain",
+          "unit",
+          "value"
+        ],
+        "title": "ExternalClock",
+        "description": "An observation in its own declared domain; never aligned with another simulator's clock."
+      },
+      "ExternalHardwareReport": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "xverse.external-hardware-result/1.0",
+            "title": "Schemaversion"
+          },
+          "producer": {
+            "type": "string",
+            "enum": [
+              "palladium",
+              "other"
+            ],
+            "title": "Producer"
+          },
+          "toolVersion": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Toolversion"
+          },
+          "originalName": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "title": "Originalname"
+          },
+          "rawSha256": {
+            "type": "string",
+            "maxLength": 71,
+            "minLength": 71,
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Rawsha256"
+          },
+          "normalization": {
+            "$ref": "#/components/schemas/ExternalNormalization"
+          },
+          "firmwareDigest": {
+            "type": "string",
+            "maxLength": 71,
+            "minLength": 71,
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Firmwaredigest"
+          },
+          "rtlSourceDigest": {
+            "type": "string",
+            "maxLength": 71,
+            "minLength": 71,
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Rtlsourcedigest"
+          },
+          "functionalConfigDigest": {
+            "type": "string",
+            "maxLength": 71,
+            "minLength": 71,
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Functionalconfigdigest"
+          },
+          "contractRef": {
+            "type": "string",
+            "const": "urn:xverse:verification:m55-apb3-reference:v1",
+            "title": "Contractref"
+          },
+          "caseId": {
+            "type": "string",
+            "enum": [
+              "poll-and-irq",
+              "irq-disconnected"
+            ],
+            "title": "Caseid"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/ExternalObservation"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Cases"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "producer",
+          "toolVersion",
+          "originalName",
+          "rawSha256",
+          "normalization",
+          "firmwareDigest",
+          "rtlSourceDigest",
+          "functionalConfigDigest",
+          "contractRef",
+          "caseId",
+          "cases"
+        ],
+        "title": "ExternalHardwareReport",
+        "description": "User-normalized report of exactly one canonical reference case and its two fixed phases."
+      },
+      "ExternalNormalization": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "user-supplied",
+            "title": "Kind"
+          },
+          "version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Version"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Description"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "version",
+          "description"
+        ],
+        "title": "ExternalNormalization"
+      },
+      "ExternalObservation": {
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "enum": [
+              "poll-and-irq",
+              "irq-disconnected"
+            ],
+            "title": "Caseid"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "after-run",
+              "after-settle"
+            ],
+            "title": "Phase"
+          },
+          "raw": {
+            "$ref": "#/components/schemas/ExternalRawWords"
+          },
+          "firmwareVerdict": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "unknown"
+            ],
+            "title": "Firmwareverdict"
+          },
+          "completeness": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "unknown"
+            ],
+            "title": "Completeness"
+          },
+          "clock": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExternalClock"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unknowns": {
+            "items": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "type": "array",
+            "maxItems": 16,
+            "title": "Unknowns"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "caseId",
+          "phase",
+          "raw",
+          "firmwareVerdict",
+          "completeness",
+          "clock",
+          "unknowns"
+        ],
+        "title": "ExternalObservation"
+      },
+      "ExternalPins": {
+        "properties": {
+          "bundleId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "title": "Bundleid"
+          },
+          "caseId": {
+            "type": "string",
+            "enum": [
+              "poll-and-irq",
+              "irq-disconnected"
+            ],
+            "title": "Caseid"
+          },
+          "contractRef": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^urn:xverse:verification:[A-Za-z0-9][A-Za-z0-9:._-]*$",
+            "title": "Contractref"
+          },
+          "producer": {
+            "type": "string",
+            "enum": [
+              "palladium",
+              "other"
+            ],
+            "title": "Producer"
+          },
+          "toolVersion": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Toolversion"
+          },
+          "reportDigest": {
+            "type": "string",
+            "maxLength": 71,
+            "minLength": 71,
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Reportdigest"
+          },
+          "rawDigest": {
+            "type": "string",
+            "maxLength": 71,
+            "minLength": 71,
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Rawdigest"
+          },
+          "firmwareDigest": {
+            "type": "string",
+            "maxLength": 71,
+            "minLength": 71,
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Firmwaredigest"
+          },
+          "rtlSourceDigest": {
+            "type": "string",
+            "maxLength": 71,
+            "minLength": 71,
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Rtlsourcedigest"
+          },
+          "functionalConfigDigest": {
+            "type": "string",
+            "maxLength": 71,
+            "minLength": 71,
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Functionalconfigdigest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bundleId",
+          "caseId",
+          "contractRef",
+          "producer",
+          "toolVersion",
+          "reportDigest",
+          "rawDigest",
+          "firmwareDigest",
+          "rtlSourceDigest",
+          "functionalConfigDigest"
+        ],
+        "title": "ExternalPins"
+      },
+      "ExternalRawWords": {
+        "properties": {
+          "verdictWord": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 4294967295.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdictword"
+          },
+          "irqCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 4294967295.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Irqcount"
+          },
+          "mailboxResult": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 4294967295.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mailboxresult"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 4294967295.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          },
+          "ipStatus": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 4294967295.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ipstatus"
+          },
+          "ipResult": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 4294967295.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ipresult"
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 4294967295.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "verdictWord",
+          "irqCount",
+          "mailboxResult",
+          "stage",
+          "ipStatus",
+          "ipResult",
+          "pending"
+        ],
+        "title": "ExternalRawWords"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -5314,6 +6751,1887 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HardwareArtifactReference": {
+        "properties": {
+          "artifactId": {
+            "type": "string",
+            "pattern": "^a-[0-9a-f]{32}$",
+            "title": "Artifactid"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "maximum": 1048576.0,
+            "minimum": 1.0,
+            "title": "Sizebytes"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artifactId",
+          "sizeBytes",
+          "sha256"
+        ],
+        "title": "HardwareArtifactReference",
+        "description": "A retained original member in the hardware source; the fixed internal path is replaced by its ID."
+      },
+      "HardwareBaseline": {
+        "properties": {
+          "revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "title": "Revision"
+          },
+          "dirtyDiffDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dirtydiffdigest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "revision",
+          "dirtyDiffDigest"
+        ],
+        "title": "HardwareBaseline"
+      },
+      "HardwareBaselines": {
+        "properties": {
+          "platform": {
+            "$ref": "#/components/schemas/HardwareBaseline"
+          },
+          "studio": {
+            "$ref": "#/components/schemas/HardwareBaseline"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/HardwareBaseline"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "platform",
+          "studio",
+          "reference"
+        ],
+        "title": "HardwareBaselines"
+      },
+      "HardwareBuildReferences": {
+        "properties": {
+          "receipt": {
+            "$ref": "#/components/schemas/HardwareArtifactReference"
+          },
+          "sourceProvenance": {
+            "$ref": "#/components/schemas/HardwareArtifactReference"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "receipt",
+          "sourceProvenance"
+        ],
+        "title": "HardwareBuildReferences"
+      },
+      "HardwareCapture": {
+        "properties": {
+          "byteDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Bytedigest"
+          },
+          "data": {
+            "$ref": "#/components/schemas/HardwareCaptureData"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "byteDigest",
+          "data"
+        ],
+        "title": "HardwareCapture"
+      },
+      "HardwareCaptureData": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "xverse.hardware-capture/1.0",
+            "title": "Schemaversion"
+          },
+          "runId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "title": "Runid"
+          },
+          "snapshotId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "title": "Snapshotid"
+          },
+          "captureNonce": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Capturenonce"
+          },
+          "planDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Plandigest"
+          },
+          "inputSemanticDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Inputsemanticdigest"
+          },
+          "contractRef": {
+            "type": "string",
+            "const": "urn:xverse:verification:m55-apb3-reference:v1",
+            "title": "Contractref"
+          },
+          "caseId": {
+            "type": "string",
+            "enum": [
+              "poll-and-irq",
+              "irq-disconnected"
+            ],
+            "title": "Caseid"
+          },
+          "firmwareDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Firmwaredigest"
+          },
+          "modelDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Modeldigest"
+          },
+          "installationDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Installationdigest"
+          },
+          "snapshots": {
+            "items": {
+              "$ref": "#/components/schemas/HardwareCaptureSnapshot"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Snapshots"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "runId",
+          "snapshotId",
+          "captureNonce",
+          "planDigest",
+          "inputSemanticDigest",
+          "contractRef",
+          "caseId",
+          "firmwareDigest",
+          "modelDigest",
+          "installationDigest",
+          "snapshots"
+        ],
+        "title": "HardwareCaptureData",
+        "description": "Original raw capture.schema.json object; requestedVirtualTimeNs is a requested duration only."
+      },
+      "HardwareCaptureSnapshot": {
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": [
+              "after-run",
+              "after-settle"
+            ],
+            "title": "Phase"
+          },
+          "requestedVirtualTimeNs": {
+            "type": "integer",
+            "enum": [
+              100000000,
+              110000000
+            ],
+            "title": "Requestedvirtualtimens"
+          },
+          "raw": {
+            "$ref": "#/components/schemas/HardwareCaptureWords"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "phase",
+          "requestedVirtualTimeNs",
+          "raw"
+        ],
+        "title": "HardwareCaptureSnapshot"
+      },
+      "HardwareCaptureWords": {
+        "properties": {
+          "verdictWord": {
+            "type": "integer",
+            "maximum": 4294967295.0,
+            "minimum": 0.0,
+            "title": "Verdictword"
+          },
+          "irqCount": {
+            "type": "integer",
+            "maximum": 4294967295.0,
+            "minimum": 0.0,
+            "title": "Irqcount"
+          },
+          "mailboxResult": {
+            "type": "integer",
+            "maximum": 4294967295.0,
+            "minimum": 0.0,
+            "title": "Mailboxresult"
+          },
+          "stage": {
+            "type": "integer",
+            "maximum": 4294967295.0,
+            "minimum": 0.0,
+            "title": "Stage"
+          },
+          "ipStatus": {
+            "type": "integer",
+            "maximum": 4294967295.0,
+            "minimum": 0.0,
+            "title": "Ipstatus"
+          },
+          "ipResult": {
+            "type": "integer",
+            "maximum": 4294967295.0,
+            "minimum": 0.0,
+            "title": "Ipresult"
+          },
+          "pending": {
+            "type": "integer",
+            "maximum": 4294967295.0,
+            "minimum": 0.0,
+            "title": "Pending"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "verdictWord",
+          "irqCount",
+          "mailboxResult",
+          "stage",
+          "ipStatus",
+          "ipResult",
+          "pending"
+        ],
+        "title": "HardwareCaptureWords"
+      },
+      "HardwareClocks": {
+        "properties": {
+          "host": {
+            "$ref": "#/components/schemas/HardwareHostClock"
+          },
+          "requestedVirtual": {
+            "$ref": "#/components/schemas/HardwareRequestedVirtualClock"
+          },
+          "rtl": {
+            "$ref": "#/components/schemas/HardwareRtlClock"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "host",
+          "requestedVirtual",
+          "rtl"
+        ],
+        "title": "HardwareClocks"
+      },
+      "HardwareComparisonCurrent": {
+        "properties": {
+          "checkedAt": {
+            "type": "string",
+            "maxLength": 24,
+            "minLength": 24,
+            "title": "Checkedat"
+          },
+          "integrity": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "invalid",
+              "unavailable"
+            ],
+            "title": "Integrity"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "equal-for-selected-functional-fields",
+              "different",
+              "incompatible",
+              "indeterminate"
+            ],
+            "title": "Status"
+          },
+          "sources": {
+            "$ref": "#/components/schemas/ComparisonSourceStates"
+          },
+          "reasonCodes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "NATIVE_SOURCE_UNAVAILABLE",
+                "NATIVE_SOURCE_INTEGRITY_INVALID",
+                "EXTERNAL_SOURCE_UNAVAILABLE",
+                "EXTERNAL_SOURCE_INTEGRITY_INVALID",
+                "NATIVE_OBSERVATION_MISSING",
+                "EXTERNAL_OBSERVATION_MISSING",
+                "PARTIAL_COVERAGE",
+                "COVERAGE_UNKNOWN",
+                "UNKNOWN_FIRMWARE_VERDICT",
+                "IDENTITY_UNAVAILABLE",
+                "CONTRACT_MISMATCH",
+                "CASE_MISMATCH",
+                "FIRMWARE_IDENTITY_MISMATCH",
+                "RTL_IDENTITY_MISMATCH",
+                "FUNCTIONAL_CONFIG_MISMATCH",
+                "FIELD_DIFFERENCE",
+                "FIRMWARE_VERDICT_DIFFERENCE",
+                "NATIVE_SOURCE_CHANGED",
+                "EXTERNAL_SOURCE_CHANGED",
+                "SOURCE_NOT_PINNED"
+              ]
+            },
+            "type": "array",
+            "maxItems": 16,
+            "title": "Reasoncodes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "checkedAt",
+          "integrity",
+          "status",
+          "sources",
+          "reasonCodes"
+        ],
+        "title": "HardwareComparisonCurrent"
+      },
+      "HardwareComparisonRecord": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "xverse.hardware-comparison/1.0",
+            "title": "Schemaversion"
+          },
+          "comparisonId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "title": "Comparisonid"
+          },
+          "createdAt": {
+            "type": "string",
+            "maxLength": 24,
+            "minLength": 24,
+            "title": "Createdat"
+          },
+          "request": {
+            "$ref": "#/components/schemas/HardwareComparisonRequest"
+          },
+          "requestDigest": {
+            "type": "string",
+            "maxLength": 71,
+            "minLength": 71,
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Requestdigest"
+          },
+          "sources": {
+            "$ref": "#/components/schemas/ComparisonSources"
+          },
+          "sourceStates": {
+            "$ref": "#/components/schemas/ComparisonSourceStates"
+          },
+          "overallStatus": {
+            "type": "string",
+            "enum": [
+              "equal-for-selected-functional-fields",
+              "different",
+              "incompatible",
+              "indeterminate"
+            ],
+            "title": "Overallstatus"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ComparisonRow"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Rows"
+          },
+          "qualification": {
+            "$ref": "#/components/schemas/ComparisonQualification"
+          },
+          "reasonCodes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "NATIVE_SOURCE_UNAVAILABLE",
+                "NATIVE_SOURCE_INTEGRITY_INVALID",
+                "EXTERNAL_SOURCE_UNAVAILABLE",
+                "EXTERNAL_SOURCE_INTEGRITY_INVALID",
+                "NATIVE_OBSERVATION_MISSING",
+                "EXTERNAL_OBSERVATION_MISSING",
+                "PARTIAL_COVERAGE",
+                "COVERAGE_UNKNOWN",
+                "UNKNOWN_FIRMWARE_VERDICT",
+                "IDENTITY_UNAVAILABLE",
+                "CONTRACT_MISMATCH",
+                "CASE_MISMATCH",
+                "FIRMWARE_IDENTITY_MISMATCH",
+                "RTL_IDENTITY_MISMATCH",
+                "FUNCTIONAL_CONFIG_MISMATCH",
+                "FIELD_DIFFERENCE",
+                "FIRMWARE_VERDICT_DIFFERENCE",
+                "NATIVE_SOURCE_CHANGED",
+                "EXTERNAL_SOURCE_CHANGED",
+                "SOURCE_NOT_PINNED"
+              ]
+            },
+            "type": "array",
+            "maxItems": 16,
+            "title": "Reasoncodes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "comparisonId",
+          "createdAt",
+          "request",
+          "requestDigest",
+          "sources",
+          "sourceStates",
+          "overallStatus",
+          "rows",
+          "qualification",
+          "reasonCodes"
+        ],
+        "title": "HardwareComparisonRecord",
+        "description": "The immutable original decision; byte-identical across reads."
+      },
+      "HardwareComparisonRequest": {
+        "properties": {
+          "runId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "title": "Runid"
+          },
+          "bundleId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "title": "Bundleid"
+          },
+          "mappings": {
+            "items": {
+              "$ref": "#/components/schemas/ComparisonMapping"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Mappings"
+          },
+          "fields": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "verdictWord",
+                "irqCount",
+                "mailboxResult",
+                "stage",
+                "ipStatus",
+                "ipResult",
+                "pending"
+              ]
+            },
+            "type": "array",
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Fields"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "runId",
+          "bundleId",
+          "mappings",
+          "fields"
+        ],
+        "title": "HardwareComparisonRequest"
+      },
+      "HardwareComparisonView": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "xverse.hardware-comparison-view/1.0",
+            "title": "Schemaversion"
+          },
+          "recordDigest": {
+            "type": "string",
+            "maxLength": 71,
+            "minLength": 71,
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Recorddigest"
+          },
+          "record": {
+            "$ref": "#/components/schemas/HardwareComparisonRecord"
+          },
+          "current": {
+            "$ref": "#/components/schemas/HardwareComparisonCurrent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "recordDigest",
+          "record",
+          "current"
+        ],
+        "title": "HardwareComparisonView",
+        "description": "POST and GET body: the original record plus a separately rechecked current projection."
+      },
+      "HardwareExecution": {
+        "properties": {
+          "studioState": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z_-]*$",
+            "title": "Studiostate"
+          },
+          "maestroState": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32,
+                "minLength": 1,
+                "pattern": "^[a-z][a-z_-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maestrostate"
+          },
+          "childState": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "running",
+                  "exited",
+                  "unknown",
+                  "released"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Childstate"
+          },
+          "processExitCode": {
+            "type": "null",
+            "title": "Processexitcode"
+          },
+          "exitCodeAvailability": {
+            "type": "string",
+            "const": "unsupported-by-public-handle",
+            "title": "Exitcodeavailability"
+          },
+          "stopReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "completed",
+                  "user-stop",
+                  "user-cancel",
+                  "startup-timeout",
+                  "wall-timeout",
+                  "unexpected-exit",
+                  "result-missing",
+                  "result-invalid",
+                  "ownership-unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stopreason"
+          },
+          "cleanup": {
+            "type": "string",
+            "enum": [
+              "released",
+              "failed",
+              "unknown"
+            ],
+            "title": "Cleanup"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "studioState",
+          "maestroState",
+          "childState",
+          "processExitCode",
+          "exitCodeAvailability",
+          "stopReason",
+          "cleanup"
+        ],
+        "title": "HardwareExecution"
+      },
+      "HardwareHostClock": {
+        "properties": {
+          "domain": {
+            "type": "string",
+            "const": "host-monotonic-elapsed",
+            "title": "Domain"
+          },
+          "unit": {
+            "type": "string",
+            "const": "ns",
+            "title": "Unit"
+          },
+          "origin": {
+            "type": "string",
+            "const": "backend-task-entry",
+            "title": "Origin"
+          },
+          "finalObservationValue": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32,
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finalobservationvalue"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "domain",
+          "unit",
+          "origin",
+          "finalObservationValue"
+        ],
+        "title": "HardwareHostClock"
+      },
+      "HardwareImportAssessment": {
+        "properties": {
+          "expectedOutcome": {
+            "type": "string",
+            "enum": [
+              "firmware-pass",
+              "missing-irq-failure"
+            ],
+            "title": "Expectedoutcome"
+          },
+          "firmwareVerdict": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "unknown"
+            ],
+            "title": "Firmwareverdict"
+          },
+          "caseAssessment": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "indeterminate"
+            ],
+            "title": "Caseassessment"
+          },
+          "completeness": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "unknown"
+            ],
+            "title": "Completeness"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expectedOutcome",
+          "firmwareVerdict",
+          "caseAssessment",
+          "completeness"
+        ],
+        "title": "HardwareImportAssessment"
+      },
+      "HardwareImportCurrent": {
+        "properties": {
+          "checkedAt": {
+            "type": "string",
+            "maxLength": 24,
+            "minLength": 24,
+            "title": "Checkedat"
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Availability"
+          },
+          "integrity": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "invalid",
+              "unavailable"
+            ],
+            "title": "Integrity"
+          },
+          "completeness": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "unknown"
+            ],
+            "title": "Completeness"
+          },
+          "caseAssessment": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "indeterminate"
+            ],
+            "title": "Caseassessment"
+          },
+          "files": {
+            "$ref": "#/components/schemas/HardwareImportFiles"
+          },
+          "reasonCodes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "RAW_CHANGED",
+                "RAW_INVALID",
+                "RAW_UNAVAILABLE",
+                "REPORT_CHANGED",
+                "REPORT_INVALID",
+                "REPORT_UNAVAILABLE"
+              ]
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Reasoncodes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "checkedAt",
+          "availability",
+          "integrity",
+          "completeness",
+          "caseAssessment",
+          "files",
+          "reasonCodes"
+        ],
+        "title": "HardwareImportCurrent"
+      },
+      "HardwareImportFileState": {
+        "properties": {
+          "availability": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Availability"
+          },
+          "integrity": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "invalid",
+              "unavailable"
+            ],
+            "title": "Integrity"
+          },
+          "observedDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 71,
+                "minLength": 71,
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observeddigest"
+          },
+          "observedSizeBytes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observedsizebytes"
+          },
+          "reasonCodes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "RAW_CHANGED",
+                "RAW_INVALID",
+                "RAW_UNAVAILABLE",
+                "REPORT_CHANGED",
+                "REPORT_INVALID",
+                "REPORT_UNAVAILABLE"
+              ]
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Reasoncodes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "availability",
+          "integrity",
+          "observedDigest",
+          "observedSizeBytes",
+          "reasonCodes"
+        ],
+        "title": "HardwareImportFileState"
+      },
+      "HardwareImportFiles": {
+        "properties": {
+          "raw": {
+            "$ref": "#/components/schemas/HardwareImportFileState"
+          },
+          "report": {
+            "$ref": "#/components/schemas/HardwareImportFileState"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "raw",
+          "report"
+        ],
+        "title": "HardwareImportFiles"
+      },
+      "HardwareImportListItem": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "xverse.hardware-import-list-item/1.0",
+            "title": "Schemaversion"
+          },
+          "bundleId": {
+            "type": "string",
+            "maxLength": 42,
+            "minLength": 42,
+            "pattern": "^hwimp-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Bundleid"
+          },
+          "producer": {
+            "type": "string",
+            "enum": [
+              "palladium",
+              "other"
+            ],
+            "title": "Producer"
+          },
+          "createdAt": {
+            "type": "string",
+            "maxLength": 24,
+            "minLength": 24,
+            "title": "Createdat"
+          },
+          "recordDigest": {
+            "type": "string",
+            "maxLength": 71,
+            "minLength": 71,
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Recorddigest"
+          },
+          "rawDigest": {
+            "type": "string",
+            "maxLength": 71,
+            "minLength": 71,
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Rawdigest"
+          },
+          "reportDigest": {
+            "type": "string",
+            "maxLength": 71,
+            "minLength": 71,
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Reportdigest"
+          },
+          "status": {
+            "$ref": "#/components/schemas/HardwareImportListStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "bundleId",
+          "producer",
+          "createdAt",
+          "recordDigest",
+          "rawDigest",
+          "reportDigest",
+          "status"
+        ],
+        "title": "HardwareImportListItem"
+      },
+      "HardwareImportListPage": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "xverse.hardware-import-list/1.0",
+            "title": "Schemaversion"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/HardwareImportListItem"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Items"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 3,
+                "minLength": 1,
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "items",
+          "nextCursor"
+        ],
+        "title": "HardwareImportListPage"
+      },
+      "HardwareImportListStatus": {
+        "properties": {
+          "checkedAt": {
+            "type": "string",
+            "maxLength": 24,
+            "minLength": 24,
+            "title": "Checkedat"
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Availability"
+          },
+          "integrity": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "invalid",
+              "unavailable"
+            ],
+            "title": "Integrity"
+          },
+          "completeness": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "unknown"
+            ],
+            "title": "Completeness"
+          },
+          "caseAssessment": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "indeterminate"
+            ],
+            "title": "Caseassessment"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "checkedAt",
+          "availability",
+          "integrity",
+          "completeness",
+          "caseAssessment"
+        ],
+        "title": "HardwareImportListStatus"
+      },
+      "HardwareImportQualification": {
+        "properties": {
+          "normalizationAuthority": {
+            "type": "string",
+            "const": "user-supplied",
+            "title": "Normalizationauthority"
+          },
+          "producerAuthenticity": {
+            "type": "string",
+            "const": "not-attested",
+            "title": "Producerauthenticity"
+          },
+          "executionAllowed": {
+            "type": "boolean",
+            "const": false,
+            "title": "Executionallowed"
+          },
+          "timing": {
+            "type": "string",
+            "const": "not-evaluated",
+            "title": "Timing"
+          },
+          "fullSystemEquivalence": {
+            "type": "string",
+            "const": "not-evaluated",
+            "title": "Fullsystemequivalence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "normalizationAuthority",
+          "producerAuthenticity",
+          "executionAllowed",
+          "timing",
+          "fullSystemEquivalence"
+        ],
+        "title": "HardwareImportQualification"
+      },
+      "HardwareImportRecord": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "xverse.hardware-import/1.0",
+            "title": "Schemaversion"
+          },
+          "bundleId": {
+            "type": "string",
+            "maxLength": 42,
+            "minLength": 42,
+            "pattern": "^hwimp-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Bundleid"
+          },
+          "createdAt": {
+            "type": "string",
+            "maxLength": 24,
+            "minLength": 24,
+            "title": "Createdat"
+          },
+          "requestDigest": {
+            "type": "string",
+            "maxLength": 71,
+            "minLength": 71,
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Requestdigest"
+          },
+          "rawDigest": {
+            "type": "string",
+            "maxLength": 71,
+            "minLength": 71,
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Rawdigest"
+          },
+          "rawSizeBytes": {
+            "type": "integer",
+            "maximum": 4194304.0,
+            "minimum": 0.0,
+            "title": "Rawsizebytes"
+          },
+          "reportDigest": {
+            "type": "string",
+            "maxLength": 71,
+            "minLength": 71,
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Reportdigest"
+          },
+          "reportSizeBytes": {
+            "type": "integer",
+            "maximum": 16384.0,
+            "minimum": 1.0,
+            "title": "Reportsizebytes"
+          },
+          "report": {
+            "$ref": "#/components/schemas/ExternalHardwareReport"
+          },
+          "assessment": {
+            "$ref": "#/components/schemas/HardwareImportAssessment"
+          },
+          "qualification": {
+            "$ref": "#/components/schemas/HardwareImportQualification"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "bundleId",
+          "createdAt",
+          "requestDigest",
+          "rawDigest",
+          "rawSizeBytes",
+          "reportDigest",
+          "reportSizeBytes",
+          "report",
+          "assessment",
+          "qualification"
+        ],
+        "title": "HardwareImportRecord",
+        "description": "Immutable original public facts of one import."
+      },
+      "HardwareImportView": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "xverse.hardware-import-view/1.0",
+            "title": "Schemaversion"
+          },
+          "recordDigest": {
+            "type": "string",
+            "maxLength": 71,
+            "minLength": 71,
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Recorddigest"
+          },
+          "record": {
+            "$ref": "#/components/schemas/HardwareImportRecord"
+          },
+          "current": {
+            "$ref": "#/components/schemas/HardwareImportCurrent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "recordDigest",
+          "record",
+          "current"
+        ],
+        "title": "HardwareImportView",
+        "description": "POST and GET-detail body: immutable original record plus a fresh current projection."
+      },
+      "HardwareProvenance": {
+        "properties": {
+          "artifactId": {
+            "type": "string",
+            "pattern": "^a-[0-9a-f]{32}$",
+            "title": "Artifactid"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Digest"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/HardwareProvider"
+          },
+          "baselines": {
+            "$ref": "#/components/schemas/HardwareBaselines"
+          },
+          "build": {
+            "$ref": "#/components/schemas/HardwareBuildReferences"
+          },
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/HardwareTool"
+            },
+            "type": "array",
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Tools"
+          },
+          "generatedScriptDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generatedscriptdigest"
+          },
+          "launchDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Launchdigest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artifactId",
+          "digest",
+          "provider",
+          "baselines",
+          "build",
+          "tools",
+          "generatedScriptDigest",
+          "launchDigest"
+        ],
+        "title": "HardwareProvenance",
+        "description": "Immutable projection of the verified retained provenance.json; no inline receipt contents."
+      },
+      "HardwareProvider": {
+        "properties": {
+          "providerId": {
+            "type": "string",
+            "const": "renode.verilator",
+            "title": "Providerid"
+          },
+          "version": {
+            "type": "string",
+            "const": "0.1.0",
+            "title": "Version"
+          },
+          "implementationDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Implementationdigest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "providerId",
+          "version",
+          "implementationDigest"
+        ],
+        "title": "HardwareProvider"
+      },
+      "HardwareRequestedVirtualClock": {
+        "properties": {
+          "unit": {
+            "type": "string",
+            "const": "ns",
+            "title": "Unit"
+          },
+          "afterRun": {
+            "type": "string",
+            "const": "100000000",
+            "title": "Afterrun"
+          },
+          "afterSettle": {
+            "type": "string",
+            "const": "110000000",
+            "title": "Aftersettle"
+          },
+          "observed": {
+            "type": "boolean",
+            "const": false,
+            "title": "Observed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit",
+          "afterRun",
+          "afterSettle",
+          "observed"
+        ],
+        "title": "HardwareRequestedVirtualClock",
+        "description": "Requested cumulative RunFor durations; explicitly not an observed clock."
+      },
+      "HardwareResult": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "xverse.hardware-result/1.0",
+            "title": "Schemaversion"
+          },
+          "runId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "title": "Runid"
+          },
+          "snapshotId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "title": "Snapshotid"
+          },
+          "caseId": {
+            "type": "string",
+            "enum": [
+              "poll-and-irq",
+              "irq-disconnected"
+            ],
+            "title": "Caseid"
+          },
+          "contractRef": {
+            "type": "string",
+            "const": "urn:xverse:verification:m55-apb3-reference:v1",
+            "title": "Contractref"
+          },
+          "planDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Plandigest"
+          },
+          "inputSemanticDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Inputsemanticdigest"
+          },
+          "firmwareDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Firmwaredigest"
+          },
+          "modelDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Modeldigest"
+          },
+          "installationDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Installationdigest"
+          },
+          "rtlSourceDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Rtlsourcedigest"
+          },
+          "functionalConfigDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Functionalconfigdigest"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/HardwareSource"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Sources"
+          },
+          "expectedOutcome": {
+            "type": "string",
+            "enum": [
+              "firmware-pass",
+              "missing-irq-failure"
+            ],
+            "title": "Expectedoutcome"
+          },
+          "firmwareVerdict": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "unknown"
+            ],
+            "title": "Firmwareverdict"
+          },
+          "caseAssessment": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "indeterminate",
+              "error"
+            ],
+            "title": "Caseassessment"
+          },
+          "execution": {
+            "$ref": "#/components/schemas/HardwareExecution"
+          },
+          "capture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HardwareCapture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HardwareProvenance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "clocks": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HardwareClocks"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reasonCodes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "RTL_READY_MISSING",
+                "RTL_READY_INVALID",
+                "RTL_STARTUP_TIMEOUT",
+                "RTL_CANCELLED",
+                "RTL_WALL_TIMEOUT",
+                "RTL_PROCESS_EXITED_UNEXPECTEDLY",
+                "RTL_RESULT_MISSING",
+                "RTL_RESULT_INVALID",
+                "RTL_RESULT_IDENTITY_MISMATCH",
+                "RTL_FIRMWARE_FAILED",
+                "RTL_OBSERVATION_MISMATCH",
+                "RTL_CLEANUP_FAILED",
+                "RTL_CLEANUP_UNKNOWN",
+                "RTL_SOURCE_CHANGED",
+                "RTL_ARTIFACT_UNAVAILABLE",
+                "RTL_TRACE_PARTIAL",
+                "RTL_TRACE_UNAVAILABLE",
+                "RTL_INSTALLATION_CHANGED",
+                "RTL_RUN_ROOT_FULL"
+              ]
+            },
+            "type": "array",
+            "maxItems": 16,
+            "title": "Reasoncodes"
+          },
+          "trace": {
+            "$ref": "#/components/schemas/HardwareTrace"
+          },
+          "limitations": {
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 16,
+            "title": "Limitations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "runId",
+          "snapshotId",
+          "caseId",
+          "contractRef",
+          "planDigest",
+          "inputSemanticDigest",
+          "firmwareDigest",
+          "modelDigest",
+          "installationDigest",
+          "rtlSourceDigest",
+          "functionalConfigDigest",
+          "sources",
+          "expectedOutcome",
+          "firmwareVerdict",
+          "caseAssessment",
+          "execution",
+          "capture",
+          "provenance",
+          "clocks",
+          "reasonCodes",
+          "trace",
+          "limitations"
+        ],
+        "title": "HardwareResult",
+        "description": "Closed read-only `xverse.hardware-result/1.0` projection; every axis stays independent."
+      },
+      "HardwareRtlClock": {
+        "properties": {
+          "domain": {
+            "type": "string",
+            "const": "rtl-reference-rising-edges",
+            "title": "Domain"
+          },
+          "unit": {
+            "type": "string",
+            "const": "cycle",
+            "title": "Unit"
+          },
+          "configuredHz": {
+            "type": "integer",
+            "const": 1000000,
+            "title": "Configuredhz"
+          },
+          "origin": {
+            "type": "string",
+            "const": "before-first-reset-tick",
+            "title": "Origin"
+          },
+          "includesReset": {
+            "type": "boolean",
+            "const": true,
+            "title": "Includesreset"
+          },
+          "assertedResetCycles": {
+            "type": "integer",
+            "const": 1,
+            "title": "Assertedresetcycles"
+          },
+          "releasedResetCycles": {
+            "type": "integer",
+            "const": 1,
+            "title": "Releasedresetcycles"
+          },
+          "tickMeaning": {
+            "type": "string",
+            "const": "completed-rising-edge",
+            "title": "Tickmeaning"
+          },
+          "lastCycle": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32,
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastcycle"
+          },
+          "vcdTimescale": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "1 ns"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vcdtimescale"
+          },
+          "timestampMapping": {
+            "type": "string",
+            "const": "no-cross-domain-mapping",
+            "title": "Timestampmapping"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "domain",
+          "unit",
+          "configuredHz",
+          "origin",
+          "includesReset",
+          "assertedResetCycles",
+          "releasedResetCycles",
+          "tickMeaning",
+          "lastCycle",
+          "vcdTimescale",
+          "timestampMapping"
+        ],
+        "title": "HardwareRtlClock"
+      },
+      "HardwareSource": {
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "pattern": "^(lc|hw)-[0-9a-f]{32}$",
+            "title": "Sourceid"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "lifecycle",
+              "hardware-verification"
+            ],
+            "title": "Role"
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Availability"
+          },
+          "integrity": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "invalid",
+              "unavailable"
+            ],
+            "title": "Integrity"
+          },
+          "recordedStatus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "complete",
+                  "incomplete",
+                  "unassessed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recordedstatus"
+          },
+          "assessedStatus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "complete",
+                  "incomplete"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessedstatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sourceId",
+          "role",
+          "availability",
+          "integrity",
+          "recordedStatus",
+          "assessedStatus"
+        ],
+        "title": "HardwareSource"
+      },
+      "HardwareTool": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Version"
+          },
+          "executableSha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Executablesha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "version",
+          "executableSha256"
+        ],
+        "title": "HardwareTool"
+      },
+      "HardwareTrace": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "disabled",
+              "complete",
+              "partial",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "artifactId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^a-[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artifactid"
+          },
+          "bytes": {
+            "type": "integer",
+            "maximum": 8388608.0,
+            "minimum": 0.0,
+            "title": "Bytes"
+          },
+          "lastCycle": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32,
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastcycle"
+          },
+          "clockDomain": {
+            "type": "string",
+            "const": "rtl-reference-rising-edges",
+            "title": "Clockdomain"
+          },
+          "origin": {
+            "type": "string",
+            "const": "before-first-reset-tick",
+            "title": "Origin"
+          },
+          "includesReset": {
+            "type": "boolean",
+            "const": true,
+            "title": "Includesreset"
+          },
+          "tickMeaning": {
+            "type": "string",
+            "const": "completed-rising-edge",
+            "title": "Tickmeaning"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "byte-cap",
+                  "cycle-cap",
+                  "io-error",
+                  "missing-signals",
+                  "close-incomplete",
+                  "missing-status",
+                  "integrity-invalid"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "artifactId",
+          "bytes",
+          "lastCycle",
+          "clockDomain",
+          "origin",
+          "includesReset",
+          "tickMeaning",
+          "reason"
+        ],
+        "title": "HardwareTrace"
       },
       "Import": {
         "properties": {
@@ -5501,6 +8819,223 @@
           "bootstrapToken"
         ],
         "title": "Login"
+      },
+      "NativePins": {
+        "properties": {
+          "runId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "title": "Runid"
+          },
+          "snapshotId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "title": "Snapshotid"
+          },
+          "caseId": {
+            "type": "string",
+            "enum": [
+              "poll-and-irq",
+              "irq-disconnected"
+            ],
+            "title": "Caseid"
+          },
+          "contractRef": {
+            "type": "string",
+            "const": "urn:xverse:verification:m55-apb3-reference:v1",
+            "title": "Contractref"
+          },
+          "lifecycleSourceId": {
+            "type": "string",
+            "pattern": "^lc-[0-9a-f]{32}$",
+            "title": "Lifecyclesourceid"
+          },
+          "hardwareSourceId": {
+            "type": "string",
+            "pattern": "^hw-[0-9a-f]{32}$",
+            "title": "Hardwaresourceid"
+          },
+          "planDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 71,
+                "minLength": 71,
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plandigest"
+          },
+          "inputSemanticDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 71,
+                "minLength": 71,
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inputsemanticdigest"
+          },
+          "lifecycleManifestDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 71,
+                "minLength": 71,
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lifecyclemanifestdigest"
+          },
+          "hardwareManifestDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 71,
+                "minLength": 71,
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hardwaremanifestdigest"
+          },
+          "captureDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 71,
+                "minLength": 71,
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capturedigest"
+          },
+          "provenanceDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 71,
+                "minLength": 71,
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provenancedigest"
+          },
+          "firmwareDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 71,
+                "minLength": 71,
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firmwaredigest"
+          },
+          "modelDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 71,
+                "minLength": 71,
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modeldigest"
+          },
+          "installationDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 71,
+                "minLength": 71,
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Installationdigest"
+          },
+          "rtlSourceDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 71,
+                "minLength": 71,
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rtlsourcedigest"
+          },
+          "functionalConfigDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 71,
+                "minLength": 71,
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Functionalconfigdigest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "runId",
+          "snapshotId",
+          "caseId",
+          "contractRef",
+          "lifecycleSourceId",
+          "hardwareSourceId",
+          "planDigest",
+          "inputSemanticDigest",
+          "lifecycleManifestDigest",
+          "hardwareManifestDigest",
+          "captureDigest",
+          "provenanceDigest",
+          "firmwareDigest",
+          "modelDigest",
+          "installationDigest",
+          "rtlSourceDigest",
+          "functionalConfigDigest"
+        ],
+        "title": "NativePins"
       },
       "NewProject": {
         "properties": {
@@ -6137,6 +9672,26 @@
           "name"
         ],
         "title": "VariantCreate"
+      },
+      "HardwareImportRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "report": {
+            "$ref": "#/components/schemas/ExternalHardwareReport"
+          },
+          "rawBase64": {
+            "maxLength": 5592408,
+            "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+            "title": "Rawbase64",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report",
+          "rawBase64"
+        ],
+        "title": "HardwareImportRequest",
+        "type": "object"
       }
     }
   }

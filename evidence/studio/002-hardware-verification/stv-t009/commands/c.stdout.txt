@@ -1,0 +1,22 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.13, pytest-9.0.2, pluggy-1.7.0 -- ${STUDIO_WT}/.venv/bin/python
+rootdir: ${STUDIO_WT}
+configfile: pyproject.toml
+collecting ... collected 8 items
+
+tests/integration/test_recorded_replay_and_rerun.py::test_recorded_reads_create_nothing_and_fresh_rerun_uses_original_frozen_inputs PASSED [ 12%]
+tests/integration/test_recorded_replay_and_rerun.py::test_original_snapshot_tamper_rejects_before_creating_child[file] PASSED [ 25%]
+tests/integration/test_recorded_replay_and_rerun.py::test_original_snapshot_tamper_rejects_before_creating_child[database] PASSED [ 37%]
+tests/integration/test_recorded_replay_and_rerun.py::test_changed_current_plan_or_unavailable_provider_rejects_before_start PASSED [ 50%]
+tests/integration/test_recorded_replay_and_rerun.py::test_invalid_old_evidence_does_not_change_source_inputs_or_prevent_fresh_observations PASSED [ 62%]
+tests/integration/test_recorded_replay_and_rerun.py::test_child_acknowledgement_loss_reconciles_mapping_without_duplicate_start PASSED [ 75%]
+tests/integration/test_recorded_replay_and_rerun.py::test_restart_unknown_dispatch_never_replays_start PASSED [ 87%]
+tests/integration/test_recorded_replay_and_rerun.py::test_imported_evidence_has_no_run_authority_and_public_frozen_override_rejects PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  ${STUDIO_WT}/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 8 passed, 1 warning in 36.62s =========================

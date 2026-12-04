@@ -1,0 +1,77 @@
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_native_direct_renode_run_retains_actual_two_phase_capture[poll-and-irq] _
+
+tmp_path = PosixPath('<scratch>-r3/run/tmp/pytest-of-<user>/pytest-2/test_native_direct_renode_run_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x736919d4c510>
+case_id = 'poll-and-irq'
+record_property = <function record_property.<locals>.append_property at 0x736919d5c400>
+
+    @pytest.mark.parametrize("case_id", ["poll-and-irq", "irq-disconnected"])
+    def test_native_direct_renode_run_retains_actual_two_phase_capture(tmp_path, monkeypatch, case_id,
+                                                                       record_property):
+        attempts = []
+        for attempt in range(1, SAMPLING_ATTEMPTS + 1):
+            directory = tmp_path / f"attempt-{attempt}"
+            directory.mkdir()
+            load1 = os.getloadavg()[0]
+            max_gap = _assert_native_capture_attempt(directory, monkeypatch, case_id)
+            outcome = "passed" if max_gap <= SAMPLE_SECONDS else "sampling-gap-bound-missed"
+            attempts.append({"attempt": attempt, "maxGapSeconds": round(max_gap, 6), "load1AtStart": round(load1, 2),
+                             "outcome": outcome})
+            print(f"A-008 sampling attempt {attempt}: max_gap={max_gap:.6f}s load1={load1:.2f} {outcome}")
+            if outcome == "passed":
+                break
+        record_property("a008SamplingAttempts", json.dumps(attempts, separators=(",", ":")))
+>       assert attempts[-1]["outcome"] == "passed", (
+            f"all {SAMPLING_ATTEMPTS} attempts missed the {SAMPLE_SECONDS} s sampling-gap bound: {attempts}")
+E       AssertionError: all 3 attempts missed the 0.01 s sampling-gap bound: [{'attempt': 1, 'maxGapSeconds': 0.010881, 'load1AtStart': 12.05, 'outcome': 'sampling-gap-bound-missed'}, {'attempt': 2, 'maxGapSeconds': 0.010238, 'load1AtStart': 11.69, 'outcome': 'sampling-gap-bound-missed'}, {'attempt': 3, 'maxGapSeconds': 0.010614, 'load1AtStart': 11.83, 'outcome': 'sampling-gap-bound-missed'}]
+E       assert 'sampling-gap-bound-missed' == 'passed'
+E         
+E         - passed
+E         + sampling-gap-bound-missed
+
+tests/integration/test_renode_verilator_execution.py:520: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:8765
+One-use sign-in token: read <scratch>-r3/run/tmp/pytest-of-<user>/pytest-2/test_native_direct_renode_run_0/attempt-1/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+A-008 sampling attempt 1: max_gap=0.010881s load1=12.05 sampling-gap-bound-missed
+Studio: http://127.0.0.1:8765
+One-use sign-in token: read <scratch>-r3/run/tmp/pytest-of-<user>/pytest-2/test_native_direct_renode_run_0/attempt-2/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+A-008 sampling attempt 2: max_gap=0.010238s load1=11.69 sampling-gap-bound-missed
+Studio: http://127.0.0.1:8765
+One-use sign-in token: read <scratch>-r3/run/tmp/pytest-of-<user>/pytest-2/test_native_direct_renode_run_0/attempt-3/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+A-008 sampling attempt 3: max_gap=0.010614s load1=11.83 sampling-gap-bound-missed
+----------------------------- Captured stderr call -----------------------------
+renode.verilator enrolled: installationDigest sha256:3e15643c738e13765d846e560ecb4fee118b56659c1020803bbebf4b2311d820
+renode.verilator enrolled: installationDigest sha256:8bf9881f315eeaf5dbbdda11946d8f10ea5751ac9d98fe1b1b27578f88e119ce
+renode.verilator enrolled: installationDigest sha256:966d4747c5893c618b88403a5ad1c1b758ee3813f1b2ac4d242a668289a51c01
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <venv>/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/integration/test_renode_verilator_execution.py::test_native_direct_renode_run_retains_actual_two_phase_capture[poll-and-irq]
+tests/integration/test_renode_verilator_execution.py::test_native_direct_renode_run_retains_actual_two_phase_capture[irq-disconnected]
+  tests/integration/test_renode_verilator_execution.py:504: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    @pytest.mark.parametrize("case_id", ["poll-and-irq", "irq-disconnected"])
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+_ test_native_direct_renode_run_retains_actual_two_phase_capture[irq-disconnected] _
+----------------------------- Captured stdout call -----------------------------
+Studio: http://127.0.0.1:8765
+One-use sign-in token: read <scratch>-r3/run/tmp/pytest-of-<user>/pytest-2/test_native_direct_renode_run_1/attempt-1/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+A-008 sampling attempt 1: max_gap=0.010064s load1=11.46 sampling-gap-bound-missed
+Studio: http://127.0.0.1:8765
+One-use sign-in token: read <scratch>-r3/run/tmp/pytest-of-<user>/pytest-2/test_native_direct_renode_run_1/attempt-2/data/bootstrap.json locally. The token is never placed in a URL.
+Ctrl+C requests owned reference-run cancellation and shuts down the native backend.
+A-008 sampling attempt 2: max_gap=0.007794s load1=10.85 passed
+----------------------------- Captured stderr call -----------------------------
+renode.verilator enrolled: installationDigest sha256:c286a1f5c6732a420134186cb9e9d8959bb0163c0293e51e5c4650b89a2181c7
+renode.verilator enrolled: installationDigest sha256:c794a680c543d58350d06d7165d131156144b2ffc640a3cc3cae7967210fa502
+1 failed, 1 passed, 3 warnings in 62.11s (0:01:02)

@@ -1,0 +1,196 @@
+{
+ "schemaVersion": "1.0",
+ "title": "RV-AC22 fresh base classification and isolation audit",
+ "status": "classification evidence; base 00569aa with its own environment: 67 passed, 10 failed, failing IDs identical to the exact pair; no acceptance",
+ "base": {
+  "studio": "00569aaef5bf5a52de5199cd6ffa947656af7989",
+  "installedSdk": "7e6f91e385f836f0f0e944b8c830aee930f5c771",
+  "ownVenv": true,
+  "ownNodeModules": true,
+  "offline": true,
+  "worktreeRemoved": true
+ },
+ "verdicts": {
+  "attempt1/set1": "INVALID (E1 overlap)",
+  "attempt2/set1": "INVALID (E1: ugrep@studio-dx)",
+  "attempt2/set2": "COUNTS",
+  "attempt2/set3-aborted": "ABORTED (not a result)"
+ },
+ "comparison": {
+  "passed": 67,
+  "failed": 10,
+  "sameFailedSet": true,
+  "onlyBase": [],
+  "onlyCandidate": [],
+  "failedIds": [
+   [
+    "frozen-input-inspection.spec.ts",
+    26,
+    "frozen input inspection back at 1024",
+    ""
+   ],
+   [
+    "frozen-input-inspection.spec.ts",
+    26,
+    "frozen input inspection back at 1440",
+    ""
+   ],
+   [
+    "frozen-input-inspection.spec.ts",
+    26,
+    "frozen input inspection new run at 1024",
+    ""
+   ],
+   [
+    "frozen-input-inspection.spec.ts",
+    26,
+    "frozen input inspection new run at 1440",
+    ""
+   ],
+   [
+    "frozen-input-inspection.spec.ts",
+    26,
+    "frozen input inspection superseded at 1024",
+    ""
+   ],
+   [
+    "frozen-input-inspection.spec.ts",
+    26,
+    "frozen input inspection superseded at 1440",
+    ""
+   ],
+   [
+    "recorded-comparison.spec.ts",
+    229,
+    "comparison completion: held real report preserves deliberate focus at 1024",
+    ""
+   ],
+   [
+    "recorded-comparison.spec.ts",
+    229,
+    "comparison completion: held real report preserves deliberate focus at 1440",
+    ""
+   ],
+   [
+    "recorded-comparison.spec.ts",
+    404,
+    "comparison history: bounded paging, empty and unavailable transport fixtures at 1024",
+    ""
+   ],
+   [
+    "recorded-comparison.spec.ts",
+    404,
+    "comparison history: bounded paging, empty and unavailable transport fixtures at 1440",
+    ""
+   ]
+  ]
+ },
+ "isolationAudit": {
+  "a002-s-r item3 run2": "no overlap",
+  "rv-ac22-browser set2": "no overlap",
+  "rv-ac22-browser set1": "overlap 13:39:07-13:39:12 (already void)",
+  "base attempt1": "overlap (invalid)"
+ },
+ "sets": {
+  "attempt1/set1": {
+   "commands": [
+    {
+     "id": "c1-linux-selection-base",
+     "argv": [
+      "npm",
+      "run",
+      "test:e2e",
+      "--",
+      "tests/e2e/readiness-contract.spec.ts",
+      "tests/e2e/run-startup-outcomes.spec.ts",
+      "tests/e2e/run-reconnect.spec.ts",
+      "tests/e2e/frozen-input-inspection.spec.ts",
+      "tests/e2e/recorded-comparison.spec.ts",
+      "tests/e2e/platform-live-follow.spec.ts"
+     ],
+     "exitCode": "1",
+     "times": {
+      "startedAt": "2026-11-29T15:38:49Z",
+      "finishedAt": "2026-11-29T15:52:45Z",
+      "timedOut": false
+     }
+    }
+   ]
+  },
+  "attempt2/set1": {
+   "commands": [
+    {
+     "id": "c1-linux-selection-base",
+     "argv": [
+      "npm",
+      "run",
+      "test:e2e",
+      "--",
+      "tests/e2e/readiness-contract.spec.ts",
+      "tests/e2e/run-startup-outcomes.spec.ts",
+      "tests/e2e/run-reconnect.spec.ts",
+      "tests/e2e/frozen-input-inspection.spec.ts",
+      "tests/e2e/recorded-comparison.spec.ts",
+      "tests/e2e/platform-live-follow.spec.ts"
+     ],
+     "exitCode": "1",
+     "times": {
+      "startedAt": "2026-11-29T15:53:00Z",
+      "finishedAt": "2026-11-29T16:07:31Z",
+      "timedOut": false
+     }
+    }
+   ]
+  },
+  "attempt2/set2": {
+   "commands": [
+    {
+     "id": "c1-linux-selection-base",
+     "argv": [
+      "npm",
+      "run",
+      "test:e2e",
+      "--",
+      "tests/e2e/readiness-contract.spec.ts",
+      "tests/e2e/run-startup-outcomes.spec.ts",
+      "tests/e2e/run-reconnect.spec.ts",
+      "tests/e2e/frozen-input-inspection.spec.ts",
+      "tests/e2e/recorded-comparison.spec.ts",
+      "tests/e2e/platform-live-follow.spec.ts"
+     ],
+     "exitCode": "1",
+     "times": {
+      "startedAt": "2026-11-29T16:07:33Z",
+      "finishedAt": "2026-11-29T16:22:18Z",
+      "timedOut": false
+     }
+    }
+   ]
+  },
+  "attempt2/set3-aborted": {
+   "commands": [
+    {
+     "id": "c1-linux-selection-base",
+     "argv": [
+      "npm",
+      "run",
+      "test:e2e",
+      "--",
+      "tests/e2e/readiness-contract.spec.ts",
+      "tests/e2e/run-startup-outcomes.spec.ts",
+      "tests/e2e/run-reconnect.spec.ts",
+      "tests/e2e/frozen-input-inspection.spec.ts",
+      "tests/e2e/recorded-comparison.spec.ts",
+      "tests/e2e/platform-live-follow.spec.ts"
+     ],
+     "exitCode": null,
+     "times": null
+    }
+   ]
+  }
+ },
+ "notRun": [
+  "live Autoverse",
+  "Windows (ADR-0069)"
+ ]
+}
