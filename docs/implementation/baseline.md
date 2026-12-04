@@ -1,19 +1,40 @@
 # Selected Studio integration baseline
 
-Inspected 2026-10-25. Repository contents and GitHub `commits/main` responses were read independently.
-Companion repositories were not modified and their live launchers were not executed.
+Initial inspection: 2026-10-25, using repository contents and GitHub `commits/main`
+responses independently. Updated 2026-10-29 after the separately authorized public
+Maestro capability was accepted and integrated into local platform `main`.
+Maintenance update 2026-11-11 selects a metadata/documentation-only successor for
+the current Jammy c-ares package and complete native-build instructions. Platform
+library source, schemas, protocols and CMake are unchanged from 12615d4. Historical
+live evidence remains bound to its original revision; the successor is verified
+for fresh dependency admission and native bridge construction, not a new full-demo
+or milestone acceptance. See the [dated native dependency maintenance evidence](../../evidence/studio/autoverse-native-dependencies-20261111/README.md).
 
 | Input | Selected immutable revision | Admission scope |
 |---|---|---|
-| [xverse-platform](https://github.com/The-Xverse/xverse-platform/tree/7fab6a290c3731533c2b88517158055c768b9d4e) | `7fab6a290c3731533c2b88517158055c768b9d4e` | Installed `xverse-xdl` 0.4.0; public offline validation/compilation APIs exercised by Studio tests. |
+| [xverse-platform](https://github.com/The-Xverse/xverse-platform/tree/7e6f91e385f836f0f0e944b8c830aee930f5c771) | `7e6f91e385f836f0f0e944b8c830aee930f5c771` | `xverse-xdl`0.4.0 maintenance successor to 12615d4 for c-ares `.4` and build documentation. Library/API/native source bytes are unchanged. Fresh installation, offline checks and bridge tests retain their own dated evidence; prior full Autoverse evidence is not promoted to this pin. No unrelated Lite/compat/blueprint admission. |
 | [xverse-compat](https://github.com/The-Xverse/xverse-compat/tree/f5b3957ca84cccfd98cddd9eb3ab95b0a4643eed) | `f5b3957ca84cccfd98cddd9eb3ab95b0a4643eed` | Source inspection only; no driver/simulator admission. |
 | [xverse-blueprints](https://github.com/The-Xverse/xverse-blueprints/tree/0741e01b9e86b9bb9360e2feb220807b36bcbdc4) | `0741e01b9e86b9bb9360e2feb220807b36bcbdc4` | Source inspection only; no live blueprint admission. |
 
-These main heads match the package's source register, but differ from the historical rc.1
-compatibility set. Matching current heads does not establish a mutually admitted live runtime set.
+The initial source register retains platform `7fab6a290c3731533c2b88517158055c768b9d4e`
+as its historical inspection identity. ADR-0034 records this successor admission.
+The original 12615d4 provisioning used an explicitly recorded temporary local Git
+URL rewrite before publication. It was subsequently published at the user's
+request, and a fresh HTTPS-only dependency fetch was verified. The maintenance
+successor above is published on `studio/autoverse-sdk-build-fixes`; it does not
+rewrite the original commit or imply platform `main` acceptance. The Studio pin,
+lock, installed SDK and explicit native source checkout must agree.
+
+These revisions differ from the historical rc.1 compatibility set. Their selection
+does not establish a mutually admitted live runtime set. The selected XDL file
+hashes below are unchanged from the initial baseline. Historical Linux and Windows
+evidence retain their original candidates/outcomes; Windows is now outside the
+required delivery scope under ADR-0036. The actual admitted simulation subset is
+recorded in `evidence/studio/platform-observability-foundation/live-browser-experiment.json`
+and `live-follow.json`, rather than inferred from this source-head inventory.
 
 The dependency pin is an immutable Git revision, resolved in `uv.lock`. The Studio adapter imports
-only public exports from `xverse_xdl`: `validate_sources`, `canonical_json`,
+public exports from `xverse_xdl`: `validate_sources`, `canonical_json`,
 `compile_experiment_sources`, `plan_matches_digest`, public limits, API versions and package version.
 It passes explicitly supplied in-memory document bytes and explicit packaged schema paths. It does
 not discover dependencies recursively, fetch a schema URL, execute imported content, or infer readiness
@@ -35,7 +56,9 @@ line endings, YAML/JSON formatting and source order do not alter those executabl
 `tests/contract/test_xdl_adapter.py` executes the real installed platform CLI and public library over
 the same inputs and compares the complete emitted plan. The test also exercises hostile YAML,
 unresolved extensions, source locations, changed parameter identities and unsupported provider edits.
-Native Windows parity and portable exchange remain NOT_RUN until a Windows host is available.
+Historical native Windows parity remains NOT_RUN and is outside current delivery
+requirements under ADR-0036. Current Linux Autoverse CLI/API and persistence
+verification is recorded separately by T014; older fixture results retain their scope.
 
 Current live limitations are concrete:
 
@@ -57,8 +80,13 @@ Current live limitations are concrete:
   exact authored bytes, and returns an empty graph projection. This is not replacement validation or
   a claim that the platform produced semantic diagnostics. A corrected admitted public validator is
   needed to close DEP-XDL-DIAGNOSTIC; companion source is not patched by Studio.
-- Lite flow evidence is distinct from native C++ X-COM activation. Physical equipment, native X-COM
-  integration, general model coupling and simulator operation remain unavailable.
+- Lite flow evidence is distinct from native C++ X-COM activation. The separately
+  enrolled `autoverse.platform` provider has complete Linux experiment and linked
+  Maestro/native X-COM/Argus view evidence in
+  `evidence/studio/platform-observability-foundation/live-browser-experiment.json`
+  and `live-follow.json`. Original classic `autoverse.demo` results retain their
+  component-only scope. This explicit platform enrollment does not admit the old
+  Lite harness, arbitrary providers, physical equipment or general model coupling.
 
 The executable `studio.reference` provider is Studio-owned and has its own finite model contract.
 Its evidence scope is `owned_reference` and maturity is `fixture`. It proves owned application
@@ -76,4 +104,12 @@ XDL Git provenance and selected file hashes, lock/package versions, schema bytes
 toolchain declarations and fixed evidence receipts. It does not start/probe a provider or repeat the
 historical browser measurements. Intentional baseline changes need reviewed manifest/evidence
 updates; the checker does not rewrite the manifest. Repository evidence links require the checkout,
-and wheel-only provenance needs its own admission update. T001 remains open for its recorded gates.
+and wheel-only provenance needs its own admission update. T001's Linux baseline
+component is complete; its historical results do not accept an entire milestone.
+
+T014 rechecks the exact installed SDK pin and current Autoverse contracts, native
+project persistence, hostile imports and security boundaries. The standalone Lite
+binding remains unavailable for the precise provider-specific reasons in
+[dependencies.md](dependencies.md#standalone-lite-binding--t014-classification).
+The public Maestro API exists at the selected pin; its existence does not supply
+an admitted Lite configuration adapter or open the older private runtime path.

@@ -6,7 +6,7 @@
   "sourceRevisions": {
     "xverse-platform": {
       "repository": "https://github.com/The-Xverse/xverse-platform",
-      "revision": "7fab6a290c3731533c2b88517158055c768b9d4e",
+      "revision": "7e6f91e385f836f0f0e944b8c830aee930f5c771",
       "status": "offline_xdl_verified_on_recorded_linux"
     },
     "xverse-compat": {
@@ -24,7 +24,7 @@
     "identity": {
       "package": "xverse-xdl",
       "version": "0.4.0",
-      "revision": "7fab6a290c3731533c2b88517158055c768b9d4e",
+      "revision": "7e6f91e385f836f0f0e944b8c830aee930f5c771",
       "apiVersions": [
         "xverse.io/xdl/v1alpha1"
       ],
@@ -117,6 +117,19 @@
         "artifact": "services/studio-api/src/xverse_studio/xdl/reference-controls-v1.schema.json",
         "origin": "studio_owned",
         "scope": "offline_schema_admission; execution requires separate provider admission"
+      },
+      {
+        "schemaId": "https://schemas.xverse.io/studio/native-runtime/1.0/schema.json",
+        "sha256": "sha256:cfb8abb7864cc838dcc61f75d47fed2d26e099912a6f3ac2be5a57bc991bcbc0",
+        "profiles": [
+          {
+            "namespace": "io.xverse.studio.native-runtime",
+            "version": "1.0.0"
+          }
+        ],
+        "artifact": "services/studio-api/src/xverse_studio/profiles/native-runtime-v1.schema.json",
+        "origin": "studio_owned",
+        "scope": "offline_schema_admission; execution requires separate provider admission"
       }
     ],
     "studioAdapterLimits": {
@@ -151,7 +164,7 @@
   },
   "dependencies": {
     "lockFiles": {
-      "uv.lock": "sha256:62167ec13733f2518814e8c7c29bd20f99c90420981ecccff92991010447dd5f",
+      "uv.lock": "sha256:e088c1d19025ffbed2b35b77f70b5f0e74e07474abb021687ba180570bfb49ed",
       "package-lock.json": "sha256:b2735b63b7c1c06a26cf3c98d38ad6e8188f40a177c2d63a02f35563a2d2e23c"
     },
     "backendPackages": {
@@ -178,16 +191,14 @@
       "providerId": "studio.reference",
       "providerVersion": "1.2.0",
       "contractVersion": "1.0",
-      "implementationDigest": "sha256:a95f95aa28feb137922ebf61b6b7600966535ff293a3b9f3bef4dec5409142e5",
+      "implementationDigest": "sha256:c8447dbca6b9ddede9006a293a056cd7dd87ab793703c3c29fd6aa09965ca128",
       "maturity": "fixture",
       "evidenceScope": "owned_reference",
       "supportedHostOS": [
-        "Linux",
-        "Windows"
+        "Linux"
       ],
       "architectures": [
-        "x86_64",
-        "AMD64"
+        "x86_64"
       ],
       "operations": [
         "start",
@@ -268,7 +279,7 @@
       "lastAttempt": "Windows Server 2022 Datacenter 10.0.20348 x64",
       "installation": "FAIL",
       "applicationAndBrowser": "NOT_RUN",
-      "currentStatus": "BLOCKED_USER_REQUEST",
+      "currentStatus": "NOT_RUN",
       "installationDiagnostic": "UPSTREAM_NONPORTABLE_FILENAMES",
       "knownOwnedGap": {
         "diagnostic": "PLATFORM_IO_UNAVAILABLE",
@@ -341,6 +352,6 @@
     "Source pins do not establish a coherent admitted live execution set.",
     "Provider supportedHostOS/available fields are descriptor declarations; native host evidence qualifies verification independently.",
     "Repository evidence references require the source checkout; they are not promises that evidence is embedded in the application bundle.",
-    "Native Windows is held; normative SADS and live runtime/provider gates remain open. T001 remains in progress."
+    "Current supplied engineering rules require native Linux and Windows. Windows installation, safe file/process ownership and browser operation remain unverified; historical ADR-0036 and failed installation evidence are retained. Normative SADS and provider admission remain independent."
   ]
 }

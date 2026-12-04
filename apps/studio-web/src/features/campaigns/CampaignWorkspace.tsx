@@ -18,6 +18,12 @@ export function CampaignWorkspace({
   limits: Data;
   enabled: boolean;
 }) {
+  const parameterContract = preflight?.providerIdentity?.campaignContract;
+  const admittedParameters = parameterContract?.contractVersion === "1.0" &&
+    parameterContract.parameters && typeof parameterContract.parameters === "object"
+    ? Object.entries(parameterContract.parameters).filter(([, rule]: [string, any]) =>
+        rule && Number.isFinite(rule.minimum) && Number.isFinite(rule.maximum) && typeof rule.unit === "string")
+    : [];
   const [matrix, setMatrix] = useState('{"gain": [0.5, 0.8, 1.2]}'),
     [budget, setBudget] = useState("8"),
     [seconds, setSeconds] = useState("240"),
@@ -59,6 +65,7 @@ export function CampaignWorkspace({
     previewHeading = useRef<HTMLHeadingElement>(null),
     historyHeading = useRef<HTMLHeadingElement>(null),
     selectedHeading = useRef<HTMLHeadingElement>(null),
+    childHeading = useRef<HTMLHeadingElement>(null),
     errorHeading = useRef<HTMLParagraphElement>(null);
   current.current = context;
   useLayoutEffect(() => {
@@ -90,7 +97,9 @@ export function CampaignWorkspace({
         ? historyHeading
         : completion.target === "selected"
           ? selectedHeading
-          : errorHeading
+          : completion.target === "child"
+            ? childHeading
+            : errorHeading
     ).current?.focus();
   }, [completion]);
   function changed() {
@@ -116,7 +125,7 @@ export function CampaignWorkspace({
     origin?: Element,
   ) {
     const previous = reads.current.get(channel);
-    if (previous?.tag === tag) return;
+    if (previous?.tag === tag && !origin) return;
     previous?.abort.abort();
     const slot = {
         abort: new AbortController(),
@@ -411,7 +420,8 @@ export function CampaignWorkspace({
         setNotice(
           `Scheduling cancellation acknowledged. Active children: ${outcomes.length ? outcomes.map((o: Data) => `${String(o.runId).slice(0, 80)}: ${String(o.status).slice(0, 64)}${o.reason ? " (" + String(o.reason).slice(0, 256) + ")" : ""}`).join("; ") : "none reported"}. This acknowledgement is not proof of terminal cleanup.`,
         );
-        if (selectedId.current === id) await detail(id);
+        if (selectedId.current === id)
+          await detail(id, submittedIntent === intent.current ? origin : undefined);
       }
     } catch (error) {
       if (
@@ -504,6 +514,18 @@ export function CampaignWorkspace({
           repetition require a separately admitted provider contract; a campaign
           does not promise deterministic replay.
         </p>
+        {admittedParameters.length > 0 && (
+          <div className="field-hint">
+            <p>Admitted axes: {admittedParameters.map(([name, rule]: [string, any]) =>
+              `${name}: ${rule.minimum}–${rule.maximum} ${rule.unit}`).join("; ")}.
+              {parameterContract.seedPolicy === "unsupported" && " Applied seeds are unavailable."}</p>
+            <button type="button" className="button" onClick={() => {
+              changed();
+              setMatrix(JSON.stringify(Object.fromEntries(admittedParameters.map(([name, rule]: [string, any]) =>
+                [name, [rule.minimum]])), null, 2));
+            }}>Use admitted parameter example</button>
+          </div>
+        )}
         {!ready && (
           <p role="status">
             A ready preflight from this project revision and advertised campaign
@@ -527,6 +549,7 @@ export function CampaignWorkspace({
               rows={5}
               spellCheck={false}
               value={matrix}
+              onFocus={(e) => e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" })}
               onChange={(e) => {
                 changed();
                 setMatrix(e.target.value);
@@ -548,7 +571,7 @@ export function CampaignWorkspace({
               />
             </label>
             <label>
-              Maximum total simulated seconds
+              Maximum total declared seconds
               <input
                 type="number"
                 min="0.001"
@@ -648,9 +671,9 @@ export function CampaignWorkspace({
                 "Snapshot digest": shownPreview.baseInput.snapshotDigest,
                 Project: shownPreview.baseInput.projectId,
                 "Frozen revision": shownPreview.baseInput.revision,
-                "Estimated total simulated seconds":
+                "Estimated total declared seconds":
                   shownPreview.estimatedTotalSeconds,
-                "Maximum total simulated seconds":
+                "Maximum total declared seconds":
                   shownPreview.budget.maxTotalSeconds,
                 "Stop policy": shownPreview.stopPolicy,
               }}
@@ -897,7 +920,7 @@ export function CampaignWorkspace({
         {busy.child && <p role="status">Reading immutable child inputs…</p>}
         {childInputs && (
           <div>
-            <h4>Verified child inputs</h4>
+            <h4 ref={childHeading} tabIndex={-1}>Verified child inputs</h4>
             <KeyValues values={childInputs} />
           </div>
         )}

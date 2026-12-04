@@ -1,5 +1,41 @@
 # Implementation Tasks: Industry-Agnostic X-Verse Studio
 
+**User resumed the goal on 2026-11-05 (ADR-0069).** Continue independently
+authorized Linux/Autoverse work. The separate Windows freeze remains active until
+explicitly lifted; no Windows implementation or tests are resumed.
+
+**Active user hold (2026-11-04, ADR-0069): all Windows-related work is frozen until
+the user explicitly lifts it.** Preserve current code/evidence. Skip Windows
+implementation, testing (including portable Windows policy/ABI checks), provisioning,
+packaging and acceptance activity. Continue independent Linux/Autoverse work.
+The hold does not remove requirements or complete any task; counts remain71/19/10.
+
+Current host-requirement amendment (2026-11-04, ADR-0063): the supplied engineering
+rules require native Linux and Windows installation, start/stop, browser operation,
+persistence, paths and process ownership. This takes precedence over historical
+ADR-0036 Linux-only scope statements below. Preserve all original IDs/dependencies
+and recorded component evidence. Windows remains unverified; Linux-only evidence
+does not close Windows or milestone acceptance. Provider admission stays separate.
+
+T002/T039 progress (2026-11-04, ADR-0067): a native Windows managed-file
+implementation candidate now acquires individual components through held directory
+handles and implements private creation, replacement/publication and checked
+deletion. Portable path/ABI checks and Linux regressions have separate evidence in
+`evidence/studio/M1-windows-managed-files-20261104/`. Windows execution is NOT_RUN;
+process/root ownership, recovery and complete installed/browser verification remain
+open. Counts remain71 completed/19 in_progress/10 blocked, zero accepted milestones.
+
+T002/T039 progress (2026-11-04, ADR-0068): workspace ownership now acquires the
+original root and lock through native directory handles, separates contention from
+unavailable primitives, and preserves existing lock bytes. Startup retains its
+prepared root and checks interrupted-restore markers after taking ownership;
+recovery passes existing anchors directly. Linux regressions and original
+Autoverse recorded browser checks are scoped in
+`evidence/studio/M1-native-root-ownership-20261104/`. Windows native execution,
+recovery inventory/SQLite and broader installed/process acceptance remain open.
+No task closes; counts71/19/10 and zero accepted milestones are unchanged.
+
+
 **Feature:** `001-industry-agnostic-studio`\
 **Status:** implementation in progress. Checked tasks have the component evidence recorded in traceability.json; milestone acceptance and unverified native/live lanes remain open.\
 **Inputs:** [specification](spec.md), [architecture plan](plan.md), [data model](data-model.md), [contracts](contracts/studio-api.md), [acceptance cases](acceptance.md), [roadmap](roadmap.md), [machine-readable traceability](traceability.json).
@@ -9,7 +45,7 @@
 - Read the repository engineering rules and constitution first. Follow these tasks in dependency order; task numbering is a convenient ordering, not an excuse to ignore dependencies.
 - `[P]` identifies work that can run in parallel only after its dependencies pass and when file ownership does not overlap. Tests establish behaviour and failure cases before the corresponding implementation. A path below is an intended implementation/evidence artifact, not a claim that it already exists.
 - Implement M0–M4; M5 is an explicitly excluded successor backlog. Do not expand scope to fill an unavailable backend capability with fake UI behaviour.
-- The product is a browser UI with a backend that installs and operates natively on both Linux and Windows. M0 records supported distro/edition/releases, architectures, browsers and runtime versions. M1 must pass both native core smoke lanes; WSL, a Windows browser pointed at Linux, containers or remote Linux do not substitute. Optional Spec Kit Bash helpers are development tooling and must not become an undeclared product dependency. Provider OS/driver support remains explicitly negotiated and may be narrower than Studio support.
+- The product is a browser UI with a native Linux backend. Record supported distribution/release, architecture, browsers and runtimes. M1 requires the recorded native Linux core smoke lane; an undeclared VM/container/remote layer cannot substitute. Windows is outside scope under ADR-0036. Optional Spec Kit Bash helpers are contributor tooling, not implicit product dependencies. Provider capabilities are admitted separately.
 - A task is complete only when its described work and appropriate verification are recorded. Check its task box and update its `status` to `completed` in `traceability.json` together; keep intermediate work `in_progress` with an unchecked box. Do not mark live/device work complete from fixture success.
 - Record missing dependencies with exact operation/provider/version, evidence, affected tasks and next technical action. T012, T034–T035, T064–T066 and T071/T080 have genuine external/environment prerequisites. Continue independent work rather than blocking the entire program. Milestone release claims still require their applicable gates.
 - The runtime adapter must use an admitted supported contract; neither the browser nor Studio handlers may bypass it through private Lite classes, arbitrary commands or weakened permits. Existing repositories remain read-only unless separately authorized for the exact change.
@@ -23,20 +59,20 @@ After M0 owned contracts pass, guided operation (T015–T033), visual authoring 
 
 ## M0 — Foundation and integration contracts
 
-- [ ] T001 [SETUP] Inspect and pin the actual platform/compat/blueprints revisions, API/profile surface, dependency identities, runtime limits and execution boundary; record missing supported-wrapper work without importing private classes. Record applicability and source dispositions for public SADS allocations XVE-SYS-0159–0178; absent normative text is an evidence gap, not permission to invent detailed matches or a blocker to user-derived requirements. Establish the native platform-support matrix: exact supported Linux distribution/release and Windows edition/release, architecture, browser and Python/Node versions. Separate Studio backend support from each provider/driver/runtime OS capability. Paths: `docs/implementation/baseline.md`, `docs/implementation/dependencies.md`, `docs/implementation/sads-dispositions.md`, `docs/implementation/platform-support.md`. Depends on: none. (FR-006; FR-007; NFR-002; NFR-009; NFR-010; NFR-003; NFR-012; AC-001)
-- [ ] T002 [P] [SETUP] Create the planned frontend/backend workspace and exact dependency locks; select supported versions from verified package sources and record the reference environment rather than inventing version pins. Make dependency resolution, build tooling and CI run on both native Linux and Windows; do not make Bash, WSL, a VM, Docker or a remote Linux machine an undeclared core dependency. Paths: `apps/studio-web/package.json`, `services/studio-api/pyproject.toml`, `package-lock.json`, `uv.lock`, `.github/workflows/ci.yml`. Depends on: T001. (NFR-001; NFR-003; NFR-010; NFR-009; AC-001; AC-032)
+- [x] T001 [SETUP] Inspect and pin the actual platform/compat/blueprints revisions, API/profile surface, dependency identities, runtime limits and execution boundary; record missing supported-wrapper work without importing private classes. Record applicability and source dispositions for public SADS allocations XVE-SYS-0159–0178; absent normative text is an evidence gap, not permission to invent detailed matches or a blocker to user-derived requirements. Establish the native platform-support matrix: exact supported Linux distribution/release, architecture, browser and Python/Node versions. Separate Studio backend support from each provider/driver/runtime OS capability. Paths: `docs/implementation/baseline.md`, `docs/implementation/dependencies.md`, `docs/implementation/sads-dispositions.md`, `docs/implementation/platform-support.md`. Depends on: none. (FR-006; FR-007; NFR-002; NFR-009; NFR-010; NFR-003; NFR-012; AC-001)
+- [ ] T002 [P] [SETUP] Create the planned frontend/backend workspace and exact dependency locks; select supported versions from verified package sources and record the reference environment rather than inventing version pins. Make dependency resolution, build tooling and CI run on the recorded native Linux host; do not make Bash, WSL, a VM, Docker or a remote Linux machine an undeclared core dependency. Paths: `apps/studio-web/package.json`, `services/studio-api/pyproject.toml`, `package-lock.json`, `uv.lock`, `.github/workflows/ci.yml`. Depends on: T001. (NFR-001; NFR-003; NFR-010; NFR-009; AC-001; AC-032)
 - [x] T003 [P] [SETUP] Specify failing contract tests for capability/version negotiation, unsupported operations, error envelopes and frontend/backend schema compatibility. Paths: `tests/contract/test_capabilities.py`, `tests/contract/test_api_versions.py`. Depends on: T001. (FR-006; FR-007; NFR-009; AC-001)
-- [ ] T004 [SETUP] Implement versioned API models, capability registry and generated frontend contracts; preserve ownership boundaries and reject incompatible providers before operations. Advertise host OS/architecture and provider-specific OS support separately; unsupported simulator/device providers remain unavailable without disabling the native Studio application. Paths: `services/studio-api/src/xverse_studio/api/`, `services/studio-api/src/xverse_studio/providers/`, `packages/contracts/`. Depends on: T002, T003. (FR-006; FR-007; NFR-009; FR-008; AC-001)
-- [ ] T005 [P] [SETUP] Build the minimal supported XDL corpus and CLI/library equivalence tests, including explicit dependencies, invalid inputs and semantic/source identity distinctions. Run authoritative validation/compilation fixtures through the selected native platform-library installation on both supported operating systems. Paths: `tests/contract/test_xdl_adapter.py`, `tests/fixtures/xdl/`. Depends on: T001. (FR-001; NFR-002; NFR-009; AC-002)
+- [x] T004 [SETUP] Implement versioned API models, capability registry and generated frontend contracts; preserve ownership boundaries and reject incompatible providers before operations. Advertise host OS/architecture and provider-specific OS support separately; unsupported simulator/device providers remain unavailable without disabling the native Studio application. Paths: `services/studio-api/src/xverse_studio/api/`, `services/studio-api/src/xverse_studio/providers/`, `packages/contracts/`. Depends on: T002, T003. (FR-006; FR-007; NFR-009; FR-008; AC-001)
+- [x] T005 [P] [SETUP] Build the minimal supported XDL corpus and CLI/library equivalence tests, including explicit dependencies, invalid inputs and semantic/source identity distinctions. Run authoritative validation/compilation fixtures through the selected native platform-library installation on the recorded native Linux host. Paths: `tests/contract/test_xdl_adapter.py`, `tests/fixtures/xdl/`. Depends on: T001. (FR-001; NFR-002; NFR-009; AC-002)
 - [x] T006 [SETUP] Implement the pinned platform validation/normalization/compilation adapter and source-location diagnostics without recreating XDL rules in the frontend. Paths: `services/studio-api/src/xverse_studio/xdl/`. Depends on: T002, T005. (FR-001; FR-007; NFR-002; AC-002)
-- [ ] T007 [P] [SETUP] Specify project revision, atomic persistence, stable references and backup-preserving migration tests using isolated project roots. Cover spaces/non-ASCII paths, drive/UNC paths, case collisions, reserved names, locks, replacement semantics and line endings; portable project identity must survive bidirectional Linux/Windows exchange. Paths: `tests/integration/test_project_store.py`, `tests/fixtures/projects/`. Depends on: T001. (FR-001; NFR-009; AC-002)
-- [ ] T008 [SETUP] Implement project metadata storage, XDL resource ownership and separate layout/binding sidecars, with atomic revision-checked writes and explicit migration versions. Use host-correct atomic/locking behaviour and a portable path representation for project data; preserve environment-specific paths only in the appropriate local binding. Paths: `services/studio-api/src/xverse_studio/projects/`, `services/studio-api/src/xverse_studio/storage/`. Depends on: T002, T006, T007. (FR-001; NFR-009; AC-002)
-- [ ] T009 [P] [SETUP] Add negative API/import tests for untrusted origins, unauthorized mutations, traversal, symlink escapes, unsafe archives, oversized input, secrets and script-like profile content. Exercise Windows drive/UNC/device-path and junction escapes, case collisions and reserved-name attacks as well as Linux path/symlink cases. Paths: `tests/contract/test_security_boundary.py`, `tests/fixtures/imports/`. Depends on: T001. (FR-007; NFR-003; NFR-004; AC-003; AC-032)
-- [ ] T010 [SETUP] Implement local binding/session/origin controls, bounded project-file access, inert import and redaction; only installed admitted provider operations can cross the execution boundary. Enforce these boundaries on both native platforms using OS-aware path APIs rather than POSIX-only assumptions. Paths: `services/studio-api/src/xverse_studio/security/`, `services/studio-api/src/xverse_studio/imports/`. Depends on: T004, T008, T009. (FR-007; NFR-003; NFR-004; AC-003; AC-032)
-- [ ] T011 [P] [SETUP] Create an owned executable reference provider plus separate fake-provider and recorded-evidence fixtures, with deterministic lifecycle failure points, clocks, capability versions and explicit scope labels. The executable reference must produce its own observations under native Linux and Windows ownership; replayed/mock data cannot substitute for executing that reference. Paths: `tests/fixtures/providers/`, `tests/fixtures/runs/`. Depends on: T004. (FR-006; FR-007; NFR-010; AC-001)
+- [x] T007 [P] [SETUP] Specify project revision, atomic persistence, stable references and backup-preserving migration tests using isolated project roots. Cover spaces/non-ASCII paths, drive/UNC paths, case collisions, reserved names, locks, replacement semantics and line endings; portable project identity must survive export/import between isolated native Linux workspaces. Paths: `tests/integration/test_project_store.py`, `tests/fixtures/projects/`, `tests/platform/test_metadata_migration.py`, `tests/platform/test_metadata_schema_wal.py`. Depends on: T001. (FR-001; NFR-009; AC-002)
+- [x] T008 [SETUP] Implement project metadata storage, XDL resource ownership and separate layout/binding sidecars, with atomic revision-checked writes and explicit migration versions. Use host-correct atomic/locking behaviour and a portable path representation for project data; preserve environment-specific paths only in the appropriate local binding. Paths: `services/studio-api/src/xverse_studio/projects/`, `services/studio-api/src/xverse_studio/storage/`. Depends on: T002, T006, T007. (FR-001; NFR-009; AC-002)
+- [x] T009 [P] [SETUP] Add negative API/import tests for untrusted origins, unauthorized mutations, traversal, symlink escapes, unsafe archives, oversized input, secrets and script-like profile content. Exercise Windows drive/UNC/device-path and junction escapes, case collisions and reserved-name attacks as well as Linux path/symlink cases. Paths: `tests/contract/test_security_boundary.py`, `tests/fixtures/imports/`. Depends on: T001. (FR-007; NFR-003; NFR-004; AC-003; AC-032)
+- [x] T010 [SETUP] Implement local binding/session/origin controls, bounded project-file access, inert import and redaction; only installed admitted provider operations can cross the execution boundary. Enforce these boundaries on the recorded native Linux host using anchored native path APIs and explicit ownership. Paths: `services/studio-api/src/xverse_studio/security/`, `services/studio-api/src/xverse_studio/projects/service.py`, `services/studio-api/src/xverse_studio/api/app.py`, `services/studio-api/src/xverse_studio/api/exchange.py`, `services/studio-api/src/xverse_studio/api/evidence_exchange.py`, `services/studio-api/src/xverse_studio/api/reruns.py`, `services/studio-api/src/xverse_studio/runs/service.py` (ADR-0046; original proposed import path retained in traceability). Depends on: T004, T008, T009. (FR-007; NFR-003; NFR-004; AC-003; AC-032)
+- [x] T011 [P] [SETUP] Create an owned executable reference provider plus separate fake-provider and recorded-evidence fixtures, with deterministic lifecycle failure points, clocks, capability versions and explicit scope labels. The executable reference must produce its own observations under native Linux ownership; replayed/mock data cannot substitute for executing that reference. Paths: `tests/fixtures/providers/`, `tests/fixtures/runs/`. Depends on: T004. (FR-006; FR-007; NFR-010; AC-001)
 - [ ] T012 [SETUP] Define and implement the supported Lite-wrapper binding only when its public contract/admission is established; otherwise record the exact blocked external dependency and keep the binding unavailable. For a wrapper that generates XDL internally, expose and compare the effective generated model/plan to the requested immutable inputs before admission; reject unsupported edits instead of claiming a fixed harness executed them. Paths: `services/studio-api/src/xverse_studio/integrations/lite/`, `docs/implementation/dependencies.md`. Depends on: T001, T004. (FR-006; FR-007; NFR-002; NFR-009; AC-001)
 - [x] T013 [P] [SETUP] Add architecture-boundary checks preventing core imports or industry branches on profile/provider/blueprint packages while allowing declared extension contracts. Paths: `tests/contract/test_architecture_boundaries.py`, `scripts/check_architecture.py`. Depends on: T002. (NFR-001; NFR-010; AC-001; AC-019; AC-020)
-- [ ] T014 [SETUP] Run M0 contract/security/project checks, record candidate/environment identities, and classify the real Lite binding as available or blocked; fixture completion must not imply T012/live completion. Paths: `evidence/studio/M0/`, `docs/implementation/dependencies.md`. Depends on: T004, T006, T008, T010, T011, T013. (FR-001; FR-006; FR-007; NFR-001; NFR-002; NFR-009; NFR-010; AC-001; AC-002; AC-003)
+- [x] T014 [SETUP] Run M0 contract/security/project checks, record candidate/environment identities, and classify the real Lite binding as available or blocked; fixture completion must not imply T012/live completion. Paths: `evidence/studio/M0/`, `docs/implementation/dependencies.md`. Depends on: T004, T006, T008, T010, T011, T013. (FR-001; FR-006; FR-007; NFR-001; NFR-002; NFR-009; NFR-010; AC-001; AC-002; AC-003)
 
 ## M1 — Guided operation / Studio 0.1
 
@@ -46,11 +82,11 @@ After M0 owned contracts pass, guided operation (T015–T033), visual authoring 
 - [x] T018 [P] [US2] Add admission tests for stale inputs/capabilities, missing artifacts, unknown limits, exceeded budgets, missing clock mappings and ownership conflicts. Paths: `tests/integration/test_preflight.py`. Depends on: T014. (FR-008; FR-009; FR-010; NFR-011; AC-005)
 - [x] T019 [US2] Implement digest-bound plan previews and immediate pre-Start re-admission of mutable target/capability/resource/authority facts. Require the adapter to confirm its effective configuration/plan matches the selected snapshot; unavailable input injection leaves unsupported authoring changes unexecutable. Paths: `services/studio-api/src/xverse_studio/preflight/`. Depends on: T018, T006, T004. (FR-008; FR-009; FR-010; AC-005)
 - [x] T020 [US2] Implement separate readiness dimensions, exact blocked elements, advertised limits and supported remediation without a misleading aggregate health badge. Paths: `apps/studio-web/src/features/preflight/`. Depends on: T019, T016. (FR-008; FR-009; FR-010; NFR-011; AC-005)
-- [ ] T021 [P] [US3] Add lifecycle, immutable-snapshot, idempotency, optional-control, partial-start, cancellation and backend-restart conformance tests against the owned provider. Run owned-process lifecycle and service-restart cases on native Linux and Windows; process ownership and termination must not assume POSIX signals or process groups. Paths: `tests/contract/test_runtime_lifecycle.py`, `tests/integration/test_run_recovery.py`. Depends on: T014. (FR-011; FR-012; FR-013; FR-014; FR-015; FR-016; NFR-005; AC-006; AC-007; AC-008; AC-009; AC-027)
+- [x] T021 [P] [US3] Add lifecycle, immutable-snapshot, idempotency, optional-control, partial-start, cancellation and backend-restart conformance tests against the owned provider. Run owned-process lifecycle and service-restart cases on native Linux; process ownership and termination must use original verified native Linux handles/identities. Paths: `tests/contract/test_runtime_lifecycle.py`, `tests/platform/test_native_recovery.py`, `tests/live/autoverse_lifecycle_conformance.py` (ADR-0048; original proposed paths retained in traceability). Depends on: T014. (FR-011; FR-012; FR-013; FR-014; FR-015; FR-016; NFR-005; AC-006; AC-007; AC-008; AC-009; AC-027)
 - [x] T022 [US3] Implement persistent immutable run snapshots, scoped request fingerprints and durable idempotent dispatch through admitted provider bindings. Bind dispatch to the adapter-confirmed effective input/plan identity, not merely the requested GUI document. Paths: `services/studio-api/src/xverse_studio/runs/`, `services/studio-api/src/xverse_studio/commands/`. Depends on: T021, T019. (FR-011; FR-012; FR-015; AC-006; AC-008; AC-027)
-- [ ] T023 [US3] Implement restart reconciliation and ownership-verified cleanup; keep uncertain ownership and cleanup outcome separate from run termination and never blindly respawn. Reconcile platform-specific owned process handles/identities on Windows and Linux, including PID reuse and lost handles; uncertain ownership stays blocked instead of inferring a process match. Paths: `services/studio-api/src/xverse_studio/runs/reconcile.py`, `services/studio-api/src/xverse_studio/runs/cleanup.py`. Depends on: T022. (FR-013; FR-014; NFR-005; AC-007; AC-008; AC-009)
+- [x] T023 [US3] Implement restart reconciliation and ownership-verified cleanup; keep uncertain ownership and cleanup outcome separate from run termination and never blindly respawn. Reconcile native Linux owned process handles/identities, including PID reuse and lost handles; uncertain ownership stays blocked instead of inferring a process match. Paths: `services/studio-api/src/xverse_studio/runs/service.py`, `services/studio-api/src/xverse_studio/providers/worker.py`, `services/studio-api/src/xverse_studio/host/launcher.py` (ADR-0037; original planned paths retained in traceability). Depends on: T022. (FR-013; FR-014; NFR-005; AC-007; AC-008; AC-009)
 - [x] T024 [US3] Enforce optional-operation capability/authority checks in the API and record permitted live mutations with original/new value and outcome provenance. Paths: `services/studio-api/src/xverse_studio/runs/controls.py`. Depends on: T022. (FR-016; AC-018; AC-027)
-- [ ] T025 [P] [US3] Add duplicate-Start, two-tab retry, UI-disconnect, event-order, cursor-expiry and resynchronization tests; test changed-payload idempotency conflicts. Verify command.failed events, command acceptance versus execution failure, and browser reconnection on both supported native backend/browser combinations. Paths: `tests/e2e/run-reconnect.spec.ts`, `tests/contract/test_run_events.py`. Depends on: T021. (FR-012; FR-013; FR-021; AC-008; AC-010)
+- [x] T025 [P] [US3] Add duplicate-Start, two-tab retry, UI-disconnect, event-order, cursor-expiry and resynchronization tests; test changed-payload idempotency conflicts. Verify command.failed events, command acceptance versus execution failure, and browser reconnection on the supported native Linux backend/browser matrix. Paths: `tests/e2e/run-reconnect.spec.ts`, `tests/contract/test_run_events.py`. Depends on: T021. (FR-012; FR-013; FR-021; AC-008; AC-010)
 - [x] T026 [US3] Implement resumable cursor events, explicit gap/resync responses and session reconnection independent of backend run ownership. Paths: `services/studio-api/src/xverse_studio/events/`, `apps/studio-web/src/features/runs/session.ts`. Depends on: T022, T023, T025. (FR-013; FR-021; AC-008; AC-010)
 - [x] T027 [US3] Implement run-plan/start/control views with startup, stop, cleanup, evidence and optional-operation states, clearly identifying current immutable inputs. Paths: `apps/studio-web/src/features/runs/`. Depends on: T020, T024, T026. (FR-011; FR-014; FR-015; FR-016; FR-020; AC-006; AC-007; AC-027)
 - [x] T028 [P] [US4] Add verified-prefix/read-only evidence fixtures with gaps, redaction restrictions, differing clocks, measured zero versus missing data and a slow UI consumer. Paths: `tests/integration/test_evidence_projection.py`, `tests/fixtures/evidence/`. Depends on: T014. (FR-017; FR-018; FR-020; FR-021; FR-022; NFR-008; AC-010; AC-011)
@@ -59,13 +95,13 @@ After M0 owned contracts pass, guided operation (T015–T033), visual authoring 
 - [x] T031 [P] [US4] Specify evidence-linked explanation tests for every required diagnostic class, facts versus hypotheses, no-traffic ambiguity and liveness-only health. Paths: `tests/contract/test_diagnostics.py`, `tests/e2e/diagnostics.spec.ts`. Depends on: T028. (FR-019; FR-020; NFR-011; AC-005; AC-007; AC-011)
 - [x] T032 [US4] Implement structured diagnostic codes, affected references, evidence sources and supported next actions; root causes remain unknown unless evidenced. Paths: `services/studio-api/src/xverse_studio/diagnostics/`, `apps/studio-web/src/features/diagnostics/`. Depends on: T031, T029. (FR-019; FR-020; NFR-011; AC-005; AC-007; AC-011)
 - [ ] T033 [SETUP] Run the owned-fixture guided vertical slice and lifecycle fault matrix; keep fixture results explicitly separate from the live integration lane. Paths: `evidence/studio/M1-fixture/`. Depends on: T016, T017, T020, T027, T030, T032. (FR-011; FR-012; FR-013; FR-014; FR-015; FR-016; FR-017; FR-018; FR-019; FR-020; FR-021; FR-022; NFR-005; NFR-011; AC-005; AC-006; AC-007; AC-008; AC-009; AC-010; AC-011; AC-027)
-- [ ] T034 [US3] Prepare actual installed-wrapper conformance and permitted nominal/failure scenarios using pinned environment inputs; record blocked state if T012 or the runtime environment is unavailable. Include a fixed-wrapper negative that ignores a requested edit and must be rejected, plus a supported edit whose actual generated XDL/plan equals the requested snapshot. Treat the historical run-live.sh candidate as Linux-only unless separately verified otherwise. On native Windows verify explicit unavailable-provider responses; never substitute WSL or report that rejection test as Windows simulator execution. Paths: `tests/integration/test_lite_live_adapter.py`, `docs/implementation/live-lane.md`. Depends on: T012, T021, T033. (FR-011; FR-014; FR-022; AC-006; AC-007)
-- [ ] T035 [US3] Execute only the admitted Lite live scenarios and retain exact provider/input/evidence identities; do not count fixture or dry-run output as live evidence. Record the actual host OS for every live provider and test a native Windows live lane only when that provider has separate compatible admission; core Windows support is established by its owned reference-runtime lane. Paths: `evidence/studio/M1-live/`. Depends on: T034. (FR-008; FR-009; FR-010; FR-011; FR-012; FR-013; FR-014; FR-020; FR-022; NFR-010; AC-005; AC-006; AC-007; AC-008)
+- [ ] T034 [US3] Prepare actual installed-wrapper conformance and permitted nominal/failure scenarios using pinned environment inputs; record blocked state if T012 or the runtime environment is unavailable. Include a fixed-wrapper negative that ignores a requested edit and must be rejected, plus a supported edit whose actual generated XDL/plan equals the requested snapshot. Treat the historical run-live.sh candidate as Linux-only unless separately verified otherwise. Verify explicit unavailable-provider responses on the selected Linux host; rejection tests never count as simulator execution. Paths: `tests/integration/test_lite_live_adapter.py`, `docs/implementation/live-lane.md`. Depends on: T012, T021, T033. (FR-011; FR-014; FR-022; AC-006; AC-007)
+- [ ] T035 [US3] Execute only the admitted Lite live scenarios and retain exact provider/input/evidence identities; do not count fixture or dry-run output as live evidence. Record the actual host OS for every live provider and test only native Linux live lanes with separate compatible admission. Paths: `evidence/studio/M1-live/`. Depends on: T034. (FR-008; FR-009; FR-010; FR-011; FR-012; FR-013; FR-014; FR-020; FR-022; NFR-010; AC-005; AC-006; AC-007; AC-008)
 - [x] T036 [P] [US1] Write prepared-example setup/operation/recovery documentation and the scripted first-time-user study with explicit prerequisites, prompts and assistance accounting. Paths: `docs/user/getting-started.md`, `docs/user/troubleshooting.md`, `docs/user/recovery.md`. Depends on: T016, T017, T027, T032. (FR-002; FR-005; NFR-012; AC-004; AC-012; AC-032)
-- [ ] T037 [US1] Run SC-001 with five first-time users on the prepared environment and retain anonymized timing/completion/assistance records; address failures and rerun affected checks. Record each participant's native platform; the five-user usability cohort is distinct from the mandatory automated Linux/Windows platform smoke matrix. Paths: `evidence/studio/M1-usability/`. Depends on: T035, T036. (FR-002; FR-005; NFR-012; AC-012)
-- [ ] T038 [P] [SETUP] Verify keyboard/focus/status alternatives at 1024×768 and 1440×900 and measure the 50,000-event/200-row workload over the specified repetitions. Execute the supported browser/accessibility and event-query matrix on both native Linux and Windows, retaining each platform's results independently. Paths: `tests/e2e/accessibility.spec.ts`, `tests/performance/evidence-query.spec.ts`, `evidence/studio/M1-operability/`. Depends on: T030, T032. (NFR-006; NFR-008; NFR-011; NFR-003; AC-010; AC-011; AC-031)
-- [ ] T039 [P] [SETUP] Add native launcher/install/start/stop/restart tests first, then package the web UI and local backend for Linux and Windows with a cross-platform launcher and documented offline, backup, migration and retention procedures. Support foreground or launcher-managed background operation without requiring WSL, a VM, Docker or a remote Linux host. OS service-manager registration/autostart is optional, explicit and separately tested if offered. Execute AC-032 natively on both platforms and report provider-specific limits separately. Paths: `docs/user/installation.md`, `docs/user/retention.md`, `scripts/package_studio.py`, `services/studio-api/src/xverse_studio/launcher.py`, `tests/integration/test_native_launcher.py`. Depends on: T010, T023, T036. (NFR-003; NFR-004; NFR-009; NFR-012; AC-003; AC-009; AC-032)
-- [ ] T040 [SETUP] Review M1 against its requirements and actual fixture/live/usability evidence; record gaps and accurate release scope instead of marking unavailable lanes passed. Require SC-008 native platform smoke evidence for both Linux and Windows; a Windows browser pointed at Linux, WSL or a fixture-only provider claim is not evidence of a native Windows backend install. Paths: `evidence/studio/M1-review/`. Depends on: T033, T035, T037, T038, T039. (NFR-010; NFR-012; AC-004; AC-005; AC-006; AC-007; AC-008; AC-009; AC-010; AC-011; AC-012; AC-027; AC-031; AC-032)
+- [ ] T037 [US1] Run SC-001 with five first-time users on the prepared environment and retain anonymized timing/completion/assistance records; address failures and rerun affected checks. Record each participant's native platform; the five-user usability cohort is distinct from the mandatory automated native Linux smoke matrix. Paths: `evidence/studio/M1-usability/`. Depends on: T035, T036. (FR-002; FR-005; NFR-012; AC-012)
+- [ ] T038 [P] [SETUP] Verify keyboard/focus/status alternatives at 1024×768 and 1440×900 and measure the 50,000-event/200-row workload over the specified repetitions. Execute the supported browser/accessibility and event-query matrix on the recorded native Linux host, retaining each platform's results independently. Paths: `tests/e2e/accessibility.spec.ts`, `tests/performance/evidence-query.spec.ts`, `evidence/studio/M1-operability/`. Depends on: T030, T032. (NFR-006; NFR-008; NFR-011; NFR-003; AC-010; AC-011; AC-031)
+- [ ] T039 [P] [SETUP] Add native launcher/install/start/stop/restart tests first, then package the web UI and local backend for Linux with a native launcher and documented offline, backup, migration and retention procedures. Support foreground or launcher-managed background operation without requiring WSL, a VM, Docker or a remote Linux host. OS service-manager registration/autostart is optional, explicit and separately tested if offered. Execute AC-032 natively on Linux and report provider-specific limits separately. Paths: `docs/user/installation.md`, `docs/user/retention.md`, `scripts/package_studio.py`, `services/studio-api/src/xverse_studio/launcher.py`, `tests/integration/test_native_launcher.py`. Depends on: T010, T023, T036. (NFR-003; NFR-004; NFR-009; NFR-012; AC-003; AC-009; AC-032)
+- [ ] T040 [SETUP] Review M1 against its requirements and actual fixture/live/usability evidence; record gaps and accurate release scope instead of marking unavailable lanes passed. Require SC-008 native Linux platform smoke evidence; virtualized or fixture-only provider results cannot replace required installed-core acceptance. Paths: `evidence/studio/M1-review/`. Depends on: T033, T035, T037, T038, T039. (NFR-010; NFR-012; AC-004; AC-005; AC-006; AC-007; AC-008; AC-009; AC-010; AC-011; AC-012; AC-027; AC-031; AC-032)
 
 ## M2 — Visual composition / Studio 0.2
 
@@ -76,7 +112,7 @@ After M0 owned contracts pass, guided operation (T015–T033), visual authoring 
 - [x] T045 [P] [US5] Add external-write races, interrupted saves, undo/redo reference integrity and simultaneous draft/run inspection cases. Paths: `tests/integration/test_edit_conflicts.py`, `tests/e2e/draft-run-isolation.spec.ts`. Depends on: T041. (FR-026; FR-028; NFR-009; AC-014)
 - [x] T046 [US5] Implement bounded autosave/recovery, undo/redo transactions and revision conflict resolution with recoverable source backups. Paths: `services/studio-api/src/xverse_studio/projects/revisions.py`, `apps/studio-web/src/features/model/history.ts`. Depends on: T042, T045. (FR-026; NFR-009; AC-014)
 - [x] T047 [US5] Show the editable draft revision and immutable selected run snapshot distinctly, including divergence badges and evidence navigation to snapshot identities. Paths: `apps/studio-web/src/features/model/run-overlay.tsx`. Depends on: T027, T044, T046. (FR-028; FR-015; AC-014; AC-027)
-- [ ] T048 [US5] Execute round-trip/layout/conflict scenarios against the pinned CLI/library and inspect resulting source/digest differences, including failed-edit recovery. Execute bidirectional Linux-to-Windows and Windows-to-Linux project exchange with spaces, non-ASCII names, line-ending changes and host-specific bindings, preserving executable semantic identity. Paths: `evidence/studio/M2-roundtrip/`. Depends on: T043, T044, T046, T047. (FR-023; FR-024; FR-025; FR-026; FR-027; FR-028; NFR-002; NFR-009; AC-013; AC-014)
+- [x] T048 [US5] Execute round-trip/layout/conflict scenarios against the pinned CLI/library and inspect resulting source/digest differences, including failed-edit recovery. Execute project exchange between isolated native Linux workspaces with spaces, non-ASCII names, line-ending changes and host-specific bindings, preserving executable semantic identity. Paths: `evidence/studio/M2-roundtrip/`. Depends on: T043, T044, T046, T047. (FR-023; FR-024; FR-025; FR-026; FR-027; FR-028; NFR-002; NFR-009; AC-013; AC-014)
 - [x] T049 [P] [US6] Specify catalog/wizard contract tests for versions, role-realization-placement independence, definition/instance identity, inert artifacts and untrusted form metadata. Paths: `tests/contract/test_catalog.py`, `tests/fixtures/catalog/`. Depends on: T014. (FR-029; FR-030; FR-031; FR-032; FR-033; NFR-004; AC-015)
 - [x] T050 [US6] Implement local catalog admission/filtering with immutable artifact references, schema/provenance/maturity records and explicit unavailable versions. Expose admitted catalog discovery through the specified API so the UI and external contract tests consume the same versioned entries. Paths: `services/studio-api/src/xverse_studio/catalog/`. Depends on: T049, T004, T008. (FR-029; FR-031; FR-033; AC-015)
 - [x] T051 [US6] Build Add element and instance wizards for generic roles/devices/model references, separate realization/placement and schema-backed configuration without hard-coded ECU core entities. Paths: `apps/studio-web/src/features/catalog/`, `apps/studio-web/src/features/elements/`. Depends on: T050, T043. (FR-030; FR-032; FR-033; AC-015)
@@ -95,14 +131,14 @@ After M0 owned contracts pass, guided operation (T015–T033), visual authoring 
 - [ ] T064 [US9] Nominate exact automotive and independent process-control blueprint/provider artifacts; prepare a minimal reference process model and contract fixtures, and record any missing companion capability as external work before real admission. Paths: `docs/implementation/blueprint-admission.md`, `tests/fixtures/blueprints/process-control/`. Depends on: T001, T004, T061. (FR-046; FR-047; NFR-001; AC-020)
 - [ ] T065 [US9] Integrate the admitted example bundles and their declared observations/fidelity into the catalog; fixtures may demonstrate only their explicit scope and cannot masquerade as unavailable live providers. Paths: `tests/fixtures/blueprints/automotive/`, `tests/fixtures/blueprints/process-control/`, `apps/studio-web/src/features/projects/examples.ts`. Depends on: T064, T059, T062. (FR-046; FR-047; AC-020)
 - [ ] T066 [US9] Execute author/validate/deploy/run/inspect for both independent blueprints using their admitted implementations, recording provider scope and proving the core needs no domain-specific branch. Paths: `tests/e2e/cross-industry.spec.ts`, `evidence/studio/M2-domains/`. Depends on: T065, T035, T048, T052, T056. (FR-046; FR-047; NFR-001; AC-020)
-- [ ] T067 [P] [SETUP] Measure the 200-element/400-connection workload and retained evidence-query target over 30 repetitions after one warm-up; verify keyboard alternatives and the required viewports. Run the declared reference workloads and keyboard/browser checks on both supported native platform environments; retain per-OS measurements rather than averaging platforms together. Paths: `tests/performance/model-canvas.spec.ts`, `tests/e2e/accessibility.spec.ts`, `evidence/studio/M2-operability/`. Depends on: T043, T044, T059, T062. (FR-027; NFR-006; NFR-007; NFR-008; NFR-011; NFR-003; NFR-009; AC-030; AC-031)
-- [ ] T068 [SETUP] Run combined authoring/deployment/connection regression and direct API negatives, including unsupported physical coupling and version migration without semantic loss. Paths: `evidence/studio/M2-integration/`. Depends on: T048, T052, T056, T059, T063. (FR-034; FR-035; FR-036; FR-037; FR-038; FR-039; FR-040; FR-041; FR-042; NFR-002; NFR-009; AC-013; AC-014; AC-015; AC-016; AC-017; AC-018; AC-019)
+- [x] T067 [P] [SETUP] Measure the 200-element/400-connection workload and retained evidence-query target over 30 repetitions after one warm-up; verify keyboard alternatives and the required viewports. Run the declared reference workloads and keyboard/browser checks on the recorded native Linux reference environment; retain each workload measurement independently. Paths: `tests/performance/model-canvas.spec.ts`, `tests/e2e/accessibility.spec.ts`, `evidence/studio/M2-operability/`. Depends on: T043, T044, T059, T062. (FR-027; NFR-006; NFR-007; NFR-008; NFR-011; NFR-003; NFR-009; AC-030; AC-031)
+- [x] T068 [SETUP] Run combined authoring/deployment/connection regression and direct API negatives, including unsupported physical coupling and version migration without semantic loss. Paths: `evidence/studio/M2-integration/`. Depends on: T048, T052, T056, T059, T063. (FR-034; FR-035; FR-036; FR-037; FR-038; FR-039; FR-040; FR-041; FR-042; NFR-002; NFR-009; AC-013; AC-014; AC-015; AC-016; AC-017; AC-018; AC-019)
 - [ ] T069 [SETUP] Review M2 and retained M1 evidence, record measured SC-002/SC-004/SC-008 and publish only the demonstrated profile/provider compatibility envelope. Paths: `evidence/studio/M2-review/`. Depends on: T040, T066, T067, T068. (NFR-001; NFR-010; AC-013; AC-014; AC-015; AC-016; AC-017; AC-018; AC-019; AC-020; AC-030; AC-031)
 
 ## M3 — Hybrid laboratory / Studio 0.3
 
 - [x] T070 [P] [US10] Add physical-provider fixtures for identity/metadata, unresolved assets, exclusivity, leases, observe-only access, denied stimulation, disconnect and unknown cleanup. Paths: `tests/contract/test_physical_provider.py`, `tests/fixtures/providers/physical/`. Depends on: T063. (FR-048; FR-049; FR-050; FR-051; AC-021; AC-022; AC-023)
-- [ ] T071 [US10] Nominate one actual device/provider, exact identities, permitted nonhazardous test actions, reservation/clock/stop contract and required external capability work; record unavailable inputs as blockers. Record the provider's supported native OS/architecture and driver requirements; a provider verified only on Linux remains explicitly unavailable on Windows. Paths: `docs/implementation/physical-provider-admission.md`. Depends on: T001, T070. (FR-048; FR-050; FR-052; AC-021; AC-024)
+- [ ] T071 [US10] Nominate one actual device/provider, exact identities, permitted nonhazardous test actions, reservation/clock/stop contract and required external capability work; record unavailable inputs as blockers. Record the provider's supported native OS/architecture and driver requirements; unsupported host/provider combinations remain explicit and do not disable core authoring. Paths: `docs/implementation/physical-provider-admission.md`. Depends on: T001, T070. (FR-048; FR-050; FR-052; AC-021; AC-024)
 - [x] T072 [US10] Implement lab inventory and logical-device-to-asset binding with explicit identity, metadata availability and active-operation readiness checks. Paths: `services/studio-api/src/xverse_studio/lab/assets.py`, `services/studio-api/src/xverse_studio/lab/bindings.py`. Depends on: T070, T058, T061. (FR-048; AC-021)
 - [ ] T073 [P] [US10] Exercise concurrent claims, lease renewal/expiry, stale handles, interruption and repeated release; verify API-level observe/stimulate/destructive-action distinctions. Paths: `tests/integration/test_lab_reservations.py`. Depends on: T070. (FR-049; FR-050; NFR-005; AC-022; AC-023)
 - [ ] T074 [US10] Implement provider-backed reservations/reconciliation and action authority checks; expired or uncertain ownership cannot enable active commands. Paths: `services/studio-api/src/xverse_studio/lab/reservations.py`, `services/studio-api/src/xverse_studio/lab/authority.py`. Depends on: T073, T072, T023. (FR-049; FR-050; AC-022; AC-023)
@@ -111,30 +147,30 @@ After M0 owned contracts pass, guided operation (T015–T033), visual authoring 
 - [ ] T077 [US10] Implement provider-declared disconnect/recovery/stop integration and expose physical-state uncertainty and original timestamp/synchronization evidence. Paths: `services/studio-api/src/xverse_studio/lab/recovery.py`, `services/studio-api/src/xverse_studio/lab/time_quality.py`. Depends on: T076, T029, T074. (FR-051; AC-023; AC-024)
 - [ ] T078 [US10] Show compatible substitution, unchanged logical topology, changed time/control/fidelity capabilities and uncertain physical/cleanup outcomes. Paths: `apps/studio-web/src/features/lab/hybrid-inspector.tsx`, `apps/studio-web/src/features/results/`. Depends on: T075, T077, T030. (FR-051; FR-052; FR-040; AC-023; AC-024)
 - [ ] T079 [US10] Run physical contract and failure-path fixtures, label results as fixtures and confirm that absent device access cannot pass the actual hardware case. Paths: `evidence/studio/M3-fixture/`. Depends on: T075, T077, T078. (FR-048; FR-049; FR-050; FR-051; NFR-005; AC-021; AC-022; AC-023; AC-024)
-- [ ] T080 [US10] Execute the admitted physical inventory/reservation/substitution/loss cases on the identified device, retaining permission scope, clocks, actions and actual shutdown outcomes. Bind physical evidence to the actual supported host OS and driver. Missing Windows hardware-provider support must not be advertised as universal device support, nor treated as failure of the separately verified native Studio core. Paths: `evidence/studio/M3-physical/`. Depends on: T071, T079. (FR-048; FR-049; FR-050; FR-051; FR-052; AC-021; AC-022; AC-023; AC-024)
+- [ ] T080 [US10] Execute the admitted physical inventory/reservation/substitution/loss cases on the identified device, retaining permission scope, clocks, actions and actual shutdown outcomes. Bind physical evidence to the actual supported host OS and driver. Unsupported hardware/provider combinations must not be advertised as universal device support or confused with native Linux core acceptance. Paths: `evidence/studio/M3-physical/`. Depends on: T071, T079. (FR-048; FR-049; FR-050; FR-051; FR-052; AC-021; AC-022; AC-023; AC-024)
 - [ ] T081 [SETUP] Document the demonstrated physical provider and limits, review SC-005 and retain explicit gaps; do not release a hardware-support claim from fixture-only results. Paths: `docs/user/hybrid-lab.md`, `evidence/studio/M3-review/`. Depends on: T069, T080. (FR-052; NFR-010; NFR-012; AC-021; AC-022; AC-023; AC-024)
 
 ## M4 — Experiment management / Studio 1.0
 
-- [ ] T082 [P] [US11] Specify scenario/observer/fault tests for target references, typed time/stimuli, bounds, conflicting schedules, unsupported operations and intended versus observed effects. Paths: `tests/contract/test_scenarios.py`, `tests/fixtures/scenarios/`. Depends on: T068. (FR-053; FR-054; FR-055; FR-057; AC-025)
-- [ ] T083 [US11] Implement scenario authoring/compilation using admitted XDL/profile semantics and provider checks for stimuli, observation cost and activation/recovery schedules. Paths: `services/studio-api/src/xverse_studio/experiments/`. Depends on: T082, T042, T019. (FR-053; FR-054; FR-055; AC-025)
-- [ ] T084 [US11] Build scenario/stimulus/fault/observer forms and timeline with explicit clock selection, intent/observation markers and unavailable-capability explanations. Paths: `apps/studio-web/src/features/experiments/`. Depends on: T083, T044, T030. (FR-053; FR-054; FR-055; FR-057; AC-025)
+- [x] T082 [P] [US11] Specify scenario/observer/fault tests for target references, typed time/stimuli, bounds, conflicting schedules, unsupported operations and intended versus observed effects. Paths: `tests/contract/test_scenarios.py`, `tests/fixtures/scenarios/`. Depends on: T068. (FR-053; FR-054; FR-055; FR-057; AC-025)
+- [x] T083 [US11] Implement scenario authoring/compilation using admitted XDL/profile semantics and provider checks for stimuli, observation cost and activation/recovery schedules. Paths: `services/studio-api/src/xverse_studio/experiments/`. Depends on: T082, T042, T019. (FR-053; FR-054; FR-055; AC-025)
+- [x] T084 [US11] Build scenario/stimulus/fault/observer forms and timeline with explicit clock selection, intent/observation markers and unavailable-capability explanations. Paths: `apps/studio-web/src/features/experiments/`. Depends on: T083, T044, T030. (FR-053; FR-054; FR-055; FR-057; AC-025)
 - [x] T085 [P] [US11] Refine the existing contracts/experiment-evaluation.md bounded typed/temporal JSON-AST contract into implementation schemas and detailed design, preserving its versioned operators, half-open run-relative windows, full-data coverage, resource caps, units/time rules and pass/fail/indeterminate outcomes. Record a versioned contract decision before any necessary semantic change; define the admitted XDL/profile mapping without inventing a competing language. Paths: `docs/architecture/assertion-language.md`, `packages/contracts/assertions/`. Depends on: T082. (FR-056; NFR-004; AC-026)
 - [x] T086 [US11] Add evaluator examples and adversarial negatives for missing/gapped/stale inputs, clock incompatibility, unit errors, unknown operators, nested limits and attempted arbitrary execution. Paths: `tests/contract/test_assertions.py`, `tests/fixtures/assertions/`. Depends on: T085. (FR-056; NFR-004; AC-026)
 - [x] T087 [US11] Implement or integrate the compatible bounded evaluator and explicit expression-to-contract mapping; preserve opaque unsupported expressions unevaluated and never call eval or execute arbitrary code. Implement the contract's evaluation create/result operations with separate evaluation-execution status and assertion verdict. Paths: `services/studio-api/src/xverse_studio/assertions/`. Depends on: T086, T083. (FR-056; AC-026)
-- [ ] T088 [US11] Display assertion definitions/results with input provenance, clock assumptions, indeterminate reasons and correlated scenario/fault markers. Paths: `apps/studio-web/src/features/experiments/assertions.tsx`, `apps/studio-web/src/features/results/`. Depends on: T087, T084. (FR-056; FR-057; AC-025; AC-026)
-- [ ] T089 [P] [US12] Specify bounded matrix/cardinality, per-run snapshots, reservations/concurrency, retry deduplication, cancellation and crash/reconciliation cases. Paths: `tests/integration/test_campaigns.py`. Depends on: T023, T027. (FR-058; AC-028)
-- [ ] T090 [US12] Implement finite campaign preview/scheduling/history with explicit budgets, immutable child identities and pending-only recovery under current admission limits. Paths: `services/studio-api/src/xverse_studio/campaigns/`, `apps/studio-web/src/features/campaigns/`. Depends on: T089, T083, T022, T023. (FR-058; AC-028)
-- [ ] T091 [US12] Add incompatible-quantity, gap, clock and replay/rerun regression cases first, then implement baseline comparison with configuration/clock/quantity compatibility and distinguish recorded observation playback from freshly admitted rerun. Paths: `tests/integration/test_comparison.py`, `services/studio-api/src/xverse_studio/comparison/`, `apps/studio-web/src/features/comparison/`. Depends on: T030, T059, T088. (FR-059; FR-060; AC-029)
+- [x] T088 [US11] Display assertion definitions/results with input provenance, clock assumptions, indeterminate reasons and correlated scenario/fault markers. Paths: `apps/studio-web/src/features/experiments/assertions.tsx`, `apps/studio-web/src/features/results/`. Depends on: T087, T084. (FR-056; FR-057; AC-025; AC-026)
+- [x] T089 [P] [US12] Specify bounded matrix/cardinality, per-run snapshots, reservations/concurrency, retry deduplication, cancellation and crash/reconciliation cases. Paths: `tests/integration/test_campaigns.py`. Depends on: T023, T027. (FR-058; AC-028)
+- [x] T090 [US12] Implement finite campaign preview/scheduling/history with explicit budgets, immutable child identities and pending-only recovery under current admission limits. Paths: `services/studio-api/src/xverse_studio/campaigns/`, `apps/studio-web/src/features/campaigns/`. Depends on: T089, T083, T022, T023. (FR-058; AC-028)
+- [x] T091 [US12] Add incompatible-quantity, gap, clock and replay/rerun regression cases first, then implement baseline comparison with configuration/clock/quantity compatibility and distinguish recorded observation playback from freshly admitted rerun. Paths: `tests/integration/test_comparison.py`, `services/studio-api/src/xverse_studio/comparison/`, `apps/studio-web/src/features/comparison/`. Depends on: T030, T059, T088. (FR-059; FR-060; AC-029)
 - [x] T092 [P] [US12] Add export/import integrity, missing/restricted dependency, malicious archive, credentials, revisioned trace links, annotation separation and dependency-aware retention tests. Paths: `tests/integration/test_exchange_and_retention.py`, `tests/fixtures/bundles/`. Depends on: T068. (FR-061; FR-062; FR-063; NFR-004; AC-029; AC-032)
-- [ ] T093 [US12] Implement sanitized manifests and project/evidence/report exchange with exact identities, unavailable references and integrity status; imports remain inert and local by explicit selection. Test portable package import/export in both native directions and refuse incompatible host-local bindings without rewriting portable model identity. Paths: `services/studio-api/src/xverse_studio/exchange/`, `apps/studio-web/src/features/exchange/`. Depends on: T092, T008, T029. (FR-061; NFR-004; NFR-009; AC-029)
+- [x] T093 [US12] Implement sanitized manifests and project/evidence/report exchange with exact identities, unavailable references and integrity status; imports remain inert and local by explicit selection. Test portable package import/export between isolated native Linux workspaces and refuse incompatible host-local bindings without rewriting portable model identity. Paths: `services/studio-api/src/xverse_studio/exchange/`, `apps/studio-web/src/features/exchange/`. Depends on: T092, T008, T029. (FR-061; NFR-004; NFR-009; AC-029)
 - [x] T094 [US12] Implement revisioned external requirement/test references, separate annotations/derived reports and explicit dependency-aware retention/deletion without rewriting historical evidence. Enforce revision-checked annotation updates and the contract's retention dry-run/apply sequence, rechecking dependencies before a destructive retention action. Paths: `services/studio-api/src/xverse_studio/annotations/`, `services/studio-api/src/xverse_studio/retention/`, `apps/studio-web/src/features/results/`. Depends on: T092, T029, T091. (FR-062; FR-063; AC-029)
-- [ ] T095 [SETUP] Run positive/negative assertion and supported fault cases, bounded campaign recovery, baseline comparison and clean-environment exchange; record actual provider scope and SC-006/SC-007. Run owned experiment/campaign/exchange lanes on native Linux and Windows; record live-provider lanes separately by actual OS support. Paths: `tests/e2e/experiment-campaign.spec.ts`, `evidence/studio/M4-experiments/`. Depends on: T088, T090, T091, T093, T094, T035. (FR-053; FR-054; FR-055; FR-056; FR-057; FR-058; FR-059; FR-060; FR-061; FR-062; FR-063; NFR-004; NFR-003; NFR-009; AC-025; AC-026; AC-027; AC-028; AC-029)
-- [ ] T096 [P] [SETUP] Repeat declared canvas/history/event workloads with campaign/analysis features enabled, preserving bounded queues and meaningful control responsiveness evidence. Retain separate native Linux and Windows reference measurements and verify that queue/control behaviour is independent of POSIX-specific process assumptions. Paths: `tests/performance/`, `evidence/studio/M4-performance/`. Depends on: T090, T091, T093, T094. (NFR-007; NFR-008; NFR-011; NFR-003; AC-010; AC-011; AC-030)
-- [ ] T097 [P] [SETUP] Verify all added authoring/lab/campaign/export flows with keyboard, focus, labelled diagnostics, status alternatives and both required desktop viewports. Use the declared supported browser matrix on both native Linux and Windows backends. Paths: `tests/e2e/accessibility.spec.ts`, `evidence/studio/M4-accessibility/`. Depends on: T084, T088, T090, T091, T093, T094. (NFR-006; NFR-012; AC-031)
-- [ ] T098 [SETUP] Complete clean-host packaging, upgrade/backup/retention/provider guides and release compatibility/evidence manifest; preserve unsupported/M5 limitations and exact dependency identities. Document and smoke-test native installation, start, browser connection, stop, update, backup and recovery on both supported OS families. Declare optional systemd/Windows-service installation separately; package the native launcher and explain OS-specific provider gaps without silently recommending WSL as required. Paths: `docs/user/`, `docs/providers/`, `docs/releases/studio-1.0.md`, `scripts/package_studio.py`. Depends on: T095, T096, T097, T081. (NFR-003; NFR-004; NFR-009; NFR-010; NFR-012; AC-029; AC-032)
-- [ ] T099 [SETUP] Perform a separate read-only architecture/requirements/security/evidence review; record findings before repairs, then retest only affected behaviour and dependencies on the successor candidate. Audit the native Linux/Windows evidence matrix, platform path/process/security cases, package locks and provider-specific OS claims. Paths: `evidence/studio/M4-review/`. Depends on: T098. (NFR-001; NFR-002; NFR-003; NFR-004; NFR-005; NFR-006; NFR-007; NFR-008; NFR-009; NFR-010; NFR-011; NFR-012; AC-001; AC-002; AC-003; AC-006; AC-007; AC-008; AC-009; AC-010; AC-011; AC-013; AC-014; AC-019; AC-020; AC-021; AC-022; AC-023; AC-024; AC-025; AC-026; AC-027; AC-028; AC-029; AC-030; AC-031; AC-032)
-- [ ] T100 [SETUP] Assemble the exact-candidate M0–M4 acceptance dossier with all measured success criteria, tasks/evidence traceability and remaining dependencies; report truthful completion and release scope for review. Require both native-platform core smoke/packaging results and explicit per-OS provider availability in the release dossier; browser-only Windows access or WSL execution cannot satisfy native Windows backend support. Paths: `evidence/studio/release/`, `docs/releases/studio-1.0.md`. Depends on: T040, T069, T081, T095, T096, T097, T098, T099. (NFR-010; NFR-012; AC-001; AC-002; AC-003; AC-004; AC-005; AC-006; AC-007; AC-008; AC-009; AC-010; AC-011; AC-012; AC-013; AC-014; AC-015; AC-016; AC-017; AC-018; AC-019; AC-020; AC-021; AC-022; AC-023; AC-024; AC-025; AC-026; AC-027; AC-028; AC-029; AC-030; AC-031; AC-032)
+- [ ] T095 [SETUP] Run positive/negative assertion and supported fault cases, bounded campaign recovery, baseline comparison and clean-environment exchange; record actual provider scope and SC-006/SC-007. Run owned experiment/campaign/exchange lanes on native Linux; record live-provider lanes separately by actual OS support. Paths: `tests/e2e/experiment-campaign.spec.ts`, `evidence/studio/M4-experiments/`. Depends on: T088, T090, T091, T093, T094, T035. (FR-053; FR-054; FR-055; FR-056; FR-057; FR-058; FR-059; FR-060; FR-061; FR-062; FR-063; NFR-004; NFR-003; NFR-009; AC-025; AC-026; AC-027; AC-028; AC-029)
+- [ ] T096 [P] [SETUP] Repeat declared canvas/history/event workloads with campaign/analysis features enabled, preserving bounded queues and meaningful control responsiveness evidence. Retain separate native Linux reference measurements and verify that queue/control behaviour is independent of POSIX-specific process assumptions. Paths: `tests/performance/`, `evidence/studio/M4-performance/`. Depends on: T090, T091, T093, T094. (NFR-007; NFR-008; NFR-011; NFR-003; AC-010; AC-011; AC-030)
+- [ ] T097 [P] [SETUP] Verify all added authoring/lab/campaign/export flows with keyboard, focus, labelled diagnostics, status alternatives and both required desktop viewports. Use the declared supported browser matrix on the recorded native Linux host backends. Paths: `tests/e2e/accessibility.spec.ts`, `evidence/studio/M4-accessibility/`. Depends on: T084, T088, T090, T091, T093, T094. (NFR-006; NFR-012; AC-031)
+- [ ] T098 [SETUP] Complete clean-host packaging, upgrade/backup/retention/provider guides and release compatibility/evidence manifest; preserve unsupported/M5 limitations and exact dependency identities. Document and smoke-test native installation, start, browser connection, stop, update, backup and recovery on the recorded native Linux host. Declare optional Linux service-manager installation separately; package the native launcher and explain OS-specific provider gaps without silently recommending WSL as required. Paths: `docs/user/`, `docs/providers/`, `docs/releases/studio-1.0.md`, `scripts/package_studio.py`. Depends on: T095, T096, T097, T081. (NFR-003; NFR-004; NFR-009; NFR-010; NFR-012; AC-029; AC-032)
+- [ ] T099 [SETUP] Perform a separate read-only architecture/requirements/security/evidence review; record findings before repairs, then retest only affected behaviour and dependencies on the successor candidate. Audit the native Linux evidence matrix, platform path/process/security cases, package locks and provider-specific OS claims. Paths: `evidence/studio/M4-review/`. Depends on: T098. (NFR-001; NFR-002; NFR-003; NFR-004; NFR-005; NFR-006; NFR-007; NFR-008; NFR-009; NFR-010; NFR-011; NFR-012; AC-001; AC-002; AC-003; AC-006; AC-007; AC-008; AC-009; AC-010; AC-011; AC-013; AC-014; AC-019; AC-020; AC-021; AC-022; AC-023; AC-024; AC-025; AC-026; AC-027; AC-028; AC-029; AC-030; AC-031; AC-032)
+- [ ] T100 [SETUP] Assemble the exact-candidate M0–M4 acceptance dossier with all measured success criteria, tasks/evidence traceability and remaining dependencies; report truthful completion and release scope for review. Require native Linux core smoke/packaging results and explicit per-host provider availability in the release dossier; an undeclared virtualized or remote layer cannot replace required native results. Paths: `evidence/studio/release/`, `docs/releases/studio-1.0.md`. Depends on: T040, T069, T081, T095, T096, T097, T098, T099. (NFR-010; NFR-012; AC-001; AC-002; AC-003; AC-004; AC-005; AC-006; AC-007; AC-008; AC-009; AC-010; AC-011; AC-012; AC-013; AC-014; AC-015; AC-016; AC-017; AC-018; AC-019; AC-020; AC-021; AC-022; AC-023; AC-024; AC-025; AC-026; AC-027; AC-028; AC-029; AC-030; AC-031; AC-032)
 
 ## Completion and handoff
 
@@ -142,11 +178,14 @@ Run the repository specification validator whenever IDs, mappings or dependencie
 
 The final task assembles a reviewable release dossier; it does not authorize unsupported hardware actions, publish a service, mutate another repository or claim external standards compliance. The existing user-authorized scope and actual provider permissions determine permitted actions.
 
+
+Host scope amended by user-approved ADR-0036: native Linux is required; Windows delivery is outside scope. Historical evidence below retains its original qualifications. No task is automatically completed by scope removal.
+
 ## Current implementation evidence
 
-See [current status](../../docs/implementation/STATUS.md) and each task’s `implementation_evidence` / `implementation_note` in traceability.json. Component completion does not imply a milestone release. Hardware, live providers, native Windows and first-time-user measurements retain their own gates.
+See [current status](../../docs/implementation/STATUS.md) and each task’s `implementation_evidence` / `implementation_note` in traceability.json. Component completion does not imply a milestone release. Hardware, live providers and first-time-user measurements retain their own gates. Windows is outside current scope under ADR-0036.
 
-Windows installation and test obligations are explicitly **BLOCKED at user request**. The Linux lane continues; original Windows install failure evidence is retained and the CI matrix excludes Windows until resumed.
+Historical checkpoints below retain their original Windows-held qualifications. ADR-0036 supersedes those host gates: Windows is outside the current release scope; original failed/NOT_RUN evidence remains unchanged.
 
 T039/T098 progress: private stopped-root full backup/verify/restore preserves original source, snapshots
 and journals, refuses unsettled execution/corruption/overwrite, and invalidates restored sessions.
@@ -686,3 +725,730 @@ Failure-retention successor: a fresh full1267 backend execution passes0failures/
 Prior91e81bd push40809550411 and PR40809556858 CI are both terminalSUCCESS with actual1250backend/full629browser/package116 smoke from decoded logs. PR checkoutc7a66dcf1847bd38ae928f99a099b1e75cefaa56 and published91 have identical Git tree9775430403370c034c7958364658d2cd6a239d32 and environment sourceDigest. Artifact metadata retained without archive download/payload re-verification. These jobs predate ddc native terminal tests and later cleanup/recovery; they do not establish resolution or passing full current source. Evidence: evidence/studio/native-ci/ubuntu-24.04-91e81bd-runs.json.
 
 Owned fault-intent checkpoint: 127 affected checks pass (56 new offline contract cases) on 399 unchanged inputs. The selected public XDL compiler requires existing experiment-lite fault-intent trigger/duration; new Profile binds only the measured field. Pure compilation preserves authoritative identities and exact plan/source ticks, enforces clocks, targets, bounds, attachment, nonoverlap and legacy-mix refusal. It always returns executionAllowed false; runtime, provider admission, forms and observed activation/recovery remain unimplemented. T082/T083 and their dependencies remain open; counts49/41/10, zero milestones. Evidence: evidence/studio/M4-fault-intent/candidate-binding.json.
+
+Autoverse native prototype amendment (ADR-0033): the user's separately scoped goal
+loads, starts, drives and stops the complete installed demo through Studio. T004,
+T010, T019 and T020–T024 gain scoped Linux evidence for installed-provider admission,
+backend ownership, browser input leases, actual vehicle/cruise/Android observations
+and immutable canonical evidence. The source and clean isolated installed copy each
+pass the full live browser workflow;147 final contracts pass on380 unchanged source
+inputs. Existing reference regressions retain their separately qualified scope.
+No task checkbox/status or milestone acceptance changes: broader Windows/live
+integration/independent gates remain open. Source pins, preserved failures, review
+and exact evidence are in `evidence/studio/autoverse-linux/`. The earlier scheduled
+fault-runtime work remains separately preserved and is not part of this goal.
+
+Autoverse control-window regression: explicit owned synchronous bootstrap replaces
+the failed asynchronous frame prerequisite, and a visible button opens the driving
+controls dialog. Three real simulator starts,104 affected contracts and the complete
+1024x768 native browser workflow pass. T020/T021/T023/T024 gain scoped evidence only;
+no task states or milestone acceptance change. Evidence: `evidence/studio/autoverse-control-window/`.
+
+
+Autoverse Pygame amendment: the user's requested original manual-control window
+now replaces browser input for new examples. Native Linux complete startup, owned
+660x530 Pygame window, actual keyboard driving, cruise engagement and whole-stack
+cleanup on Escape pass.67 affected contracts and1 presentation browser check pass;
+30 shared regression checks passed before the final declarative route/contract
+clarification. The installed101-payload copy matches source and is running with
+existing projects/sessions preserved. Earlier CARLA sensor stall and overlong-input
+assertion failure remain qualified in evidence/studio/autoverse-pygame/.
+T020/T021/T023/T024 gain scoped evidence only; no task states or milestones close.
+
+
+Existing-project/native-sensor repair: the active legacy project's canonical source
+was migrated from browser input to native-pygame at revision2 with old revisions and
+snapshots unchanged. Recurrent GNSS subscription stalls are addressed by one bounded,
+acknowledged preparation frame for each of the five initial public sensor subscriptions
+in the owned vehicle process; the original method is restored for later camera changes.
+69 affected contracts and the complete original Pygame keyboard/cruise/Escape cleanup
+check pass on the final source. Unsuccessful asynchronous and bounded-thread experiments
+were reverted and retained privately. T020/T021/T023/T024 gain scoped Linux evidence
+only; no statuses or milestones close. Evidence: evidence/studio/autoverse-sensor-startup/.
+
+
+Platform-observability goal started under ADR-0034: user separately authorized
+capability022 public Maestro execution-interface work in xverse-platform, retaining
+platform review and user acceptance. Studio now has an internal host-bound adapter
+to the actual Argus reader with9 passing focused checks. The separate platform
+worktree has18 public static/effective-input inspection checks, including installed
+CLI identity; lifecycle execution, native X-COM integration and all three linked
+views remain unfinished. T001/T004/T010/T012/T020–T024/T027–T030/T034–T035 gain
+scoped work/evidence only; all existing statuses/dependencies and milestone gates
+are unchanged. Evidence: evidence/studio/platform-observability-foundation/.
+
+
+Public Maestro runtime checkpoint: upstream local candidatec58c889bf passes167
+checks (59new +108baseline). It verifies exact host/installation grants, real owned
+Linux children, two-element dependency/rollback, actual Argus lifecycle records and
+failure/ownership/cancellation handling. Two existing native C++ tests pass separately.
+Studio has not admitted or pinned this unaccepted candidate; native shared-run
+integration, actual Autoverse adapter, all three views and platform acceptance/main
+integration remain open. Existing task statuses/dependencies and milestones remain
+unchanged. Evidence: evidence/studio/platform-observability-foundation/maestro-runtime-checkpoint.json.
+
+
+Accepted public Maestro SDK admission — 2026-10-29: the user accepted the exact
+platform boundary; accepted code merge f0e57c844 and metadata successor ce2d5558c
+are integrated into local platform main. Assembled platform verification passed
+190 Python and three native CTest cases, with identical accepted source and native
+artifact bytes. Studio candidate 6a80067 now pins/installs ce2d5558c with exact
+canonical Git provenance; all nine installed public implementation files match.
+185 scoped Studio compiler/Argus/Autoverse/admission/lifecycle/security-boundary
+checks pass without failures, errors or skips. Descriptive baseline and package
+structure checks pass. Provisioning used the accepted local Git source; no push
+or remote-only installation claim. Public runtime availability in Studio remains
+closed pending the concrete per-binding Autoverse provider, actual native X-COM
+payload route and three linked views. T001/T004/T010/T012/T020–T024/T027–T030/
+T034–T035 retain their existing states and dependencies; 49 completed, 41 in
+progress, 10 blocked, zero accepted milestones. Evidence:
+`evidence/studio/platform-observability-foundation/sdk-admission.json`.
+
+
+Autoverse public Maestro adapter foundation — 2026-10-29: candidate 73de5cf
+prepares the original canonical source bytes through the accepted SDK, expands
+21 phases over the six existing bindings and delegates actual fixed startup
+actions individually. It retains acquisition handles before ownership inspection
+and supports scoped, deadline-bound cleanup. An actual public-service conformance
+case verifies failure after three owned fixture-child acquisitions, reverse
+rollback and original Argus records; external installation/actions are explicitly
+substituted and do not satisfy live Autoverse acceptance. The initial snapshot
+key-order comparison failure was retained, diagnosed and repaired without changing
+source bodies or semantic identities. Fresh scoped verification: 196 passed,
+zero failed/errors/skipped. New runtime callbacks remain unregistered pending
+concrete admission/supervision, actual native payload forwarding and the three
+linked views. Existing task statuses and milestone gates remain unchanged. Evidence:
+`evidence/studio/platform-observability-foundation/autoverse-phases.json`.
+
+
+Native payload bridge checkpoint — 2026-10-29: Studio candidate 81aaf79 builds
+its own bounded bridge using the accepted public C++ X-COM interfaces and verified
+native SDK libraries. Eleven VCU-boundary routes carry actual bytes through native
+submit/receive before public Zenoh publication; three configured native taps retain
+original coalescing counters, clocks and ingress causes. Twelve explicit native
+contracts pass, including actual Argus imports and honest incomplete coverage.
+An actual two-router isolated network case verifies bidirectional payload receipt,
+native child exit and no forwarding after closure. The affected suite passed 142
+cases; exact candidate/source/build scopes and original failures are retained.
+This is controlled native/transport verification, not complete Autoverse acceptance.
+The new bridge remains unregistered pending source-mode/installation admission,
+full per-binding worker supervision and the three linked views. Task states and
+milestone gates remain unchanged. Evidence:
+`evidence/studio/platform-observability-foundation/native-bridge.json`.
+
+
+Complete platform backend experiment — 2026-10-29: candidate99669a8 ran the actual
+complete Autoverse simulation through public Maestro's22 phases and six logical
+bindings, native C++ FIFO bridge and actual Argus. The30-second manual window was
+idle. Worker exited0, all six original readiness facts were recorded, cleanup was
+released, and independent post-run inspection confirms19 original processes absent
+and three registered containers stopped. Argus retains237 original unique records,
+including39 native observations across13 batches. Both original verdicts remain
+incomplete due known native coalescing; no packet loss, driving/cruise or browser
+acceptance is inferred. Metadata successorf0561e5 repairs derived status and native
+input-surface display without rewriting that experiment. Linked HTTP/browser views
+are now being implemented and require live verification. Tasks and milestone states
+remain49completed/41in_progress/10blocked, zero accepted milestones. Evidence:
+`evidence/studio/platform-observability-foundation/complete-backend-experiment.json`.
+
+
+Linked platform read views — 2026-10-29: backend6327b82 and bounded-table/helper
+successor80cea9f and final reader guard0e39680 implement host-bound original Argus capture, immutable shared paging,
+closed scalar payload policy and linked Orchestration/Communications/Evidence tabs.
+75 affected backend checks pass after the native-input metadata guard; pinned Node24.22.1 typecheck/build, baseline and
+spec checks pass. Actual historical browser verification at1440x900 and1024x768
+passes original cause/correlation links, shared snapshot/witness, view changes after
+paging, keyboard links and bounded keyboard table scrolling on the complete237-row
+experiment (120Maestro,117native rows). This is a read projection over actual original
+evidence with a reconstructed Studio metadata envelope, not GUI execution acceptance.
+Actual GUI Start attempts exposed the per-run-worker/public-owner lifetime mismatch:
+a preceding released run's claim is unknown to a new Core owner, which correctly
+refuses further activation. Claims and root remain intact. A persistent Studio
+Maestro owner and complete browser Start/Stop/driving/cruise acceptance remain open.
+No task/milestone state changes;49completed/41in_progress/10blocked, zero accepted
+milestones. Evidence:`evidence/studio/platform-observability-foundation/linked-views.json`.
+
+
+Persistent public Maestro owner — 2026-10-29: candidate1d13b7d keeps Core ownership
+in the native backend across separate run tasks. Original run callback contexts,
+frozen inputs, permits and resource handles remain distinct. Dead/missing task
+handles cannot borrow backend PID liveness; startup grace, signed commands and
+shutdown retain ownership checks. Unknown or contradictory cleanup preserves the
+original context and fences activation. The original child cwd remains per run.
+Fresh91 affected tests pass, including actual public Core/owned children/Argus and
+HTTP handoff, sequential normal Stop/cancellation, active shutdown and lost-owner
+fences. External simulation/native sampling is explicitly substituted in this
+verification. The existing real lost-owner registration remains fenced; additional
+public recovery is proposed in ADR-0035 and requires separately scoped companion
+authorization/admission. Full same-candidate browser Start/Stop and driving/cruise
+remain open. Task/milestone states unchanged:49completed/41in_progress/10blocked,
+zero accepted milestones. Evidence:`evidence/studio/platform-observability-foundation/persistent-owner.json`.
+
+### Accepted public recovery integration —2026-10-29
+
+ADR-0035's reviewed platform candidate was explicitly accepted and integrated on local
+main12615d402 after236/46/3 assembled checks. Studio now admits that exact SDK and
+verified native build. The host inspection/explicit retirement tool and public-receipt
+recognition preserve original claim/Argus bytes and owner-marker history. Verification
+covers15 owner checks plus2 targeted durability/fixture checks,64 affected adapters/views,
+152 other admission checks and12 actual native contracts. Reviews are retained before
+and after repair. Complete live use on the original registration and full browser
+Start/Stop/driving/cruise/linked views remain pending. Existing task/milestone states
+unchanged. See recovery-integration.json in the platform-observability evidence folder.
+
+### Complete linked platform demo —2026-10-29
+
+The scoped ADR-0034 goal is implemented and verified on final runtime/frontend
+candidatee1fb69f, using admitted platform12615d402. Two actual full browser runs
+reuse the same backend, public Core owner and original registration. Final run
+fad40cd5 completes22phases/6ready bindings, native Pygame driving/cruise, linked
+Orchestration/Communications/Evidence views at both desktop sizes, GUI Stop and
+independent19process/3container cleanup. Public Argus verifies128original records
+and a closed writer. Coalescing retains the original incomplete evidence verdict;
+unknown causes and simulator-clock mapping remain explicit. Separate original-root
+retirement preserves the43record predecessor unchanged. The final review and
+completion audit are in live-review-02.md; exact evidence is in
+evidence/studio/platform-observability-foundation/live-browser-experiment.json.
+This completes the scoped goal, not the broader product tasks or milestones.
+States remain49completed/41in_progress/10blocked and0accepted milestones.
+
+### Live-follow communication viewing —2026-10-29
+
+The user requested automatic live communication viewing. ADR-0034 adds bounded
+foreground polling, newest-first order, snapshot-pinned inspection, source retention
+on failures and final capture on termination.65 backend checks and5controlled
+browser cases pass before actual native verification. These are not a live acceptance
+claim. Existing task IDs/states remain unchanged; exact evidence will be recorded
+under evidence/studio/platform-observability-foundation/live-follow.json.
+
+### Linux-only delivery amendment and live following —2026-10-29
+
+User-approved ADR-0036/constitution1.1.0 remove Windows requirements and retain
+all existing IDs. The Linux scope review is docs/implementation/LINUX_SCOPE_REVIEW.md.
+Task states are unchanged until their complete amended Linux requirements are audited.
+Live following is now verified against actual approved native observations:3fresh
+newest captures/3changed original witnesses, advancing records, driving/cruise and
+full Stop/independent cleanup. Exact proof: live-follow.json; final review: live-follow-review-04.md.
+The stale-active-count preflight finding is the next independent T023 repair.
+
+### Linux T001 inventory closure —2026-10-29
+
+T001 closes after its full amended Linux source/contract/version/limit/disposition
+audit, not automatically from scope removal. Three actual immutable heads, all10
+installed public execution modules, selected XDL/profile/lock checks and20SADS
+allocation dispositions are verified. Evidence: evidence/studio/linux-scope-baseline/verification.json
+and its separate review. Counts now50completed/40in_progress/10blocked. No milestone
+is accepted; unsupported standalone bindings and external prerequisites stay explicit.
+
+ADR-0036 residual scope correction: AC-003/AC-009 procedures and matching traces
+now name native Linux explicitly. Package and operator/provider guidance use the
+out-of-scope Windows disposition; historical candidate results remain unchanged.
+No task status or acceptance outcome changes follow from this correction.
+
+Linux foundation reassessment2026-10-30: T005 andT009 close after complete clause
+review and205unique final passing checks (200affected plus33import,28overlap).
+The original full1456pass/3fail and first successor116pass/2fail remain retained,
+with exact input bindings and repairs documented in
+`evidence/studio/linux-foundation-reassessment/`. Counts52completed/38in_progress/
+10blocked; zero accepted milestones. T007migration and broaderT010/T023reviews
+remain open. Windows delivery is outside scope; hostile foreign inputs remain tested.
+
+T048 Linux exchange closure2026-10-30:19actual native/CLI cases pass; separate
+Unicode workspaces retain source/plan identity, host-private sessions/material do
+not transfer and unsupported physical declarations remain blocked. Original1/1
+fixture-expectation failure is retained before repair. Component evidence:
+`evidence/studio/M2-linux-workspace-exchange/`. Counts53completed/37in_progress/
+10blocked, zero accepted milestones. Product6356007 also passes a separate fresh
+160-payload prepared-cache offline native package smoke with exact hashes.
+
+T023 Linux component closure2026-10-30: complete clause review on15e6b73 passes124
+unique backend and22 unique browser cases on404 unchanged tracked inputs. Actual
+native restart/cleanup interruption and original backend-task completion are
+distinguished from synthetic corruption/PID reuse. Clean offline native package160
+hashes and6 separately bound tested UI assets match. ADR-0037 records actual module
+allocation without changing requirements/dependencies/acceptance; original paths
+remain in traceability. Historical late-Stop mismatch stays unresolved, T033/full
+runtime and independent gates remain open. Evidence: evidence/studio/M1-linux-observation-recovery/.
+Counts54completed/36in_progress/10blocked; zero accepted milestones.
+
+T007 Linux component closure2026-10-30: ADR-0038 implements the concrete existing
+metadata0-to-1 copy transition, retaining original/private backup and a versioned
+textual/stored-identity report before separate explicit activation. No predecessor
+envelope or XDL version is invented. Candidate83f58fc passes139 unique affected
+backend cases, actual migrated browser at1024x768/1440x900, and clean offline
+package162. Installed CLI migration/native reopen preserve original source, same
+project/plan/history and no replay.407 previous inputs remain identical; the added
+WAL-startup file makes408;6 tested UI assets match. Failures and corrected fixture
+isolation/connection injection remain retained. Complete clause mapping is in
+evidence/studio/M0-linux-copy-migration/review.md. T008 and full AC-002/032, live,
+human and independent gates remain open. Counts55completed/35in_progress/10blocked;
+zero accepted milestones.
+
+T008 partial storage repair2026-10-30: ADR-0039 verifies the generated revision
+envelope against its sealed identity before new current-draft work; explicit
+forward recovery preserves external bytes and uses recorded metadata. Layout,
+prior metadata, original receipts and frozen reruns remain separate. Candidate
+934cf16 passes187 affected backend/10 actual native browser cases on412 unchanged
+tracked inputs plus6 UI assets, with clean installed package162 exact hashes and
+actual refusal/recovery/unchanged-plan proof. T008 stays unchecked: generic private
+local-binding sidecar storage/CAS/export exclusion/moved-root review is still a
+software gap. Evidence: evidence/studio/M0-revision-manifest-integrity/. Counts
+55completed/35in_progress/10blocked; zero accepted milestones.
+
+T008 component closure2026-10-30: ADR-0040 and the complete storage clause review
+in evidence/studio/M0-private-local-bindings/review.md map source metadata/XDL
+ownership, separate layout/private binding sidecars, atomic revision CAS, native
+Linux ownership, explicit migration versions and portable/local path boundaries.
+Candidatee1f933666ecbc6a2cb08a2d8e8b5241da8f7633e passes310 affected backend and12 native
+browser cases on420 unchanged inputs plus6 UI assets. Clean offline package164
+verifies158 committed payloads,6 tested UI assets and SDK12615d402; installed CAS,
+restart, portable exclusion/import, private backup/restore and context review retain
+source/plan and grant no execution.56completed/34in_progress/10blocked; zero accepted
+milestones. T002 distribution and complete acceptance/provider/hardware gates remain.
+
+T004 progress2026-10-30: actual capability discovery and Environment now reflect
+ADR-0036 Linux delivery and Windows out-of-scope rather than an obsolete hold.
+Candidatebc80579f5640ceae36c345f4a6a79ade4c5e2357 passes69 affected backend and4 native
+browser cases; clean installed package164 and all421 source/6 UI hashes match.
+No task closure: pure no-contact descriptor validation probes expose malformed
+identity/field acceptance and untyped null-capability failure for the next repair.
+Evidence: evidence/studio/linux-capability-scope/. Counts remain56/34/10.
+
+T004 admission progress2026-10-30: ADR-0041 candidate6ed6e9339d97d777330405512b45684a416e4f0f
+repairs strict versioned descriptors, immutable capture, execution limits, unavailable
+provider/authoring independence and post-accept refusal before acquisition.100 actual
+enrolled Autoverse API cases and4 native browser cases pass on426 unchanged inputs
+plus6 UI assets; clean installed package165 runs the complete classic demo with
+Pygame driving/cruise and unsupported Pause refusal.17 original processes are absent,
+3 exact container instances stopped and21 original platform files unchanged. Keep
+T004 unchecked for its remaining active-control/callback compatibility and frozen
+authority review.56/34/10; zero accepted milestones. Evidence M0-provider-admission.
+
+
+T004 closure2026-10-30: Active-control and native-availability closure2026-10-30: candidate9cb445c5aa9c61e0fdc251b2dad198d86fd4ef76 verifies sealed frozen inputs and fresh exact installed provider compatibility before active input and non-cleanup command delegation, preserves original Stop/Cancel authority and historical receipts, rejects nonfinite/unencodable input before effects, verifies native binding shape, and keeps authoring available when optional enrollment fails.135 actual Autoverse API/native CLI and4 native browser checks pass on428 unchanged inputs and6 UI assets. Clean offline package165 matches159 committed payloads,6 tested UI assets and canonical SDK12615d402; its actual complete installed classic demo passes native publication,15 incompatible-input refusals,4 nonfinite refusals,corrupt-snapshot refusal,mailbox invariance,owned Stop and identical terminal receipt.16 original processes absent,3 exact containers stopped,root lock released and21 original platform files unchanged. Whole original T004 clauses reviewed in evidence/studio/M0-active-provider-controls/review.md; component complete. T002 remote provisioning and full AC-001/milestone gates remain separate.57/33/10; zero accepted milestones.
+
+
+T010 progress2026-10-30: Anchored publication progress2026-10-30: candidatef754d1b81a2e747b292476beecb4a816ceff4bd0 repairs actual Autoverse parent-swap foreign writes and foreign empty-directory rollback deletion under ADR-0042. Shared atomic writes use native no-follow directory descriptors/private modes; revision publication refuses existing destinations and cleanup checks original device/inode. Original6 failures retained; expanded18 target cases pass, followed by153 API/native CLI and4 native browser checks on429 unchanged inputs and6 UI assets. Clean offline package165 matches159 committed payloads,6UI and SDK12615d402. Its complete installed Autoverse demo passes native publication and active refusal checks but overall fails terminal cleanup with Android/Stop receipt unknown. Later16original processes absent/3exact containers stopped/rootlockreleased/21platformfiles unchanged do not rewrite that result; same-key terminal retry not reached. Investigate bounded cleanup diagnostics and owner readback, then finish all T010 clauses. Evidence evidence/studio/M0-anchored-project-writes/. T010 stays in_progress;57/33/10, zero accepted milestones.
+
+
+ADR-0036 trace reconciliation2026-10-30: current native Windows overview now explicitly OUT_OF_SCOPE_ADR0036; preserve its old BLOCKED description under historical_native_windows_before_ADR0036. AC-032 current platform_lanes contains Linux only; its original Windows NOT_RUN row is retained under historical_platform_lanes. This retires no Linux acceptance obligation, changes no task status and invents no Windows pass. Counts57/33/10, zero accepted milestones. Evidence evidence/studio/M1-owned-container-readback/windows-trace-retirement.json.
+
+
+T010/T033 progress2026-10-30: Owned container readback progress2026-10-30: candidatec8336a296bd9daffb9d5404024d78698e0d6135a implements ADR-0043 with separate optional Android shutdown, one container Stop attempt and fresh exact configuration/start-identity readback, constant bounded codes and canonical terminal resource facts under unchanged budgets. A complete real Autoverse baseline loses acknowledgement after actual Docker Stop exit0 and reproduces unknown; preserve that and the prior uninstrumented failed cleanup.165 actual enrolled Autoverse API/native CLI and4 native browser checks pass on432 unchanged inputs/6UI. Clean offline package166 matches160 committed payloads,6 tested UI assets and canonical SDK12615d402. Three complete installed classic cases pass (Stop acknowledgement loss, optional Android shutdown acknowledgement loss, nominal original Docker), including native publication, active refusals, original completed Stop/same-key terminal retry and valid canonical cleanup facts. Each has16 original processes absent,3 exact container/config/start identities stopped,rootlockreleased;21 original platform files unchanged. This is component evidence, not the complete security/lifecycle matrix or new Maestro/Argus/physical acceptance. T010/T033 remain in_progress;57/33/10, zero accepted milestones. Evidence evidence/studio/M1-owned-container-readback/.
+
+
+T010 progress2026-10-30: Session/portable-content progress2026-10-30: candidate90d6a452ed84cd93c9013ebb502a80e1bef0e94a implements ADR-0044 finite native-session authority, exact safe CSRF comparison, finite UTF8 opaque bodies/keys, common early-response security headers, bounded/redacted diagnostic locations and known credential/escaped-string screening across names/layouts/source/import/export. Original122 cases106fail/16pass and added22 cases18fail/4pass remain; an interim gridToken false positive is separately reproduced and repaired with exact-idToken/ordinary-name controls. Final317 enrolled Autoverse API/native CLI and8 native browser checks pass on435 unchanged inputs and6UI. Clean offline package167 matches161 committed payloads,6testedUI and SDK12615d402. Its complete installed actual demo refuses12 invalid-caller input/Stop attempts without mailbox/command/lifecycle/idempotency effects, then passes existing native publication/admission/integrity negatives, owned Stop and same-key receipt;16original processes absent,3exact containers stopped,rootlockreleased,21platformfiles unchanged. T010 stays in_progress for bounded exchange/imported-evidence/metadata reads and full security/import/execution review.57/33/10,zero accepted milestones. Evidence evidence/studio/M0-session-portable-boundary/.
+
+
+T010 progress2026-10-30: Bounded exchange progress2026-10-30: candidate0dd2db26bc3d620ec778dae23ff8d901239f7c2f implements ADR-0045 anchored native download/export/imported reads, exact captured-journal verification, original source scope/status and stored imported-source digest/manifest checks. Precise20-case baseline retains15 failures/5 controls with other phase/test corrections qualified. Final337 enrolled/recorded Autoverse API/native CLI and8 native browser checks pass on436 unchanged inputs/6UI. Clean offline package167 matches161 committed payloads/6UI and SDK12615d402. Complete installed actual classic demo passes original snapshot/journal export, preserved external_demo/available, inert unsupported-reader import/detail and identical export receipt alongside native publication/authentication/admission/integrity refusals, owned Stop/same-key receipt.16original processes absent,3exact containers stopped,rootlockreleased,21platformfiles unchanged. T010 remains in_progress for remaining native metadata/inert import/full execution review;57/33/10,zero accepted milestones. Evidence evidence/studio/M0-bounded-evidence-exchange/.
+
+
+T010 closure2026-10-30: Full Linux security clause closure2026-10-30: candidate911d26b7401fb54a3d739d2afa44e9b99745e024 completes original T010 sessions/origins, bounded native project/revision/private-sidecar/exchange/snapshot/report access, inert imports, redaction/known credential exclusion and admitted execution/explicit ownership. ADR-0046 repairs native report links/shared/oversize/duplicate keys with1MiB/four-attempt capture, bare/escaped executable profile metadata, unsupported archive kinds and self-export ratio mismatch without relaxing import limits. Original failures and test assertion corrections remain qualified. Final395 Autoverse API/native CLI and8 native browser checks pass on438 unchanged inputs/6UI. Clean offline package167 matches161 committed payloads/6UI and SDK12615d402. Complete installed actual demo runs from byte-exact imported source with same authoritative plan/semantic identity only after explicit preflight/Start, and passes native publication, unsupported Pause/rerun refusal, live invalid-caller/admission/integrity negatives, original Stop/receipt retry and immutable evidence exchange. Original/imported/frozen sources independently match;16original processes absent,3exact containers stopped,rootlockreleased,21platformfiles unchanged. Full source/trust-boundary clause audit separates private server protocol from untrusted portable projects and preserves unfinished lifecycle/hardware/human gates. T010 completed;58/32/10,zero accepted milestones. Evidence evidence/studio/M0-native-metadata-inert-imports/.
+
+
+T011 full clause closure2026-10-30: runtime candidate918d2b09604650cc10bfe018c1eae94304c601d1; owned executable reference plus separate fake/recorded fixtures, nine controlled native failure boundaries, clock/version/scope catalogue and fresh locked root ownership. Final157 actual Autoverse API/native launcher and8 browser checks, plus user-approved T011-only reference10 cases (8 original workers/10 rootlocks), pass on447 unchanged inputs/6UI. Clean offline package167 matches161 committed payloads/6UI, SDK12615d402; installed reference normal/repeat and complete actual installed Autoverse imported-project demo pass.16original Autoverse processes absent,3exact containers stopped,21original platformfiles unchanged,rootlockreleased. Post-proof descriptive manifest reconciles only Linux/x86_64 support,checkerpasses; historical snapshots untouched. Original phases/failures remain qualified. T011 complete;59/31/10,zero accepted milestones. Evidence evidence/studio/M0-provider-fixtures/. T012 and full lifecycle/hardware/human/milestone gates remain separate.
+
+
+T014 full foundation verification2026-10-30: source candidate5150e91df640a5dce242075af5dc660b5e155d50;427 actual Autoverse API/native CLI and8 native browser checks pass with zero skips/flakes on448 unchanged committed inputs/6UI. Six full public CLI/library/HTTP plans agree across original YAML, comments/CRLF and reordered renamed JSON; native reopen preserves source/layout separately under exclusive root ownership. Security/native writes/inert imports/provider contracts checked together. SDK12615d402 matches10 installed public execution modules. Exact selected blueprint0741e01 still generates its own XDL/private runtime; standalone xverse.lite remains blocked pending provider-specific public effective-input mapping and permitted environment, with direct refusal/no fallback. Existing installed actual Autoverse demo is inherited on166 matching payloads including runtime/UI, with one explicitly disclosed descriptive-only manifest difference; no new whole-package or Lite/reference execution claim. Self-review only, no independent milestone acceptance. T014 complete;60/30/10. Evidence evidence/studio/M0/foundation-20261030/.
+T012 precise dependency classification2026-10-30: public Maestro exists at the selected pin; the standalone Lite provider-specific public effective-input mapping and permitted live environment remain missing. T012 stays blocked; no task IDs, requirements or authority changed.
+
+
+T021 full native conformance2026-10-30: candidatef17b29482deac85ac576640a2bf55e5b72857b2c; three actual Autoverse cases pass on449 unchanged committed inputs/6UI/21original platform files. Complete demo uses frozen duration30 while a separate active duration31 draft changes authoritative plan/semantics. Concurrent initial/retried Start, changed-payload conflict, unsupported controls, ownership-unknown Stop refusal/restoration, original backend crash and same-worker/retry recovery, natural finish, startup Cancel/retry and actual original CARLA pidfd loss are verified.22recorded component instances+3workers exited,4nativebackend launches absent,3exact containers stopped,3rootlocks released; canonical snapshots/plan/journal/cleanup and ledger counts independently read back. Original driver-identity and inspector failures remain qualified; successor original-child guards pass. No new runtime/UI code or broadened reference exception; prior427API/8browser inherited via448 unchanged inputs, not rerun. T021 complete;61/29/10,zero accepted milestones. T025/T033/Lite/physical/human/whole acceptance remain separate. Evidence evidence/studio/M1-native-autoverse-lifecycle/.
+
+
+T025 scoped progress2026-10-30, candidateed958f33a7111037f1babe911cad443922d07600: actual native/browser red demonstrates missing canonical command.failed for an accepted Autoverse Start that fails before running. Classic worker now emits the existing kind with original operation/run/snapshot/code before terminal state; later runtime failure cannot retroactively fail completed Start. Generic Results filter includes all six command outcome kinds. Final two actual Chromium/native cases pass on452 unchanged Git-bound inputs/6privateUI; startup partial execution and complete-demo runtime-failure guard remain distinct.19recorded component instances+2workers exited,2backends/2browser drivers absent,3exact containers stopped,2rootlocksreleased; independent source/ledger/journal/resource readback passes,6originalUI/21platformfiles unchanged. Original red/test-locator error retained. T025 remains in_progress for two-tab/duplicateStart, UI-loss, order, default1000-window expiry and resync. Counts61/29/10,zero accepted milestones. Evidence evidence/studio/M1-autoverse-start-failure-events/.
+
+
+T025 completed2026-10-30: final candidate022794083415b45a099264e557e64b6f2d7946c0 passes actual complete native Autoverse browser double-click/two-tab lost-Start retry, changed-body409, duplicate/reversed original SSE delivery, all-page close/reopen without ownership loss or Start, and exact Stop key/body/receipt retry. Ordinary native telemetry crosses unchanged default1000 replay boundary: acknowledged59, real410 missing60–62/count3, recovery200/omitted862/original watermark1062; final valid1064-record journal and unchanged raw prefix. Final453Git-bound inputs/6UI; predecessor short cohort is explicitly qualified for2expiry-only test differences, all app/UI/locks unchanged. Original failed-Start/runtime guard cases inherited through450 unchanged inputs, not rerun. Separate same-agent source/ledger/plan/journal/resource readback passes;32recorded components+2workers exit,2backends/2browser drivers absent,6exact container Stop checks across3 legitimately reused containers,2rootlocksrelease,6operatorUI/21platformfiles unchanged. Initial uncommitted short pass and both failed expiry attempts remain qualified; reset and publication timing causes unestablished. No new control timing/package/whole-platform/physical/human/AC/milestone acceptance. Full literal clause audit closes T025 only;62/28/10,zero milestones. Evidence evidence/studio/M1-native-autoverse-session/.
+
+
+T033 progress2026-10-30: candidate6847b974e8f71aadc614bb69562373597ea86ae4 repairs actual Autoverse exclusive-journal-create failure before resource acquisition under ADR-0050. Two real red cases expose unknown startup/cleanup; the worker now publishes existing EVIDENCE_OPEN_FAILED with original owner, no acquired resources and unavailable native evidence, preserving pre-existing objects and independent invalid-reader status. Failed report publication remains unknown. Three native/browser negatives and one complete nominal demo pass on456 unchanged Git-bound inputs/6UI; actual startup rejection/recovery text, protected private identity, original receipts/snapshots, no invented canonical events, two-tab/order/UI-loss/Stop retries and native release are verified. Separate same-agent source/ledger/journal/native readback passes;16nominal components+4workers exit,4backends/4browser drivers absent,3exact containers stopped,4rootlocksrelease,6operatorUI/21platformfiles unchanged. Early failures/test corrections/source archives retained; all other existing worker functions semantically unchanged. This actual integration supplement does not replace the original owned-fixture matrix or resolve its earlier late-Stop mismatch. T033 remains in_progress;62/28/10,zero milestones. Evidence evidence/studio/M1-autoverse-journal-opening/.
+
+T068 completion (2026-10-30):54 actual classic/platform Autoverse API cases and one complete native browser/demo pass on 458 committed inputs/six new UI assets. Combined authoring/deployment/connection, direct coupling/deployment/capability negatives and supported copy migration verified; source/native cleanup readback agrees. Other99 task records and all acceptance/milestone gates remain unchanged. Counts63/27/10; see evidence/studio/M2-integration/{verification,clause-audit}.json and review.md.
+
+T082 Autoverse matrix (2026-10-30): 77 passing API/library/actual-recording projection checks on 460 unchanged committed inputs; all source/evidence bytes preserved. This supplements target/time/observer/fault refusal, payload/count bounds and intent/observation separation. Positive scheduled activation/recovery/effect matrices remain incomplete; checkbox/status stay in_progress and counts 63/27/10 are unchanged. See evidence/studio/M4-autoverse-scenarios/{verification,clause-audit}.json and review.md.
+
+T082/T083 positive input-loss component (2026-10-30): classic Autoverse 0.2.0 validates existing public fault timing and executes bounded browser-frame loss. 159 API cases / 10 causality-unit guards and a complete actual demo pass, including 2 recoveries / 1 active-Stop interruption, exact source/plan and owned shutdown. Original scheduled measurement-hold model, full stimulus/observation-cost authoring and forms/clock integration remain open; task statuses stay in_progress, counts 63/27/10 unchanged. Evidence: evidence/studio/M4-autoverse-input-loss/.
+
+T082 completion audit (2026-10-30): all original test-specification clauses covered by169 actual Autoverse API/library cases and complete native positive fault execution;465 source inputs/canonical journal reverified unchanged. T083/T084/full AC025 remain open. Counts64/26/10; see evidence/studio/M4-scenario-test-closure/.
+
+T083 backend completion (2026-10-30): 204 actual-enrolled Autoverse API/library checks and complete actual native demo on identical 468 source inputs. Added coherent read-only Scenario inspection, exact-unit declared observation budgets and frozen selection retention at Start; retained initial failures and verified immutable plan/canonical/native release. Literal backend clauses complete; T084/full AC025/conditional model admission remain separate. Counts 65/25/10; no milestones accepted. Evidence: evidence/studio/M4-scenario-admission/.
+
+T084 Scenario support inspection (2026-10-30): two actual native Autoverse browser cases pass at 1024×768/1440×900 on 471 source inputs/private UI. Chosen provider/revision support and observer budgets/unknown costs, real-edit invalidation and keyboard focus verified after retained initial focus failures. Zero run/operation/snapshot/preflight allocation; original evidence/UI preserved. Guided fault timing and further timeline work remain; status stays in_progress, counts 65/25/10 unchanged. Evidence: evidence/studio/M4-scenario-inspection-ui/.
+
+T084 guided fault timing (2026-10-30): 73 affected Autoverse checks, real browser authoring at both desktop sizes and a complete actual demo pass on 475 inputs. Three faults authored through forms; first activation 5000 ms/duration 3 s retained, unsupported metadata/profile/payload preserved. Two recoveries/one active Stop and immutable plan/canonical/native release verified. Timeline integration remains; all 100 statuses unchanged, 65/25/10, zero milestones accepted. Evidence: evidence/studio/M4-gui-fault-authoring/.
+
+T084 completion (2026-10-30):170 actual Autoverse checks, two browser cases across both desktop sizes and complete native demo verify original forms/clocks/intent/observed/unavailable clauses. Version1.1 scopes3intent intervals/11canonical fault rows; ordinary telemetry unmapped,1.0 preserved. Real draft edits preserve frozen timeline identity. Counts66/24/10, zero milestones accepted. User requested pause after current task. Evidence: evidence/studio/M4-fault-timeline/.
+
+T088 progress2026-11-04: frozen assessment inspection now clears departed context,
+validates exact run/snapshot/definition identities, distinguishes unavailable/empty,
+cancels obsolete/sibling reads and exposes bounded history/provenance. Final14
+scoped checks pass on494unchanged inputs/6privateUI, preserving original/copy
+recordings and ledger counts. One result-card case is explicitly synthetic; actual
+Autoverse evaluator-profile admission and remaining full acceptance are unverified.
+See `evidence/studio/M4-frozen-assessments/`. T088 remains unchecked;66/24/10 and zero
+accepted milestones. tasks.md and traceability.json are updated together.
+
+T088 prerequisite2026-11-04: ADR0056/source1fdfb34 adds protected assessment
+reader/mapping support and backend refusal before unsupported evaluation acceptance;
+reference-shaped payloads cannot grant external coverage.32recording/Python and19
+browser/guard checks pass on496unchanged inputs/6privateUI, with immutable original/
+copy records and no new ledger/idempotency entries. Actual Autoverse definition and
+measurement mapping remains unimplemented/unverified. Evidence:
+`evidence/studio/M4-assessment-evidence-admission/`. T088 remains unchecked; statuses
+and all original milestone/acceptance obligations are unchanged.
+
+
+T088 component closure 2026-11-04: source `dfe5f094280bed3f5a8fd1eefd945d8fbb0648a0`
+passes the complete native Linux Autoverse demo, three real browser journeys at both
+required viewports and 71 affected guards on 503 unchanged Git-matching inputs and
+six unchanged private UI files. Six actual frozen jobs display pass, intentional
+fail, incomplete coverage, numeric metric, incompatible unit and unavailable clock,
+with definition/evidence/evaluator/mapping provenance and correlated scenario/fault
+markers. Actual lost-ack retry and draft edit/reload/restore preserve frozen identity.
+The 93-record journal is valid; original run processes/backend/browser drivers exit,
+three exact containers stop and root lock releases. New isolated resources reuse
+existing Autoverse assets while preserving the original containers/network/sources.
+See `evidence/studio/M4-recorded-assessments/` and ADR-0057. Literal T088 display
+clauses complete: 67 completed / 23 in progress / 10 blocked; zero milestones accepted.
+Mapping scope is recorded bridge acknowledgements; continuous/physical-state
+coverage and broader AC025/AC026 remain open. Current supplied AGENTS requires
+Windows verification; this Linux result does not establish it. Earlier scope notes
+and all original failed attempts remain historical evidence.
+
+
+T089 partial contracts 2026-11-04: source `89c973b` passes 46 checks on 504 unchanged
+Git-matching inputs. Decoded actual Autoverse snapshot planner/state contracts,
+separate real SQLite reopen and authenticated unsupported-provider refusal cover
+bounded matrix/cardinality, stable keys, slots, rollback, cancellation and semantic
+reconciliation. Four original numeric/stop-policy failures are repaired and retained.
+Actual ready Autoverse snapshots still cannot acquire reference campaign authority;
+refusals allocate no campaign/run/operation/idempotency and invoke no readiness or
+dispatch. No workload, native crash, reservation or applied-seed result is claimed.
+See `evidence/studio/M4-campaign-contracts/` and ADR-0058. T089 remains unchecked: live
+child snapshots, provider parameter/seed admission, reservations and native
+crash/cancellation/retry remain incomplete. Counts 67/23/10 and zero accepted
+milestones stay unchanged. Latest supplied Windows verification remains unproven.
+
+
+T089/T090 implementation and test-definition closure 2026-11-04: source `22a306b`
+passes 145 affected guards and actual browser preview/history/frozen-child inspection
+at both required viewports on 513 unchanged Git-matching inputs. Three real native
+cases (natural, cancellation, post-ack backend restart) yield five complete-demo
+children with Android/APK, vehicle speed, exact retry identity, immutable snapshots,
+newer-draft preservation and owned cleanup. Original failures remain retained.
+Private enrollment recovery rechecks identity without weakening full readiness;
+Unicode provenance preserves the existing planner identity. The clause audit closes
+the literal implementation/test-definition scope under current admitted limits.
+Counts: 69 completed / 21 in progress / 10 blocked; zero accepted milestones.
+See `evidence/studio/M4-installed-campaigns/`. T095/full AC-028 retain the broader
+current-provider fault/pre-ack/failed-child/GUI-submission matrix and combined
+acceptance. Physical reservations, applied seeds, Windows, hardware/human/AT and
+other release gates are not established by these component closures.
+
+
+T091 installed frozen-rerun progress 2026-11-04: backend `640169e` admits exact
+historical classic Autoverse 0.3/0.4 inputs on the same installation through full
+current preflight and independent Start. Forty-two actual-recording/native
+read-only admission/publication guards pass. Current UI `8e2e597` passes one
+recorded comparison journey at both viewports, including a labelled retained-
+acknowledgement/foreign-child transport fixture; inspection creates no preflight,
+run, operation or evaluation. Two actual new children fail CARLA readiness and
+retain failed lifecycle/partial evidence despite completed child-creation receipts;
+all six retained component owner instances, two workers and two backends are
+absent, three enrolled containers stopped and roots released. A private authenticated
+virtual display avoids changing the unresponsive desktop, but simulator/GPU readiness
+remains unresolved. No successful full rerun, numeric telemetry pairing, deterministic
+replay or Windows verification is claimed. T091 stays in_progress; 69 completed /
+21 in progress / 10 blocked, zero accepted milestones. Evidence:
+`evidence/studio/M4-installed-frozen-reruns/`; ADR-0061. Original 639 resolved payload
+and 93 host-file hashes match; original system Docker stays inactive and host TAP
+absent. Full acceptance and all other task statuses remain unchanged.
+
+T093 component closure 2026-11-04: source `0bb5af6f726b2037b860b249445af16417e1974d`
+passes 83 actual-recording guards, native exchange across three isolated Linux
+workspaces and one real browser journey at both viewports with four actual uploads.
+All 527 inputs match Git and final stages; six UI assets reproduce exactly.
+Protected snapshot binding, sanitized inert project/evidence/report exchange,
+exact dependency identities including compiled Profile pins, original 1.0 report
+compatibility, invalid versus unavailable integrity and incompatible host-local
+binding refusal are verified. Six recorded evaluations and two annotations preserve
+identity/history. No new run, operation, evaluation or dependency fetch is created.
+Original assets remain unchanged; four native backends exit and three roots release.
+See `evidence/studio/M4-native-autoverse-exchange/` and ADR-0062 for the clause audit,
+separate same-agent review and exact packages. Counts: **70 completed / 20 in progress
+/ 10 blocked; zero accepted milestones**. T091/CARLA, full T095/AC-029, Windows and
+broader release/human/AT/performance/package/independent milestone gates remain open.
+
+T039/T098 installed recovery progress2026-11-04: source `96f4b9f41aaa3a2c9f4239e160a2e83b518c3eb3`
+passes clean183-payload pinned prepared-cache offline installation, automatic package
+UI discovery, Unicode ownership/restart/full backup/restore/corruption/non-overwrite
+and controlled known-schema0 copy migration. All529 final inputs match Git;
+three real browser checks pass across both viewports with four actual uploads.
+No new run, operation or evaluation is created; original recording and639+93
+asset hashes match. Four original backend instances exit and three roots release.
+Three earlier focused Autoverse discovery/unavailability guards retain an explicit
+driver-only source amendment. Current host reporting follows ADR-0063: native Linux
+and Windows required, Linux recorded, Windows NOT_RUN; old ADR-0036 evidence retained.
+See `evidence/studio/M1-installed-autoverse-recovery/`. T039/T098 stay unchecked;
+all task statuses remain70 completed/20 in_progress/10 blocked, zero milestones.
+Windows, clean-host/network provision, full acceptance and independent review remain
+open. T091 CARLA readiness is unchanged; no simulator rerun was attempted.
+
+T067 finite-reference verification closure2026-11-04: Autoverse-based inert fixtures
+meet200visible Elements/400connections and50000events/200displayed rows. All30-sample
+series after1documentedwarmup pass independently at1024x768/1440x900: open/validation
+p951167.5/1285.7ms, selection47.0/45.9ms, history411.5/407.5ms against unchanged
+3000/150/2000ms thresholds. Native keyboard structured alternatives/focus/paging,
+actual200CSS/viewport-visible nodes/400edges, bounded rows and no overflow pass.
+Source2e0c782 contributes534 exact tested inputs; current49d4c56 adds only two separately
+verified preparation/visibility tools. Duplicate large-resource inspection parsing
+is removed with8actual-source guards; all sources, original93-record journal and
+639+93asset hashes remain unchanged. See `evidence/studio/M2-operability/autoverse-20261104/`
+and ADR-0064 for every literal task clause, raw measurements and original failures.
+Counts: **71 completed / 19 in progress / 10 blocked; zero accepted milestones**.
+T038/full critical-workflow/a11y matrix, current Windows obligations, live producer/
+control, other engines, hardware/human/AT, packaging and full AC030/031/SC008 remain
+independent and unwaived. T091 CARLA readiness is unchanged; no new simulator run.
+
+T033 terminal-capture verification progress (2026-11-04): three contributor test
+files still injected delayed reports through Path.read_text after secure report
+acquisition moved to the anchored bounded reader. The original 57 cases produce
+16 failures / 41 passes; the corrected injection passes all 57 on baac6a7, with
+all 83 original assertion ASTs unchanged and 536 Git-matching inputs stable.
+Production/runtime/frontend inputs are unchanged. See
+`evidence/studio/M1-terminal-capture-20261104/`. No executable reference workload,
+simulator or physical action was run. T033 stays in progress; the historical
+late-Stop cause, full matrix, Windows and milestone gates remain open. Counts
+remain 71 completed / 19 in progress / 10 blocked, zero accepted milestones.
+
+T091/T097 original-observation playback progress (2026-11-04): the actual completed
+Autoverse journal supplies21 original telemetry receipt records for bounded native
+keyboard record playback/paging, without inventing a signal or clock projection.
+Source9895675 passes22 checks at both widths, the existing recorded comparison
+journey and the original finite200/400 and50000/200 benchmark with30 samples after
+one warm-up. Both page-focus failures are retained before repair. All541 selected
+inputs and six reproduced UI assets bind final phases; backend/runtime sources,
+original canonical bytes and execution ledger counts remain unchanged. Evidence:
+`evidence/studio/M4-original-observation-playback-20261104/`; ADR-0065. No new live
+execution. T091's fresh rerun/CARLA prerequisite, broader T097/Windows/full acceptance
+remain open. Counts stay71 completed /19 in progress /10 blocked, zero milestones.
+
+T091 numeric comparison admission repair (2026-11-04): an unknown-source inert
+counterexample previously became compatible and actual Autoverse decoded-copy
+fixtures acquired reference units from shape. Source73039ef gates that decoder
+through existing admitted codec/context identity, preserves original integrity/
+status/configuration and leaves unsupported source completeness uninterpreted.
+Known reference partial evidence remains blocked. Final62 focused, one native
+comparison case/both widths and22 playback checks pass on543 stable Git-bound
+inputs and six unchanged UI assets. All84 original report assertion ASTs remain.
+See `evidence/studio/M4-comparison-evidence-admission-20261104/` and ADR-0066.
+No new reference/simulator/device workload; original canonical bytes and execution
+counts stay unchanged. T091/T097/full rerun/Windows/acceptance remain open. Counts
+stay71 completed /19 in progress /10 blocked, zero accepted milestones.
+
+T075 observation clock repair (2026-11-05, ADR-0070): oversized backend/stored
+clock integers use the existing typed refusal; malformed provider uncertainty
+remains an invalid response and known clock unavailability survives delegation.
+Authenticated Linux ASGI fixtures preserve original receipts/corrupt bytes and
+refuse redelegation. No endpoint, physical command or runtime authority is added.
+T073/T074 integration prerequisites and T075 remain open; no task closes. Evidence:
+`evidence/studio/M3-probe-clock-overflow-20261105/`. Latest user instruction is to
+finish this current repair/verification, then pause all work until explicit resume.
+Final candidate a92f42e passes59 checks (18 new,41 unchanged), lint/format,
+architecture and planning-package checks on551 unchanged Git-bound inputs. The
+current task is finished; all work now stops. Windows remains independently
+frozen. Counts71/19/10; zero accepted milestones.
+
+T038 diagnostic recovery progress (2026-11-05, ADR-0071): the shared readiness/run
+explanation now offers an explicit refresh/retry read. Its stable button preserves
+keyboard focus through recovery and respects a newer focused action. Actual
+copied Autoverse facts, keyboard event navigation, selected contrast, a labelled
+HTTP503 followed by actual recovery, and delayed actual replies are verified at
+both desktop sizes. Final committed source60afba9 passes six diagnostic checks
+and the original unchanged22 playback checks on553 stable Git-bound inputs and
+six reproduced UI assets. Build/typecheck, lint, architecture and planning pass.
+Original two red failures and the initial six-case cohort are separately retained
+at `evidence/studio/M1-diagnostic-keyboard-20261105/`. No provider/model starts and
+no Windows work is resumed. T038/T097 stay open; counts71/19/10, zero milestones.
+
+T038/T097 evidence-import navigation progress (2026-11-05, ADR-0072): native
+keyboard file-choice handoff, actual valid/damaged Autoverse inspection, selected
+contrast and malformed-ZIP recovery extend the Linux critical-flow matrix. Late
+actual201/422 replies cannot replace Home/Catalog or a newer selection. The latest
+busy label survives an older completion; accepted imports remain retained without
+run authority. Initial14 browser checks pass with12 inert imports and unchanged
+execution ledger/canonical evidence. The first legacy1.0 archive had four missing-
+profile fixture failures, separate from eight actual UI-context counterexamples;
+current prepared1.1 passes normal keyboard inspection on the original product.
+Final source36861b2 passes14 new keyboard cases,1 original inspection case,
+6 existing diagnostic cases and22 existing playback cases, on555 stable Git-bound
+inputs and6 reproduced UI assets. Existing imported-file preservation is broadened;
+14 prior canonical files match after final verification. Build/typecheck, helper
+lint, architecture and planning pass. Qualified evidence/review is retained at
+`evidence/studio/M4-evidence-import-keyboard-20261105/`. T038/T097 remain open;
+Windows stays frozen; counts71/19/10 and zero accepted milestones are unchanged.
+
+T091 post-reboot preparation (2026-11-05): the old namespace owner birth no longer
+matches, so old native wrappers/enrollment are historical. A fresh private rootless
+namespace/endpoint reuses the separate test environment's3 cached image IDs;8 test
+containers stay stopped. Four approved virtual TAPs are recreated only inside that
+namespace and KVM API12 is observed. System Docker identity/host interface names
+remain unchanged. No guest/simulator/workload starts and no live admission is
+claimed. Fresh native wrapper, CARLA overlay/private display, enrollment/readiness
+and complete actual rerun observations/cleanup remain required. T091 stays open;
+counts71/19/10,zero milestones; Windows remains frozen. Evidence:
+`evidence/studio/M4-autoverse-postboot-environment-20261105/`. Goal stays active.
+
+T091 fresh live verification progress (2026-11-05, ADR-0073): fresh native entry,
+private X11 framebuffer, unchanged pinned CARLA overlay and exact current enrollment
+are verified. Historical installation identity stays incompatible; no guard is
+weakened. A new original full two-child campaign passes Android/APK, vehicle speed,
+canonical integrity and cleanup. Its separately captured isolated ADB helper is
+closed after ownership/private-network/empty-device checks. An actual fresh-source
+rerun also reaches Android/speed and stops with complete cleanup, but its verifier
+then fails stale provider-identity/diagnostic expectations. Those two contributor
+expectations are repaired:29 original assertions remain unchanged and exact left/
+right identity assertions are added. Actual retained-record comparator cases pass
+both same/different provider relations. Full repaired rerun repeat and original
+clause audit remain pending; no task closure. Evidence being retained at
+`evidence/studio/M4-fresh-autoverse-rerun-20261105/`. Counts71/19/10,zero milestones;
+Windows remains frozen; the full goal stays active.
+
+T091 final fresh-source verification checkpoint: 2026-11-05 final fresh-source rerun checkpoint: complete actual native rerun passes on f96fe961dd21c8aba8f67df468c1e2a29c354e5f after ADR-0073 verifier repair. Original full rendered/sensor/Android/vehicle pipeline retained;81 valid canonical records/28 observations,16 original resource process instances exited,3 exact runtime containers stopped,18 captured driver descendant handles exited. Original/copy recording and current draft preserved; retries/admission/read-only ledger assertions pass;555 source inputs/6 UI assets unchanged. First failed verifier and campaign pending-helper observation retained separately; both isolated ADB helpers closed with verified ownership/private network/empty devices. Private display/overlay/rootless daemon stopped, all8 test containers stopped, host mount gone; system Docker identity/host interfaces unchanged. Original T091 quantity/gap/clock/playback/rerun clause audit remains open; no new task closure or numeric compatibility/determinism/Windows/milestone claim. Evidence evidence/studio/M4-fresh-autoverse-rerun-20261105/. Counts71/19/10,zero milestones. User explicitly requested stop after current task; current verification/evidence checkpoint finished and work paused until explicit resume. Windows remains separately frozen.
+
+T091 completed after original clause/evidence audit: 2026-11-05 original T091 clause audit completed on d29b3b2:68 comparison guards (including six explicit FR-059 dimensions),30 no-native-contact refusal cases and12 labelled no-op installation-verification/publication cases pass. Actual successful frozen-rerun comparison/original28-payload playback and provider-reply matrix5 plus existing21-payload playback22 pass at1024x768/1440x900 on546b59c; product/6 UI assets unchanged on d29b3b2. The current audit fixes an enabled rerun control for an uninstalled recorded provider (ADR-0074), with accessible unavailable explanation; backend unchanged. Earlier complete actual fresh native rerun f96fe96 supplies Android/APK/speed/canonical/cleanup/fresh-admission proof through139 unchanged backend/contract/config/lock inputs. Inert fixtures are not live readiness; initial monitor interruption and3 actual UI failures retained. Canonical sources/copies and ledgers unchanged, captured browser handles exited; partial FD observation qualified. All literal clauses/dependencies proven; T091 completed. Windows, physical/human/AT, combined AC-029/package/performance/independent milestone gates remain open. Evidence evidence/studio/M4-comparison-rerun-closure-20261105/. Counts72/18/10,zero accepted milestones. User resumed goal; Linux/Autoverse work active and Windows freeze unchanged.
+
+T096 current performance component progress: 2026-11-05 current finite/queue progress: current native Linux CPU/device-isolated Autoverse-derived benchmark passes all six declared30-sample series after1warmup on db236b2: open/validation p95 1152.9/1249.7ms,selection46.3/46.3ms,history363.6/374.8ms at1024x768/1440x900 under unchanged3000/150/2000ms limits. Initial1024open warmup3711.9ms retained,not a cold-start pass. Actual200visibleElements/400edges separately verified; synthetic50000events/200rows remain inert provenance-based load. Backend332800000byte peak RSS sampled;canonical originals/prepared/copies and execution ledgers preserved;all captured11/10 process handles exit. Original stream suite24pass/1fixture source-identity refusal retained; new synthetic fixtures get matching unavailable/no-operation snapshots without weakening export guard;53stream/reader cases then pass with native subprocesses forbidden on88b7b12. Only two contributor files differ after timing; current production/sixUI bytes unchanged, visibility/helper change independently verified. M4 global feature availability checked,not concurrent live analysis. Full T096 real producer/accepted control-cancel under slow/high-volume presentation and complete queue/control portability/linked acceptance remain pending; no task closure. Next live lane requires fresh ownership/namespace/readiness of the separate approved Autoverse test environment. Windows remains required/unverified/frozen;goal active,72/18/10,zero milestones. Evidence evidence/studio/M4-performance/autoverse-20261105/.
+
+
+T096 live pressure checkpoint: 2026-11-05 live pressure checkpoint: two complete actual rendered/sensor/Android Autoverse attempts reach real speed but fail409 CONTROL_LEASE_EXPIRED while maintaining input under concurrent history/comparison/campaign and paused SSE reads. Both original failures retained; fresh post-setup lease in final f2d18ce does not resolve expiry. Cost-aware verified-capture retention keeps original2-entry/64MiB budgets; source-backed red1/3 becomes3/3pass,93 contact-forbidden reader/stream guards and68 nonexecuting comparison checks pass. No accepted pressure Stop/Cancel or current finite-repeat claim; T096 remains in_progress. Independent cleanup confirms16 original resource instances/3 exact runtime containers released for each case,65/62 valid journal records, source/copy preservation and16/15 observed descendants exited. Isolated ADB/display/FUSE/rootless owners shut down;8 test containers stopped,host mount gone,system Docker/interfaces unchanged. Verification checkpoint finished with failures retained; work paused until explicit user resume. Windows remains frozen;72/18/10,zero milestones. Evidence evidence/studio/M4-control-pressure-20261105/.
+
+
+T096 current Linux control/presentation verification: 2026-11-05 current Linux control/presentation component: full uninstrumented rendered/sensor/Android/speed Autoverse Stop and Cancel pass on7c9589b under real advancing producer plus paused/disconnected streams and explicitly inert50000-record history/M4 reads. Acknowledgments85.9/46.9ms,terminal cleanup36.58/30.14s,45/37 driver frames max128.9/159.2ms under unchanged0.75s lease; original request/HMAC/producer receipts, exact retries, frozen/source/copy/synthetic bytes and expected ledger deltas pass. All16 original resource instances/3 containers per case release; captured19/17 descendant handles exit. Fresh six original30-sample/one-warmup finite series pass at1024/1440: open1181.3/1220.0ms,selection46.4/45.9ms,history138.6/140.4ms p95 against unchanged3000/150/2000 limits. First1024open warmup3694.7ms retained,no cold pass. Backend sampled peak537427968bytes/716samples exceeds prior332800000; no general memory/GPU-health guarantee.210 affected nonexecuting checks/zero native contact and68 comparison checks pass. Seven original whole live failures, diagnostic/earlier passes, fixture/setup failures and wrong81-record comparison source remain qualified; original93-record comparison assertion preserved. Bounded source retention, lifecycle/derived observation separation with exact-row CAS, awaited current session lookup, owned late-container readback within original budgets and verified terminal history cache retain authority/integrity/unknown clock semantics. All owned live services shut down;8 exact test containers stopped,overlay mount gone,system Docker/interfaces unchanged. T096 stays in_progress for remaining required-host portability/full linked acceptance; Windows separately frozen. Counts72/18/10,zero milestones;full goal remains active. Evidence evidence/studio/M4-performance/control-20261105/.
+
+T038/T097 scenario authoring keyboard progress (2026-11-05): 2026-11-05 scenario authoring keyboard progress: cc981c0 passes8 new authoring,6 existing diagnosis and14 existing evidence-import native Linux Chromium journeys at1024x768/1440x900. All565 selected source inputs and6 exactly reproduced UI assets match across final cohorts. Original2pass/6fail deletion-focus cases remain retained; an optional disconnected-opener fallback restores the matching Add control while Escape/rejected removals restore Remove. Copy-local actual Autoverse draft edits preserve opaque source and canonical recordings/execution ledgers; no provider/workload starts. Build/typecheck, helper lint, architecture/planning pass. T097 stays open for full added-flow lab/campaign/export and actual AT/required-host acceptance; Windows remains frozen. Counts72/18/10,zero milestones; goal active. Evidence evidence/studio/M4-accessibility/authoring-20261105/
+
+T038/T097 campaign/inventory keyboard progress (2026-11-05): 2026-11-05 campaign/inventory keyboard component: cc459ab passes8 actual-retained-campaign/labelled-error and36 unchanged actual-empty/labelled-inventory Chromium journeys at both required viewports, on568 stable Git-bound inputs and6 exactly reproduced UI assets. Six initial campaign failures retain the missing child-heading focus/older-error routing defect; two baseline moved-focus controls pass on the original UI. Original six callbacks are unchanged; the guarded child-heading target repairs focus without stealing newer focus. Both final cohorts preserve original databases/recordings, copied canonical bytes and execution counts; zero new provider/preflight/workload/campaign and zero inventory mutative requests. All17/45 captured pidfds exit,0 capture races; no complete process/GPU-health claim. Build/typecheck, helper lint, architecture/planning pass. Full lab reservation/probe/binding, fresh campaign operations, assessment/export and actual AT/required-host matrix remain open; coverage.json records scope. Windows stays frozen; counts72/18/10,zero milestones; goal active. Evidence evidence/studio/M4-accessibility/campaign-inventory-20261105/
+
+T038/T097 lab software-fixture keyboard progress (2026-11-05): 2026-11-05 lab software-fixture keyboard progress: 48cee68 passes84 selected native Linux Chromium cases at both required viewports (82 unchanged reservation/probe/recovery bodies plus2 native field-entry journeys). All570 source inputs match Git and stay unchanged. Every84 fixture host verifies6 selected UI files via504 HTTP hashes, equal to reproducedcc459ab assets with unchanged production/build inputs. Trusted optional fixture static-dir preserves its old default; initial Lab navigation uses Tab/Enter. Native0/60/90-second field entry, labels/focus/contrast/bounds, exact fencing reserve/renew/release and actual negative API/recovery cases pass. All84 hosts retain shutdown witnesses;175 captured pidfds exit,0 capture races/unreadable capture-time FD sets/GPU observations, no extra driver descendant cleanup. In-memory uncertainty remains:66 witnesses retain0 leases,18 retain1; no physical release/safety claim. All84 run/snapshot/campaign/evaluation ledgers stay empty.252 private bootstrap/session values excluded,84 private markers owner-only. Current lint/typecheck, architecture/planning and unchanged original test/production bindings pass. Full binding/substitution, assessment/export/fresh campaign keyboard, actual AT/device/required-host acceptance remain open; Windows frozen, counts72/18/10,zero milestones, goal active. Evidence evidence/studio/M4-accessibility/lab-operations-20261105/
+
+T038/T097 historical assessment keyboard/focus/contrast progress (2026-11-05): 2026-11-05 historical assessment keyboard/focus/contrast progress: 27faf83 passes12 new native keyboard journeys and19 unchanged older browser/response checks at both required viewports, on572 stable Git-bound inputs/6 reproduced UI assets. Explicit inspection/paging focus is guarded by request/intent/current focus/dialog ownership; the display-identity/schema function is unchanged. Six initial product focus failures remain separate from two source-dialog test assumptions; corrected6 controls pass original UI. Intermediate10/2 retains a self-imposed2px outline assumption; native visible bounded1px focus satisfies the original visible-focus requirement. Actual disclosure text3.3855 contrast fails4.5 at both sizes; one CSS colour repair yields5.9306 on the same test file/threshold. A zero-selection grep and unsupported-mapping prerequisite assumption remain separately retained. Actual6 historical definitions/results preserve pass/fail/indeterminate/metric/error; current missing provider mapping remains unsupported and evaluation disabled. No new provider/model/evaluation; original/copy bytes and ledgers stable, roots release, captured21/16pidfds exit. Current lint/typecheck, architecture/planning,572source/6asset/Git/reproduction and14private-session exclusions pass. Full registered-mapping evaluation submission, other flows/actual AT/required-host acceptance remain open; Windows frozen; counts72/18/10,zero milestones, goal active. Evidence evidence/studio/M4-accessibility/assessments-20261105/
+
+T038/T097 native export keyboard progress (2026-11-05): 2026-11-05 native export keyboard component: ff52456 passes8 distinct native Linux Chromium journeys at1024x768/1440x900, plus bounded readback of8 actual ZIPs. Project imports retain exact authored/layout bytes, distinct identities, empty private bindings and actual200/valid compiler semantic/plan digests; frozen evidence retains original snapshot/journal/6 recorded evaluations and inert authority. Labelled503 refusals preserve focus and actual retry yields one download. Copied ledger gains exactly8 export operations/8 idempotency receipts and2 project/2 importedEvidence records; original recordings/database/copied canonical bytes preserved. All575 selected inputs match Git;6 UI assets match previously reproduced27faf83 with unchanged production/build inputs. All17 captured pidfds exit,0 capture races/GPU observations where sampled; no complete short-lived coverage claim. Initial descriptor-content verifier assumption and stale outer read-only accounting failure remain qualified, not product failures; no unsaved raw traceback claimed. Lint/typecheck/architecture/planning and6 private-session exclusions pass. No provider/model/evaluation/campaign starts. T038/T097/full original acceptance remain open; counts72/18/10,zero milestones. Current verification checkpoint finished; work paused under user stop-after-current-work instruction until explicit resume. Windows independently frozen. Evidence evidence/studio/M4-accessibility/exports-20261105/
+
+2026-11-05 work-state correction: user explicitly reactivated keep going without interruption after the export checkpoint. Continue the complete original plan; checkpoints do not authorize pauses. T038/T097 statuses and counts72/18/10 remain unchanged. Windows remains independently frozen.
+
+T038/T057-T059/T097 offline binding progress: 2026-11-05 offline binding authoring repair (ADR-0080): source5ebd81c permits valid copied Autoverse binding edits without an installed runtime descriptor, retains blocked PROVIDER_UNAVAILABLE/null resolution and never substitutes a reference descriptor/configuration. Strict resolution/comparison/admission remains unchanged. Six new authoring/refusal cases plus26 affected backend checks pass;14 native keyboard journeys pass at1024x768/1440x900 on578 Git-bound inputs/6 unchanged previously reproduced UI files. Logical/opaque source, missing-asset422, exact physical compiler rejection, stale412/reopen and held actual-reply intent boundaries are verified. Initial locator/fixture/diagnostic assumptions and concurrent12pass/2timing failures remain distinct; isolated14pass with identical inputs/unchanged limits does not erase timing failures or prove contention performance. Original/copy canonical bytes and execution ledgers preserved, original handles/root released; final23 captured pidfds exit, incomplete short-lived coverage qualified. Lint/typecheck/architecture/planning pass; credentials redacted from failure headers/decoded attachments. No provider/model/device/evaluation/campaign starts. Counts72/18/10,zero milestones; full remaining matrix/AT/required-host/fresh mapping/campaign and hardcoded header-scope issue stay open. Goal ACTIVE without checkpoint pauses; Windows independently frozen. Evidence evidence/studio/M4-accessibility/bindings-20261105/
+
+T038/T097 selected-provider scope progress: 2026-11-05 truthful selected-provider header: source06d8931 replaces hardcoded draft reference scope with selected provider identity/current declared scope or explicit unavailability, using strict Boolean availability and named status; historical run branch/admission unchanged. Four native cases (actual absent Autoverse and real core descriptor with inert source-only projects) plus14 unchanged binding journeys pass at both required viewports on580 identical Git-bound inputs/6 exactly reproduced UI assets. Twelve selected contrast measurements pass4.5 (label/id5.7174,warning5.4650,info5.2558). Same final tests fail4 on retained original UI; initial two header/two stale-list setup failures and first repair2pass/2setupfail remain distinct. Explicit fixture reload changes no product polling/timeouts. Backend32 inherited from5ebd81c through575 unchanged prior inputs including all backend/contract/test bytes, not rerun. Originals/copycanonical/executionledgers unchanged; scope cohorts add2 inert project records, no workload. Roots release, captured13/23pidfds exit; sampled coverage qualified. Seventy retained source/derivative hashes and10session-value exclusions; lint/typecheck/build/reproduction/architecture/planning pass. Earlier concurrent binding12/2 timing failures remain open; no general performance claim. Counts72/18/10,zero milestones; full fresh mapping/evaluation/campaign/AT/browser/required-host gates remain. Goal ACTIVE without checkpoint pauses; Windows independently frozen. Evidence evidence/studio/M4-accessibility/provider-scope-20261105/
+
+T038/T097 genuine historical evaluation submission progress: 2026-11-05 actual evaluation submission keyboard component: source3f81c46 passes14 new native journeys and12 unchanged unsupported/read-only journeys at both viewports on583 identical Git-bound inputs/6 reproduced UI assets. Fresh normal launcher enrollment verifies94 files/3 stopped native containers in the newly owned private namespace; current provider0.4.0 genuinely admits historical producer0.3.0 mapping. Cached assets reused, all8 containers stopped, no model/guest/device/new runtime. Capture origin/intent/immutable context/read sequence repairs2 reproduced submission-focus failures; assessmentReport guard unchanged and newer Home/focus/dialog intent preserved. All6 outcome types match actual historical semantics, reasons, input digests and evaluator identity. Before/after-acceptance503 retries keep key/body; actual digest corruption refused before acceptance. Exactly24 new eval/operation/idempotency rows, old rows/canonical/originalDB/lifecycle preserved; only verified latest derived IDs/observationVersion+24 change. Direct authenticated unregistered API422 EVALUATION_EVIDENCE_UNSUPPORTED accepts nothing. FD-observation permission failure and over-strict copied-run equality/secondary wrapper failure remain separate retained harness history, not erased product failures. Lint/typecheck/build/reproduction/architecture/planning/independent readback pass;69 source/derivative hashes,9 session/control values excluded. Captured34/21 test pidfds exit and roots release; sampled coverage qualified. Private daemon/overlay/display intentionally live for immediate fresh campaign verification; all8 containers stopped, host Docker/interfaces unchanged. Prior binding12/2 timing failures remain open. Counts72/18/10,zero milestones; full campaign/AT/browser/required-host and original gates remain. Goal ACTIVE without checkpoint pauses; Windows independently frozen. Evidence evidence/studio/M4-accessibility/evaluation-submission-20261105/
+
+T038/T097 evaluation component closeout and user hold: 2026-11-05 current evaluation keyboard component finished and evidence retained; user instruction to finish current work then stop is honored. No fresh campaign started. All three owned private infrastructure children exited through revalidated original supervisors; eight containers were stopped, original CARLA markers/host Docker/interfaces unchanged, private environment lock released. Shutdown retains overlay exit1 with empty diagnostics; verified original child exit is distinct from successful exit status. Seventy retained source/derivative pairs include final shutdown. Work waits for explicit resume; Windows remains independently frozen. No task status or milestone acceptance change.
+
+2026-11-05 work-state correction after evaluation closeout: user explicitly reactivated keep going without interruption. Continue the complete existing plan; no automatic checkpoint pauses. Windows independently frozen; all task statuses and counts72/18/10 unchanged.
+
+T038/T097 actual campaign creation/cancellation keyboard progress: 2026-11-05 actual campaign creation/cancellation keyboard component: source70b1982 passes8 new preview,2 full native campaign and8 unchanged retained-history journeys at both required viewports on586 identical Git-bound inputs/6 exactly reproduced UI assets. Three actual defects repaired:6.25px clipped matrix focus, diagnostic contrast4.368, missing accepted-cancellation report focus. Explicit origin reads supersede polls; origin supplied only for current intent and existing context/current-focus/dialog guards remain. Actual preflight/budget refusal, native keys, before/after-acceptance creation503 same-key/body retry, cancellation503/newer focus/dialog and actual retry verified. Two final actual campaigns each startone complete renderer/sensors/Android/APK child, observe nonzero simulated speed, verify frozen inputs, stop it and cancelone unallocated pending child. Six snapshot rows/files/digests and requested/effective identities agree; original projects/base snapshots unchanged. Each16 original component instances exit/3canonical container releases, latest3exactstopped; no contributor cancellation needed in final success. Original focus and harness/timeout/budget/readback failures retained; historical release versus latest reused StartedAt separated. Preflight setup30s matches existing nativeAPI bound; focus10s/workflow budgets unchanged; priorbinding12/2 timing failures unresolved. Read-only history preserves originals/canonical/database/ledgers; all test handles/roots release, all8cachedcontainers stopped, hostDocker/interfaces/CARLAmarkers unchanged. Four originalprivateinfrachildren remain owned/live for continuinggoal, no model/guest active.163sourceDerivativePairs/25sessionControlExclusions includingdecodedJSON. Component self-review only; full browser/AT/required-host/originalgates remain. Counts72/18/10,zero milestones, no task closure. GoalACTIVE/noautopause; Windows independentlyfrozen. Evidence evidence/studio/M4-accessibility/campaign-creation-20261105/
+
+T042/T057-T059/T038/T096/T097 semantic validation-context amendment: 2026-11-05 ADR0081 semantic validation-context correction: source2c92117 passes2 actual admitted-schema rollback cases,8 immediate schema/cache cases (included in broader65),65 source/SDK/CLI/semantic contracts,32 deployment/backend regressions and14 native source-only binding journeys at both viewports. Fresh-default semantic helper lost configured schema: original semanticAPI200 and bindingrevision1->2 before listRuntimeError retained. Optional trusted adapter now carries application/project/rebinding/genericcampaign context through both validation checks; source/revision/history preserved on422 MODEL_INVALID. Existing exact cache identity/bounds/copies/failurepolicy and fresh public compiler unchanged; no descriptor fallback or runtime authority.588 finalGit/native/backend sourceinputs;83 frontend/build inputs and6 reproduced assets exactly inherited. Current23capturednativepidfdsexit, rootsrelease, originals/canonical/DB/executionledgers preserved; no new model/guest/referenceworkload/provider/device. Bounded fullprofile14 andlight14+32 diagnostic cohorts identify repeatedvalidation but do not explain earlier12/2 timeouts; current14/65 and separate32 backgrounds differ, no controlledspeedup/SLOclaim.31privateprofilehashes,76sourceDerivativePairs/9sessionControlExclusions;0newlint/20unchangedappfindings,4context-onlyASTchanges. All privateADB/display/overlay/daemon originalchildren stopped, overlayexit1retained,8cachedcontainers stopped/environmentlockreleased/hostDocker/interfaces/CARLAmarkersunchanged. Component self-review only; full original browser/AT/requiredhost/externalgates remain. Counts72/18/10,zero milestones/no taskstatuschanges; goalACTIVE, Windows independentlyfrozen. Evidence evidence/studio/M4-accessibility/semantic-context-20261105/
+
+T038/T097 global shell scope progress: 2026-11-05 global shell scope correction: source808dc18 removesoneunconditional REFERENCE PREVIEW JSXbadge. Same4extendedactualprovider-scope keyboard journeys pass atbothviewports; original4fail onoldmarkup (compact1024CSS hidesit visually,1440 exposesit). Existing selected-provider/historicalscope remainscontextual; no newmaturity/readiness claim.6unchangeddiagnosticjourneys and12existingcontrastobservations pass.588Git/finalcohortinputs/6reproducedUIassets; onlyApp.tsx/scope-test differfrom2c92117,586otherinputs includingallbackend/tests identical, prior65/32 inheritednotrerun. Sourcefixtureprojectcounts1->3perScopecohort,1->1diagnostics; no model/provider/guest/evaluation/campaign/physicalaction. Originalrecording+DB/copiedcanonical/executionledgers preserved;31/13/15capturedpidfdsexit,rootsrelease, sampledcoveragequalified,infrastructureoff.43sourceDerivativePairs/6sessionExclusions includingdecodedJSON; typecheck/architecture/planningpass. Component self-reviewonly; fullbrowser/AT/requiredhost/externalgates andold12/2timingfailures remain. Counts72/18/10,zeromilestones,no taskclosure; goalACTIVE/nopause,Windowsfrozen. Evidence evidence/studio/M4-accessibility/shell-scope-20261105/
+
+T030/T038/T097 retained-results and actual AT progress: 2026-11-06 retained-run selection and actual Linux AT progress (work begun 2026-11-05): source 240778b repairs fresh-browser missing selection and stale-list status precedence. Two original missing-control reds and two stale-metadata reds precede 16 passing selector journeys; unchanged six diagnosis and 22 playback journeys pass on the final six exactly reproduced assets. Two actual Chromium156/Orca42/AT-SPI2.44/SpeechD0.11.1/eSpeak NG->ALSA null journeys use 73 native XTest keys each through real retained Autoverse selection, Diagnosis and evidence navigation. 595 identical source inputs bind all final cohorts to Git; nine actual AT snapshots and 407 events per viewport have zero errors/drops/truncation. Original recording+DB/canonical/ledger guards pass; AT also checks copied project files and all non-session SQL records. Owned handles exit and roots release; process capture gaps are qualified, not full coverage. No workload/provider registration/guest/evaluation/campaign/physical operation. Typecheck/Ruff/syntax/architecture/planning pass; previous65/32 backend checks inherited through unchanged backend bytes. 510 retained pairs and 75 session/control exclusions include decoded JSON checks; historical exploratory/tool failures retained with source limitations. Actual automated AT scope is retained results/diagnostic navigation only: no auditory/human, full added-flow, Windows or milestone acceptance. Counts72/18/10, zero accepted milestones, no task closure. Goal ACTIVE without checkpoint pauses; Windows independently FROZEN. Evidence evidence/studio/M4-accessibility/retained-selection-orca-20261105/.
+
+T038/T075/T084/T097 actual authoring/inventory AT progress: 2026-11-06 actual AT authoring/inventory progress: candidateee3b174 passes six real Orca/AT-SPI journeys (conditions, actual empty inventory, retained-results regression at both required widths). All599source inputs match Git/cohorts; six UI assets and earlier44native browser results inherited through exact unchanged production/test bytes. Conditions use actual XTest Ctrl+A/Shift/native keys, real invalid JSON announcement and AT editable-text readback, one normal SDK-validated semantic edit, persisted reopen/cancel and restored focus. Independent readback permits only selected project revision16->17, one revision seal and11new files; all previous bytes/other records/frozen inputs/ledgers/originalDB preserved. Empty actual inventory has2reads/zero writes and real completion focus/speech; no physical claim. AT acquisition waits independently of DOM within10seconds, retains each observation, no test retry. Sampled process captures qualified; all captured handles exit/rootsrelease. 395 retained pairs/48known session-control exclusions; exploratory instrumentation failures preserved, no product bug claimed. No workload/guest/evaluation/physical operation or human/auditory acceptance. Task counts72/18/10,zero milestones/no statuschanges. Windows frozen; goalACTIVE. Evidence evidence/studio/M4-accessibility/orca-authoring-inventory-20261106/.
+
+T038/T097 stimulus actual AT progress: 2026-11-06 stimulus actual AT progress: candidate3ccd39a passes8 real Orca/AT-SPI journeys (stimulus via keyboard Close button plus conditions/inventory/retained regressions, both widths) on600 Git-identical inputs and6 unchanged reproduced UI assets. Native invalid-JSON speech, selected-source AT text, edited schedule AT value and create/update/remove focus/speech verified. Independent readback admits exactly3 selected-project revisions16->19 and expected files, restores original Scenario semantics and preserves all previous bytes/other records/unknown payloads/frozen evidence/originalDB/ledgers. Guard audit3 actual positives+28 corruption refusals is read-only. Two final direct-Escape source cases FAIL missing SSIP return-button utterance despite DOM/AT focus; installed Orca42 trace shows hidden select-menu context then silent locus update and duplicate-focus suppression. No hang/UI defect/fix claimed; Close alternative does not resolve that gap. Installed Orca unmodified; owned wrapper adds diagnostic line buffering/stack dump only. All captured handles exit/roots release, sampling gaps qualified. 554 retained pairs/54 known session-control exclusions; earlier failed probes retained. No provider/workload/guest/evaluation/physical operation or human/auditory/milestone acceptance. Counts72/18/10/no statuschanges; Windows frozen; goal active. Evidence evidence/studio/M4-accessibility/orca-stimulus-20261106/.
+
+T038/T097 observer/metric actual AT progress: 2026-11-06 observer/metric actual AT progress: candidatedfaef4e passes6 real Orca/AT-SPI journeys (observer/metric authoring plus stimulus keyboard-Close and retained-results regressions at both widths), on601 Git-identical inputs/6 unchanged UI assets. Native sampling/acceptance Text values and checked observer verified. Actual422 referenced-observer removal is announced with project unchanged; Escape restores focus/speech. Dependency-ordered removal yields4 revisions16->20,42 expected files, original Scenario semantics and unchanged previous bytes/other records/unknown payloads/frozen evidence/originalDB/ledgers. New-path audit3 actual positives+27 corruption refusals is read-only; all4 prior verifier function ASTs identical. Each observer case30 snapshots, zero observation errors/drops/truncation. All captured handles exit/roots release, sampled gaps qualified. Prior direct-Escape source speech failures remain unresolved, not rerun or promoted; no production change. 289 retained pairs/21 session-control exclusions. No provider/workload/guest/evaluation/physical operation or human/auditory/milestone acceptance. Counts72/18/10/no statuschanges; Windows frozen; goal active. Evidence evidence/studio/M4-accessibility/orca-observers-20261106/.
+
+T038/T097 initial-source focus repair: 2026-11-06 selected-source initial-focus repair (ADR0083): candidate2391af4 passes4 actual XTest/Orca/AT-SPI stimulus journeys (directEscape and keyboardClose,both widths) plus14 final native-browser cases (8 unchanged authoring+6 explicitlyinstrumented earlyResource/caret/Escape counters). Samecurrent601-input backend/testtools with old240778b UI reproduces missingSSIPutterance at1440; current6newUIassets reproduce exactly. OnlyViews initialeffect andauthoringTS change; other599inputs/backend/ATtools identical. Two browserframes, cleanupcancel, exactCloseorigin/currentfocus/connectededitor/topmodal guard coordinateinitialanchor without stealing newerintent; manualsource/ranges/bytes/persistence/authority unchanged. New counters exactprojectequal/zero writes. ActualAT independentlychecks3 revisions16->19/32newfiles, intermediateScenario states/unknownpayloads/allpreviousbytes/otherrecords/frozeninputs/originalDB/ledgers unchanged. AllcapturedATpidfdsexit withsamplegapsqualified; nativeoriginalhandlesSIGTERM-15/rootrelease retained, noalldescendantclaim. 295 pairs/22 knowncontrolstrings/8DBs includingnative locators; decodedJSONattachments sanitized. Exporterzeroexit/taggedhash assumptions correctedwithoutproduct/test changes. SpecificrecordedsourceEscape gapresolvedforthiscandidate; priorfailureshistorical. No workloads/guests/providerregistration/physicalaction/human/auditory/Windows/milestone acceptance. Counts72/18/10/no statuschanges, goalactive. Evidence evidence/studio/M4-accessibility/source-initial-focus-20261106/.
+
+T038/T097 fault intent actual AT progress: 2026-11-06 fault intent actual AT progress: candidate5fd02bc passes6 real XTest/Orca/AT-SPI journeys (fault edit, fault source and stimulus regression,both widths) on602 Git-identical inputs/6 unchanged2391af4 UI assets. Timed Profile controls/actualAT numeric+opaque values, unavailableproviderchoice text, zero-duration clienterror speech/zeroPOST/projectunchanged, correction, Recoveryedit and removalcancel/remove verified. Source pair reads fullselected fault extension mapping and directEscapefocus/speech. Independentmain3revisions16->19/32files andsource2revisions16->18/21files preserveallpreviousbytes/otherrecords/unknownpayloads/frozeninputs/originalDB/ledgers andrestoreScenariosemantics. FivepreviousverifierASTsidentical. Audit6actualpositives+54record/file+12hash-consistentsemanticcorruptionrefusals leavesfixturesreadonly. Main29/source25snapshotsstaywithin32/115s bounds;allobservationerrors/drops/truncation0. Allcapturedoriginalhandlesexit/rootsrelease,samplinggapsqualified. 358 pairs/24 controlstrings/8DBs; exporterClosevsEscapeassumptioncorrectedwithouttestchanges/reruns. No production/providerregistration/workload/guest/physical/human/auditory/milestoneclaim. Counts72/18/10/no statuschanges. Userrequestedfinishcurrentworkandstop; workPAUSEDaftercomponent,Windows separatelyFROZEN. Evidence evidence/studio/M4-accessibility/orca-faults-20261106/.
+
+
+Existing Autoverse blueprint reproduction progress (2026-11-10): user explicitly
+requires reuse of the existing development blueprint, not a new Lite-only variant.
+The unchanged autoverse-platform eight-file/six-binding System passes24 targeted
+contracts,12 actual cached-Release native bridge contracts and2 native Studio /
+Chromium journeys at1024x768/1440x900. Export/import preserves exact document
+objects and both compiled digests; absent enrollment blocks Start and zero runs
+are created. New from-scratch guide records actual host prerequisites, Android
+router setup, complete rendered/sensor/drive/Stop checks and recovery. Fresh npm
+install/build passes; fresh Python install fails because the configured remote
+does not supply pinned SDK12615d4. Full live verification remains NOT_RUN with
+8.7GiB available versus previous11GiB workload plus6GiB reserve; capacity question
+is pending. Lite flow execution/fault scheduling are not wired into the existing
+provider and are not claimed. No factory/provider/topology changes, original
+project/history preserved, no task closures; counts72/18/10,zero milestones.
+Original implementation hold and independent Windows freeze remain. Evidence:
+`evidence/studio/autoverse-reproduction-20261110/`.
+
+
+Existing Autoverse full local verification after capacity recovery (2026-11-10):
+The earlier RAM block is resolved by the user. Fresh ownership/enrollment of the
+separate prepared cache runs the unchanged default600-second autoverse-platform
+System on93ef1d9. Actual rendered camera/radar/GNSS, owned native Pygame throttle/
+brake, observed vehicle speed and Android APK/WebRTC/visible speed are verified.
+Orchestration/Communications/Evidence tabs and one shared identity-verified capture
+with426/1134/1560 records pass; requested/effective semantic and plan digests match.
+Public Stop reaches stopped/aggregate cleanup complete,22 provider components
+released;19 recorded process instances no longer live by exactPID/birth readback,
+8 cached containers stopped. Original supervisor/infrastructure children exit,
+overlay unmounted, host Docker/interfaces/originalCARLA markers unchanged. About
+26GiB RAM available afterwards;435MiB unreclaimable and233MiB vmalloc show no
+recurrence of earlier multi-GiB allocations. Two preparation-only helper failures
+and a contributor cleanup-enum assertion error are retained and qualified; no
+all-resource pidfd exit proof is claimed. Final recorded/assessed Argus verdict
+remains incomplete for known drops/degraded intervals; live-writer corruption
+diagnostics clear after sealing. Fresh Python source-distribution and missing
+Lite flow/fault integrations remain open. Full original implementation hold and
+Windows freeze preserved; no task closes,72/18/10,zero milestones. Evidence:
+`evidence/studio/autoverse-reproduction-20261110/live-verification.json`.
+
+Repository-based teammate handoff (2026-11-10): README links the existing guide
+and its branch checkout, independent PASS/FAIL/BLOCKED procedure, actual clean
+installation/live/Stop/memory observations and sanitized report requirements.
+No new blueprint or handoff ZIP is created. The Studio handoff branch is local;
+publication is not authorized and exact pinned platform SDK source distribution
+remains blocked. No runtime is restarted, no task closes and counts72/18/10 stay
+unchanged; original implementation hold and Windows freeze remain.
+
+Studio teammate handoff publication (2026-11-10): user explicitly said push.
+Branch feat/autoverse-reproduction-guide was pushed to origin; remote readback
+verified initial handoff commit8bfab872d1d1615574827f06ee8d94b1f168b1eb.
+Publication scope is this Studio branch only; no companion publication, broader
+AGENTS authorization change, runtime restart or task closure. SDK source access
+and missing Lite flow/fault integration remain open; counts72/18/10 unchanged.
+
+Autoverse teammate dependency handoff (2026-11-11): user requested publication
+of exact missingSDK12615d4 and exact Autoverse source pins. Existing SDK commit
+is published unchanged on platform studio/autoverse-sdk-12615d4; remote readback
+matches. Fresh c8e05dd consumer/empty uv cache passes frozen sync, public Maestro
+imports and unchanged six-binding/digest compilation. Literal nested VCS export
+contains12 repositories; corrected fresh remote clones check out all12 exactpins,
+re-export identically and have clean tracked trees. Root no-checkout sequence
+avoids recorded first-import legacyAPK/LFS dirty checkout failure. Cuttlefish is
+aaos_cuttlefish b86e0de01ec21fee5417ad396eb4c507f5f1c963; trackedZIP contains
+actual testedAPK. 19 enrolled sourcefiles plus92 S-CORE/10VCU/10CARLA/159bridge
+inputs match; groups overlap. Existing S-CORE make.sh dirty check adjustment and
+Androidruntime link are preserved/excluded, not silently published as commits.
+No runtime/VM/GPU/Windows activity, no acceptance or task closure;72/18/10 remain.
+Full native/assets provisioning and missing Liteflow/fault integration remain
+open. Evidence: evidence/studio/autoverse-dependency-handoff-20261111/.
+
+Autoverse native dependency maintenance (2026-11-11): teammate-reported c-ares
+archive404, thirteen-package reconstruction count, missing T025 prefix and S-CORE
+Bazel launcher library check are repaired in scoped published companion branches.
+Studio selects metadata-only platform successor7e6f91e and S-COREa4d610f; runtime
+source trees are unchanged. Verified independent .4 archive/prefix reconstruction,
+39 preflight self-tests, missing-T025 negative control and positive offline
+admission, root Release native SDK/four-library build, fresh frozen Python sync,
+57 Studio contracts,12 actual native bridge contracts and2 S-CORE ELF regression
+tests; zero skips. Bridge receipt records companionSourceChanged:false.
+Compatibility/architecture pass; original source WIP preserved. No new full demo,
+VM/GPU or Windows activity, main merge, task closure or milestone acceptance.
+Teammate section5/6 remains pending; original work hold and Windows freeze stay.
+Counts72/18/10 unchanged. Evidence:
+`evidence/studio/autoverse-native-dependencies-20261111/`.

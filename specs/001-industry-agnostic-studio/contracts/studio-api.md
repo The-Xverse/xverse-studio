@@ -5,7 +5,7 @@
 ## Common rules
 
 - Base path `/api/v1`; JSON is UTF-8. Unknown request fields reject with `422`; omitted optional fields use documented defaults only. IDs are opaque strings, never filesystem paths.
-- The backend serves the browser UI and API natively on Linux or Windows on an explicitly configured loopback host by default. Use authenticated local sessions, an exact Origin/Host allowlist, CSRF protection for mutations and no permissive CORS. A native launcher obtains a short-lived one-use bootstrap secret through local delivery; secrets are not URL query parameters or logs. WSL is not an implicit dependency. Remote exposure requires a later deployment design.
+- The backend serves the browser UI and API natively on the recorded Linux host on an explicitly configured loopback host by default. Use authenticated local sessions, an exact Origin/Host allowlist, CSRF protection for mutations and no permissive CORS. A native launcher obtains a short-lived one-use bootstrap secret through local delivery; secrets are not URL query parameters or logs. WSL is not an implicit dependency. Remote exposure requires a later deployment design.
 - Every authenticated error carries `code`, `message`, `requestId`, `retryable`, and optional `diagnostics[]` and `currentRevision`. Diagnostics reference stable model elements/source locations; errors do not expose credentials or unrestricted host paths.
 - A project response includes `revision` and an ETag. A mutation supplies `If-Match`; absence is `428`, stale revision `412`. It never overwrites another editor's work silently.
 - Side-effecting asynchronous operations require `Idempotency-Key`, scoped by authenticated principal and operation route/resource. A repeated key and identical canonical request returns the same operation/run; a different payload returns `409 IDEMPOTENCY_CONFLICT`. Persist mapping before delegation and retain it for at least the associated operation/run retention period. Reconnecting the same principal preserves this scope; a new browser tab is not a new run owner.
@@ -13,6 +13,13 @@
 - Request, upload, graph, result-page, retention and event-buffer limits are advertised by capabilities and enforced server-side. Rejected limits return `413` or a typed `422` diagnostic before execution.
 
 ## Routes
+
+ADR-0044 retains finite UTF-8 JSON across opaque request values and keys before
+resource lookup or effects. Missing/corrupt/expired native sessions grant no
+authority; malformed CSRF headers receive typed403. Early API refusals retain
+no-store/security/request-ID headers. Validation locations redact sensitive,
+unencodable or oversized components (256 characters each,1024 total) explicitly,
+while ordinary locations remain useful. No request secret/value is echoed.
 
 | Method / path | Request / result | Milestone |
 |---|---|---|
@@ -25,6 +32,9 @@
 | `PUT /projects/{projectId}/layout` | Layout sidecar + expected presentation revision; no semantic mutation | M2 |
 | `POST /projects/imports` | Bounded archive/upload handle; returns inspectable import report and newly allocated project only after safe extraction | M0/M2 |
 | `POST /projects/{projectId}/exports` | Exact revision, inclusion policy; returns operation for a bounded credential-free archive | M2 |
+| `GET /exports/{operationId}` | ADR-0045: anchored bounded original regular-file capture, stored digest verification; missing404, unsafe422, changed409, excess413, unsupported secure access503 | M2 |
+| `POST /runs/{runId}/exports` | ADR-0045: verify exactly the included journal capture; preserve original scope/status, snapshot and journal bytes; bounded ZIP operation with digest/size | M2 |
+| `GET /evidence/imports/{bundleId}` | ADR-0045: inert original-digest/manifest-bound detail, bounded anchored reads; changed local files degrade current inspection without rewriting original records | M2 |
 | `POST /projects/{projectId}/validations` | `revision`; returns typed report tied to input/validator identities | M0 |
 | `GET /projects/{projectId}/revisions?before=&limit=` | Append-only revision history, newest first, cursor-paged (≤200): origin, document digests; unrecorded legacy revisions are reported; see ADR-0013 | M2 |
 | `POST /projects/{projectId}/revisions/{revision}/restore` | `If-Match`; new forward revision from verified copies of an earlier revision (undo/redo transaction) | M2 |
@@ -34,7 +44,7 @@
 | `GET /projects/{projectId}/presentation` | Effective inert domain presentation (amendment; ADR-0017): sanitized labels for core terms, allowlisted icons, form groups, bound or blueprint-default domains, conflicts where domains disagree (core terms kept) and all admitted domains for cross-industry labelling; never semantics | M2 |
 | `GET /projects/{projectId}/communication?runId=` | Declared/resolved/observed communication projections (amendment): authored flows; the run provider's resolution with transport, scope and limitations; observed samples per observer-targeted flow with source, clock, freshness (live/stale/final) and integrity; `not_collected` when no observer targets a flow; Lite and owned evidence never labelled native X-COM | M2 |
 | `GET /projects/{projectId}/connections` | Read-only connection admission 1.0: per-flow checks, feedback cycles, network links, coupling status and admitted contracts; see ADR-0014 | M2 |
-| `GET/POST /projects/{projectId}/deployment-variants`, `PATCH .../deployment-variants/{documentId}` | Named authored Deployment/Scenario variants (amendment): list, clone with expected revision, and rebind (target, realization, artifacts, resources) returning recomputed compatibility and resolution without committing an ambiguous selection | M2 |
+| `GET/POST /projects/{projectId}/deployment-variants`, `PATCH .../deployment-variants/{documentId}` | Named authored Deployment/Scenario variants (amendment): list, clone with expected revision, and rebind (target, realization, artifacts, resources) returning recomputed compatibility and resolution without committing an ambiguous selection. ADR-0080: valid source-only binding edits may commit without an installed descriptor; compatibility stays blocked with PROVIDER_UNAVAILABLE and resolution null. No fallback provider or execution authority. | M2 |
 | `GET /projects/{projectId}/deployment-variants/{documentId}/resolution` | Read-only deployment resolution 1.0 (amendment): binding compatibility, resource/time/network constraints, effective-value chains with undefined precedence rejected, and portable intent separate from unresolved environment/secret references; see ADR-0015 | M2 |
 | `GET /projects/{projectId}/deployment-variants/{documentId}/comparison` | ADR-0028: two distinct Deployment documents, one required current revision and provider descriptor; shared System source witness, paired static resolution, declared targets/mappings and explicit unmeasured/unknown outcomes; no runtime authority | M2/M3 |
 | `GET /projects/{projectId}/deployment-variants/{documentId}/physical-bindings` | Read-only physical-binding observations (amendment; ADR-0018): authoritative selected source and current revision, logical references joined to server inventory, identity/interface/metadata/readiness facts, unresolved and provider-failure diagnostics; no reservation, probe, secret resolution or execution authority | M3 |
@@ -44,6 +54,7 @@
 | `GET /profiles` | Admitted namespace/version/schema/presentation identities and compatibility/conflicts; read-only discovery | M2 |
 | `GET /profiles/{profileId}` | Exact schema/presentation metadata and dependency/limitation summary for an admitted profile | M2 |
 | `POST /projects/{projectId}/profile-bindings` | Expected revision plus admitted profile IDs/versions/digests; creates explicit lock/resource changes or conflict diagnostics, never executes provider code | M2 |
+| `GET /projects/{projectId}/scenario-admission` | ADR-0053: required current revision/provider and optional Scenario; coherent read-only source/observer/budget inspection, always separate from live readiness and effects | M4 |
 | `POST /projects/{projectId}/preflights` | Revision + deployment/scenario/parameter selection; returns frozen snapshot and preflight result | M1 |
 | `POST /runs` | `snapshotId`, `preflightId`, permitted run options; returns `runId`, `operationId`, state version | M1 |
 | `GET /runs` | Cursor-paged filters by project, snapshot, status and time | M1 |
@@ -53,9 +64,11 @@
 | `GET /runs/{runId}/events?after={cursor}` | SSE stream; see [run-events.md](run-events.md) | M1 |
 | `GET /runs/{runId}/evidence` | Cursor-paged evidence metadata, integrity/availability and authorized download handles | M1 |
 | `GET /runs/{runId}/observations` | Bounded observer/time range; explicit clock/mapping and reduction metadata | M1/M4 |
+| `GET /runs/{runId}/platform` | ADR-0034: bounded immutable shared Argus capture for orchestration/communications/evidence, with original identities, verdicts and clocks. Optional `order=oldest\|newest` defaults oldest; signed cursors bind snapshot/view/filter/order/limit. Live following obtains new read captures without execution authority. | M1 |
 | `GET /runs/{runId}/timeline` | Read-only scenario/evidence timeline 1.0 (ADR-0019): verified frozen selection, distinct intention/recorded/evaluation rows, explicit admitted clock placement or unplaced reasons, original gaps/integrity, bounded pages and input-bound cursors; no execution or evaluation authority | M4 |
 | `GET /runs/{runId}/diagnostics` | Read-only explanation 1.0: evidence-linked facts, consequences, unconfirmed hypotheses, unknowns and closed next actions; see ADR-0012 | M1 |
 | `GET /projects/{projectId}/preflights/{preflightId}/diagnostics` | Read-only explanation 1.0 of a frozen preflight's coded readiness findings and stale-plan assumptions | M1 |
+| `GET /runs/{runId}/assessment-support` | Read-only version1.0 mapping support, exact frozen context, original evidence identity/reader and unsupported reasons; no admission from envelope integrity alone | M4 |
 | `POST /runs/{runId}/evaluations` | Snapshot-bound definition reference/digest and exact evidence selection; returns immutable evaluation ID and operation | M4 |
 | `GET /runs/{runId}/evaluations` | Cursor-paged definition/input identities, execution status and pass/fail/indeterminate verdicts | M4 |
 | `GET /evaluations/{evaluationId}` | Immutable definition/evaluator/evidence identities, values/units, execution status, verdict and reasons | M4 |
@@ -64,6 +77,8 @@
 | `PUT /annotations/{annotationId}` | Expected annotation revision and replacement content; retains revision history | M4 |
 | `DELETE /annotations/{annotationId}` | Expected revision; creates a tombstone without altering referenced evidence | M4 |
 | `GET /providers` | Admitted providers, versions, capabilities and unavailable dependencies | M0 |
+| `GET /projects/{projectId}/local-bindings` | ADR-0040: private typed declarations, independent binding revision/ETag and context-review state; no provider, path or secret contact | M0 |
+| `PUT /projects/{projectId}/local-bindings` | ADR-0040: complete replacement of private declarations with mandatory binding If-Match; verified atomic head publication, independent of source/layout and execution authority | M0 |
 | `GET /assets` | Explicitly scoped provider inventory; no unrestricted network scan | M3 |
 | `GET /assets/{assetId}/probe-options` | ADR-0027 amendment: independently granted observation eligibility and installed binding pin; no provider contact or runtime authority | M3 |
 | `POST /assets/{assetId}/probes` | ADR-0027 amendment: explicit current binding digest, observe-only scope and idempotency key; durable owner operation with bounded observation/unknown result; no lease or runtime grant | M3 |
@@ -84,6 +99,39 @@
 | `POST /retention/plans/{planId}/apply` | Explicit selected plan ID/fingerprint; idempotently applies only still-eligible removals and reports each outcome | M4 |
 
 Resource bodies, schemas and generated client types are implemented together from the data model and these contracts; contract tests must reject incompatible request variants. Unsupported milestone routes return `404` with capability discovery making their absence explicit.
+
+Provider discovery's generated `ProviderPage` response retains exact installed
+extensions within the ADR-0041 bounded strict descriptor core. Incompatible or
+unreadable native descriptors become unavailable projections, not raw exceptions
+or execution authority; see [provider-contract.md](provider-contract.md).
+
+### Private local bindings amendment (ADR-0040)
+
+The closed request is `{formatVersion: "1.0", bindings: [...]}`; version defaults
+to1.0. Maximum32 entries and64KiB of encoded complete sidecar. Every entry has a
+unique `bindingId`, portable `reference` and `providerId`; provider/reference pairs
+are unique. `kind=artifact` requires absolute Linux `path`, `kind=asset` requires
+opaque `assetId`, and `kind=credential` requires an external `credentialRef`
+(`secret://` or `urn:` handle). Extra fields and inline credentials refuse with422
+without echoing values. This endpoint installs no provider and contacts no target.
+
+Both responses carry `formatVersion`, `projectId`, `bindingRevision`, `bindings`,
+`state=empty|declared|needs_review`, `environmentChanged`, `validation=unverified`
+and `executionAllowed=false`. GET of an existing project without a head returns
+revision0/empty without allocating files. ETag is the quoted binding revision;
+PUT requires its If-Match (missing428, stale412 with `currentBindingRevision`).
+Source/presentation revisions and snapshots are independent. Empty replacement
+still publishes a new binding revision. Whole-sidecar oversize gives413.
+
+Unsupported/corrupt/missing/unsafe committed state refuses with409 and a coded
+`LOCAL_BINDINGS_*` problem; it cannot be reset by writing an empty replacement.
+Native secure I/O unavailability gives503 `PLATFORM_IO_UNAVAILABLE`. Unacknowledged
+writes give503 `LOCAL_BINDINGS_WRITE_FAILED`: reload before explicit retry because
+a real commit may already be durable. Concurrent/uncertain project retirement
+gives409 `LOCAL_BINDINGS_BUSY`. Private backup/movement preserves declarations
+but marks a changed context for review; portable imports start with none.
+Capabilities expose `localBindings` version, host support, bounds and the same
+absence of validation/execution authority. No runtime/preflight consumer is added.
 
 ### Reservation authority amendment (ADR-0024)
 
@@ -135,6 +183,13 @@ unknown ownership; an elapsed owned deadline uses the existing expiry transition
 Terminal history has no active authority. Each page is an independent observation;
 concurrent changes can alter page membership. The browser requests 50 rows and at
 most 20 pages from the bounded 1,000-record ledger, with explicit refresh/retry.
+
+ADR-0046 applies the same anchored native acquisition to ordinary and final
+runtime state reports:1MiB UTF-8 JSON, unique keys, at most four attempts only for
+concurrent replacement. Existing owner, version, command and terminal checks stay
+authoritative. Unavailable/unsafe data grants no observation or new lifecycle
+authority; known terminal history and active unknown ownership stay distinct.
+
 
 ## Catalog and profile operations
 
@@ -446,3 +501,123 @@ while omitted revision retains latest-read compatibility. Committed-source integ
 required. Browser reads supply and validate revision/document/provider context, use one coherent
 comparison response, bound display data/pages and suppress obsolete responses without moving focus
 away from newer user intent. A malformed or unsupported response remains unavailable.
+
+## Native input surface amendment (ADR-0033)
+
+A trusted installed provider may expose `inputSurface.kind=normalized-driver`,
+version `1.0`, on an admitted run. This does not install providers from projects.
+`POST /api/v1/runs/{runId}/input/{action}` uses the existing local session, exact
+Origin and CSRF checks. Backend capability and observed running-state checks precede
+provider input validation. Unsupported runs reject the endpoint.
+
+- `acquire`: empty object; returns a random lease token, increasing generation and
+  `leaseSeconds=0.75`. A current driver lease conflicts rather than being stolen.
+- `frame`: exact `leaseToken`, `generation` and `frame` fields. A frame requires an
+  increasing safe-integer `sequence`, `throttle`/`brake` in `[0,1]`, and `steer` in
+  `[-1,1]`. Positive throttle and brake together are rejected. Optional `cruise`
+  and `reverse` are strict boolean desired states; `deltaSpeed` is a one-shot bounded
+  `[-20,20]` km/h request. Values must be finite. Fresh observed speed and controller
+  states constrain engagement, reverse and target-speed changes in the backend.
+- `release`: exact `leaseToken` and `generation`; stages zero throttle, full brake,
+  zero steering and cruise-off, then expires the lease.
+
+A lease is tied to the authenticated session. Old generations, expired tokens,
+conflicting sequences and excessive rate are rejected. Exact retries do not renew
+leases or replay increments. The mailbox retains one bounded signed latest frame;
+new input cannot overwrite an unconfirmed discrete request. There are at most 256
+discrete requests per run. Staging, interface publication, vehicle observations,
+run lifecycle and canonical evidence are separate facts. Driver input does not
+create an unbounded stream of durable lifecycle operations.
+
+### Scenario inspection and observation budgets (ADR-0053)
+
+`GET /projects/{projectId}/scenario-admission` requires `revision` and `providerId`,
+with optional `scenarioRef`. Unknown/duplicate query fields refuse with 422; stale
+revision 412 and unknown provider 404. A captured descriptor/source set feeds the
+existing public contributor selector/compiler and installed static configuration
+mapping. No readiness contact, snapshot, permit or operation is created. The 1.0
+response binds project/revision/provider/selection/semantic and plan digests, reports
+source support and bounded step/fault/observer declarations, and returns at most
+100 diagnostics, 64 steps, 32 faults and 32 observer rows with completeness flags.
+Invalid or unresolved source has unavailable observation counts/costs, not zero.
+Positive inspection is `preflight_required`; it is not readiness or observed effects.
+
+Known provider `observationContracts` 1.0 declarations hold at most 32 unique observer
+records, 8 exact-unit costs per record and 8 unique unit budgets. Numeric values are
+finite, nonnegative and at most 1e15. Missing cost under a declared budget, unknown
+contract versions, malformed/duplicate dimensions, fractional count bounds and
+exceeded budgets block the shared backend readiness boundary before selected-provider
+contact. Start retains its independent fresh-admission checks and recompiles the frozen
+complete System/Deployment/Scenario selection; missing selection requires a fresh
+preflight. No quantity is
+converted across units. Undeclared dimensions, intrusiveness and retention remain
+unknown; metadata cannot authorize execution or intrusive access.
+
+### Opt-in provider fault timeline 1.1 (ADR-0055)
+
+The timeline query additionally accepts `formatVersion: "1.0"|"1.1"`, defaulting to
+`1.0`. Version 1.0 retains its original interpretation. Version 1.1 may consult a
+read-only installed-provider adapter after protected frozen source/selection checks.
+Its strict bounded clock context binds source provider/version, evidence scope,
+codec, declared clock, microsecond unit, epoch, at most 16 fault event kinds and 32
+unique fault intervals. The adapter must reproduce the frozen configuration and
+verify effective public plan/semantic identities. No runtime resource probe occurs.
+
+Only matching original source/version, fault ID/event kind, clock/resolution and
+canonical nonnegative decimal tick equal to the declared payload tick field receive
+recorded placement. Unknowns and integrity failures remain unplaced; ordinary
+telemetry gains no receipt-derived time. Intentions retain separate declared-intent
+rows with activation tick and recovery `endTick`. Aligned host-relative intervals
+are not simulation synchronization, causality, measured vehicle effects or verdicts.
+
+Version 1.1 returns `clockInterpretation` (the bounded public codec/clock/epoch/source
+context, or null). Version and full interpretation bind cursor identity. Callback
+errors/malformed contexts produce sanitized diagnostics and preserve otherwise
+readable rows as unplaced. Unsupported format versions refuse. The frontend opts
+in explicitly and validates the requested response version and context.
+
+### Assessment evidence support v1.0 (ADR-0056)
+
+`GET /runs/{runId}/assessment-support` returns `formatVersion`, `projectId`,
+`runId`, `snapshotId`, `snapshotDigest`, `providerId`, `evidenceScope`,
+`evidenceId`, `evidenceReader`, `status` (`supported|unsupported`) and bounded
+machine-readable `reasons`. Evidence identity/reader can be null when unavailable.
+A supported mapping does not establish valid/complete current evidence, an admitted
+definition, readiness, or an evaluation verdict. The protected frozen snapshot is
+verified before returning this report.
+
+New evaluation POST requests require an installed mapping for the actual frozen
+provider/scope and canonical reader/identity. Unsupported mappings are422
+`EVALUATION_EVIDENCE_UNSUPPORTED`, before creation of an evaluation/operation or
+idempotency receipt. Same-key retries of already accepted requests keep their
+original results. The installed reference measurement decoder remains scoped to
+owned reference evidence; external interface receipts sharing a canonical envelope
+are not reference samples. No provider mapping or unit/clock/coverage semantics are
+inferred from payload resemblance, timeline positions or receipt time. This
+endpoint grants no lifecycle operation and never changes original evidence.
+
+
+Installed campaign amendment (ADR-0059): an originally ready frozen base may use an
+explicit current installed-provider `campaignContract` 1.0 and native pure source
+mapping. Unsupported axes/seeds/values are refused before campaign allocation.
+Preview allocates no child snapshots. Creation retains stable matrix identities;
+each installed child subsequently receives a new canonical snapshot and a full
+ordinary preflight with actual diagnostics/readiness. No synthesized ready status
+admits it. Active or unknown runs retain the exclusive installation slot. The
+existing HTTP routes, campaign presentation 1.0 and reference branch remain. A
+newer project draft does not replace frozen base inputs; exact accepted retries
+continue to resolve their original receipts before fresh mutable admission.
+
+Installed frozen rerun amendment (ADR-0061): the existing
+`POST /runs/{runId}/reruns` route also admits an explicitly installed
+`rerunContract` 1.0. It verifies protected original inputs and their source-run
+binding, the same enrolled installation, historical version support, current
+compilation/configuration, full preflight and independent Start readiness.
+Current draft edits cannot replace the original sources. Admission records a new
+snapshot and full preflight with `parentSnapshotId`, `sourceRunId`,
+`sourceSnapshotDigest` and `rerunOperationId`. The operation retains the source
+evidence scope; completion acknowledges new child creation, not its execution
+outcome or a deterministic replay. Unsupported mappings, changed inputs and busy
+resources reject before a child or execution intent is created. Exact accepted
+retries retain their original receipt without further admission; unknown dispatch
+is never automatically replayed. Original playback/comparison remain read-only.

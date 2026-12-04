@@ -8,7 +8,14 @@ The React/TypeScript browser application and native Python/FastAPI backend imple
 editing, graph projections, preflight, durable reference-run control, observations, bounded assertions,
 finite campaigns, comparisons, annotations, safe exchange and retention. The executable reference model
 is explicitly scoped; it does not establish CARLA, physical-device, Argus or native X-COM integration.
-Native Windows, real hardware and first-time usability gates remain unverified or blocked.
+Current engineering rules require native Linux and Windows; only the recorded Linux lane is verified.
+Windows, actual hardware and first-time usability gates remain unverified or blocked.
+
+For an independent Linux Autoverse test, follow the
+[repository checkout and reproduction guide](docs/user/autoverse-from-scratch.md#repository-checkout-for-an-independent-tester).
+It uses the existing **Autoverse with X-Verse platform** blueprint, the
+[exact Autoverse source manifest](config/autoverse-development.repos), and records
+the remaining native-build/assets and Lite flow/fault integration prerequisites.
 
 After provisioning the pinned Python 3.13.13/uv 0.12.17 and Node 24.22.1 toolchain:
 
@@ -32,9 +39,10 @@ users add elements, connect interfaces, choose realizations, run experiments, an
 ECUs, PLCs, robot controllers, and energy equipment are profile specializations. XDL is canonical;
 Maestro owns execution, X-COM communication contracts, and Argus observation/evidence boundaries.
 
-Studio targets a **browser UI and native Linux/Windows backends**. This candidate is verified on
-recorded Linux hosts; Windows installation and tests are currently **blocked at user request**, after
-an initial dependency-checkout failure. Local Linux operation needs no WSL or cloud account. Provider
+Studio targets a **browser UI and native Linux and Windows backend** under the current
+engineering rules (ADR-0063). Recorded Linux evidence qualifies its verified scope; Windows
+implementation and verification remain open, with historical failed installation evidence
+preserved. Local Linux operation needs no WSL or cloud account. Provider
 OS support is declared separately, and unavailable providers preserve authoring/inspection workflows.
 
 ## Specification and implementation evidence

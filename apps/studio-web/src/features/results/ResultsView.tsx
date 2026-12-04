@@ -4,6 +4,7 @@ import type { Data, Run, RunEvent } from "../../api/types";
 import type { DoAction } from "../../app/App";
 import { Icon, Badge, Empty, Json, KeyValues, statusTone } from "../../app/ui";
 import { ComparisonWorkspace } from "../comparison/ComparisonWorkspace";
+import { PlatformViews, type PlatformView } from "./PlatformViews";
 import { EvidenceFilterControls } from "./EvidenceFilterControls";
 import {
   emptyFilters,
@@ -13,14 +14,17 @@ import {
   type EvidenceFilters,
 } from "./evidenceFilters";
 import { ObservationPlot, ObservationTable } from "./ObservationDisplay";
+import { RecordedObservationRecords } from "./RecordedObservationRecords";
 import { RetentionDialog } from "../retention/RetentionDialog";
 import { FrozenInputsControl } from "./FrozenInputsControl";
+import { RecordedRunPicker } from "./RecordedRunPicker";
 import { RunControls } from "../runs/RunControls";
 import { RunStartupStatus } from "../runs/RunStartupStatus";
 import { DiagnosticExplanations } from "../diagnostics/DiagnosticExplanations";
 import { projectDisplay } from "../model/projection";
 import type { Project } from "../../api/types";
 export function ResultsView({
+  projectId,
   run,
   events,
   omitted,
@@ -33,6 +37,7 @@ export function ResultsView({
   rerunEnabled,
   onSelectRun,
 }: {
+  projectId: string;
   run: Run | null;
   events: RunEvent[];
   omitted: number;
@@ -50,7 +55,6 @@ export function ResultsView({
     [filter, setFilter] = useState(""),
     [observationData, setObservations] = useState<Data>({}),
     [evidenceData, setEvidence] = useState<Data>({}),
-    [history, setHistory] = useState<Run[]>([]),
     [annotations, setAnnotations] = useState<Data[]>([]),
     [annotation, setAnnotation] = useState(""),
     [replay, setReplay] = useState(false),
@@ -165,10 +169,13 @@ export function ResultsView({
           },
         );
         if (
+          !id(run.providerId) ||
+          !id(run.evidenceScope) ||
           operation.operationId !== accepted.operationId ||
           operation.kind !== "rerun" ||
           operation.sourceRunId !== run.runId ||
           operation.parentSnapshotId !== run.snapshotId ||
+          operation.evidenceScope !== run.evidenceScope ||
           !id(operation.snapshotId) ||
           operation.snapshotId === run.snapshotId ||
           ![
@@ -202,8 +209,8 @@ export function ResultsView({
             created.snapshotId !== operation.snapshotId ||
             created.projectId !== run.projectId ||
             created.operationId !== operation.result.startOperationId ||
-            created.providerId !== "studio.reference" ||
-            created.evidenceScope !== "owned_reference"
+            created.providerId !== run.providerId ||
+            created.evidenceScope !== run.evidenceScope
           )
             throw new Error(
               "The acknowledged child does not match this rerun. Retry retains the same request key.",
@@ -222,7 +229,7 @@ export function ResultsView({
         }
         if (operation.status === "rejected") {
           if (
-            operation.evidenceScope !== "owned_reference" ||
+            operation.evidenceScope !== run.evidenceScope ||
             operation.runId != null ||
             operation.result != null ||
             !id(operation.error?.code) ||
@@ -399,11 +406,6 @@ export function ResultsView({
     queryIdentity,
   ]);
   useEffect(() => {
-    void api("/runs")
-      .then((r) => setHistory(items(r)))
-      .catch(() => {});
-  }, [run?.runId]);
-  useEffect(() => {
     setEditingTrace(null);
     setEditingAnnotation(null);
     setAnnotation("");
@@ -477,12 +479,22 @@ export function ResultsView({
     );
     return () => clearInterval(timer);
   }, [replay, samples.length]);
+  const recordedRunPicker = <RecordedRunPicker key={projectId} projectId={projectId} run={run}
+    onSelect={chosen => {
+      setReplay(false);
+      setReadFilters(emptyFilters());
+      onSelectRun(chosen);
+    }} />;
   if (!run)
     return (
-      <div className="view-page">
-        <Empty title="Your evidence starts with a run" icon="results">
-          Validate the draft and run preflight to create an immutable input
-          snapshot.
+      <div className="view-page results-view">
+        <div className="section-heading">
+          <div><h2>Run results</h2><p>Select retained results for this project.</p></div>
+          <div className="header-actions">{recordedRunPicker}</div>
+        </div>
+        <Empty title="Choose a recorded run" icon="results">
+          Select a retained run above to inspect its immutable inputs and results.
+          To create a new run, validate the draft and check readiness.
           <div className="form-actions">
             <button
               className="button primary"
@@ -518,40 +530,7 @@ export function ResultsView({
           </p>
         </div>
         <div className="header-actions">
-          <label>
-            Recorded run
-            <select
-              aria-label="Recorded run"
-              value={run.runId}
-              onChange={(event) => {
-                const chosen = history.find(
-                  (item) =>
-                    item.runId === event.target.value &&
-                    item.projectId === run.projectId,
-                );
-                if (chosen) {
-                  setReplay(false);
-                  setReadFilters(emptyFilters());
-                  onSelectRun(chosen);
-                }
-              }}
-            >
-              {[
-                ...new Map(
-                  [
-                    run,
-                    ...history.filter(
-                      (item) => item.projectId === run.projectId,
-                    ),
-                  ].map((item) => [item.runId, item]),
-                ).values(),
-              ].map((item) => (
-                <option key={item.runId} value={item.runId}>
-                  {item.runId} · {item.state}
-                </option>
-              ))}
-            </select>
-          </label>
+          {recordedRunPicker}
           <FrozenInputsControl
             key={JSON.stringify([
               run.runId,
@@ -564,22 +543,20 @@ export function ResultsView({
             ])}
             run={run}
           />
-          {run.providerId === "studio.reference" &&
-            run.evidenceScope === "owned_reference" && (
-              <button
-                className="button"
-                disabled={!rerunEnabled || rerunBusy}
-                onClick={() =>
-                  void doAction(
-                    "Freshly admitting frozen inputs",
-                    rerunFrozenInputs,
-                  )
-                }
-              >
-                <Icon name="play" />
-                Rerun frozen inputs
-              </button>
-            )}
+          <button
+            className="button"
+            disabled={!rerunEnabled || rerunBusy}
+            aria-describedby={!rerunEnabled ? "frozen-rerun-unavailable" : undefined}
+            onClick={() =>
+              void doAction(
+                "Freshly admitting frozen inputs",
+                rerunFrozenInputs,
+              )
+            }
+          >
+            <Icon name="play" />
+            Rerun frozen inputs
+          </button>
           <button
             className="button"
             onClick={() => {
@@ -592,6 +569,13 @@ export function ResultsView({
           </button>
         </div>
       </div>
+      {!rerunEnabled && (
+        <p id="frozen-rerun-unavailable" className="hint" role="status">
+          Frozen-input rerun is unavailable for {run.providerId} on this backend.
+          Enable an admitted compatible provider, then reload the workspace.
+          Recorded evidence remains available.
+        </p>
+      )}
       <RunControls run={run} onRunUpdated={onRunUpdated} />
       <RunStartupStatus run={run} />
       {rerunOperation && (
@@ -642,7 +626,7 @@ export function ResultsView({
         />
       </div>
       {Array.isArray(run.cleanupResources) &&
-        run.cleanupResources.length > 0 && (
+        run.cleanupResources.some((resource) => resource?.status !== "released") && (
           <section
             className="panel"
             role="region"
@@ -703,6 +687,8 @@ export function ResultsView({
       <div className="sub-tabs" role="tablist" aria-label="Result sections">
         {[
           "Observations",
+          "Orchestration",
+          "Communications",
           "Events & logs",
           "Diagnosis",
           "Evidence",
@@ -733,7 +719,16 @@ export function ResultsView({
           </button>
         ))}
       </div>
-      {tab === "Observations" ? (
+      <PlatformViews
+        key={`${run.runId}:${run.snapshotId}`}
+        runId={run.runId}
+        active={["Orchestration", "Communications", "Evidence"].includes(tab)}
+        canFollow={active}
+        view={(tab === "Orchestration" ? "orchestration" : tab === "Communications" ? "communications" : "evidence") as PlatformView}
+        onView={(view) => setTab(view[0].toUpperCase() + view.slice(1))}
+        onLogical={setSelected}
+      />
+      {tab === "Orchestration" || tab === "Communications" ? null : tab === "Observations" ? (
         <>
           <section className="panel">
             <div className="section-heading">
@@ -814,11 +809,20 @@ export function ResultsView({
                 />
               )
             ) : (
-              <Empty title="No observations available" icon="results">
+              <Empty title="No plot samples available" icon="results">
                 {active
                   ? "The provider is still collecting. Refresh after execution or inspect events for progress."
-                  : "No measured signal was returned by the admitted evidence reader. A missing signal is not a measured zero."}
+                  : "No interpreted signal was returned by the admitted evidence reader. A missing signal is not a measured zero; original observation payloads may still be retained."}
               </Empty>
+            )}
+            {!samples.length && !observationLoading && (
+              <RecordedObservationRecords
+                key={queryIdentity}
+                runId={run.runId}
+                snapshotId={run.snapshotId}
+                query={queryFilters(readFilters, selected, false).toString()}
+                fieldFilter={!!readFilters.field}
+              />
             )}
             {samples.length > 200 && showTable && (
               <p className="field-hint">
@@ -980,7 +984,11 @@ export function ResultsView({
                       "log.appended",
                       "run.state_changed",
                       "command.accepted",
+                      "command.delegated",
                       "command.completed",
+                      "command.rejected",
+                      "command.failed",
+                      "command.unknown",
                       "observation.available",
                       "observation.gap",
                       "cleanup.updated",

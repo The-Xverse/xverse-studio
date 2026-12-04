@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, mutationKey } from "../../api/client";
 import type { Run } from "../../api/types";
-import { Badge, Icon, statusTone } from "../../app/ui";
+import { Badge, Icon, Modal, statusTone } from "../../app/ui";
+import { DriverControls } from "./DriverControls";
 import { LiveTargetInput } from "./LiveTargetInput";
 import {
   clearPendingCommand,
@@ -48,6 +49,8 @@ export function RunControls({
   run: Run;
   onRunUpdated: (run: Run) => void;
 }) {
+  const [drivingOpen, setDrivingOpen] = useState(false);
+  const driverSupported = run.inputSurface?.kind === "normalized-driver" && run.inputSurface.version === "1.0";
   const [pending, setPending] = useState<PendingCommand | null>(() =>
       readPendingCommand(run.runId),
     ),
@@ -69,6 +72,7 @@ export function RunControls({
     if (runId === shownRun.current) setPending(null);
   }, []);
   useEffect(() => {
+    setDrivingOpen(false);
     setPending(readPendingCommand(run.runId));
     setFailure("");
     // Another tab shares the same durable receipt and its request identity.
@@ -222,6 +226,7 @@ export function RunControls({
             </div>
           );
         })}
+        {driverSupported && <button className="button primary" onClick={() => setDrivingOpen(true)}>Open driving controls</button>}
         {notAdmitted.length > 0 && (
           <p className="run-controls-scope">
             Not admitted for this run: {notAdmitted.join(", ")}. The backend
@@ -244,6 +249,15 @@ export function RunControls({
             }
           />
         )}
+      {driverSupported && drivingOpen && <Modal title="Vehicle driving controls" onClose={() => setDrivingOpen(false)}><DriverControls key={run.runId} run={run} /></Modal>}
+      {run.inputSurface?.kind === "native-window" && (
+        <div className="native-window-controls" role="status">
+          <h3>{String(run.inputSurface.title || "Manual control window")}</h3>
+          <p>{String(run.inputSurface.instructions || "Use the native control window on the Studio host desktop.")}</p>
+          <p>Focus that desktop window to drive. Closing it stops the demo.</p>
+          {run.inputSurface.companionUrl === "https://localhost:8443" && <a href="https://localhost:8443" target="_blank" rel="noreferrer">Android digital cluster</a>}
+        </div>
+      )}
       {capabilities.includes("pause") && (
         <p className="hint">
           Simulation pause preserves the current model step; it does not pause

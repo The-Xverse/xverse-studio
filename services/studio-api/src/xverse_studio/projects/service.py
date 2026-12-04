@@ -1,7 +1,6 @@
 from __future__ import annotations
 import json
 import os
-import shutil
 import stat
 import time
 import unicodedata
@@ -14,7 +13,9 @@ from xverse_studio.storage.core import (
     contained,
 )
 from xverse_studio.security.files import safe_name, check_text, read_archive
-from xverse_studio.security.managed_io import open_read, SafeIOError
+from xverse_studio.security.managed_io import (
+    create_directory, open_read, publish_directory, remove_tree, SafeIOError,
+)
 
 
 class Projects:
@@ -151,12 +152,30 @@ class Projects:
                         "message": "A committed sidecar changed outside the committed revision. Preserve it and recover before saving or execution.",
                     }
                 )
+        manifest = self.history.observe_manifest(p, db)
+        if manifest is not None:
+            result["sourceIntegrity"] = "modified"
+            result["sourceDiagnostics"].append({
+                "code": "REVISION_CONFLICT", "severity": "error", "sidecar": "project.studio.json",
+                "observed": manifest["status"], "expectedDigest": manifest["committedDigest"],
+                "actualDigest": manifest["observedDigest"],
+                "message": "The revision envelope differs from its recorded identity or cannot be verified. Preserve it and use explicit source recovery before editing, execution or export.",
+            })
         return result
+
+    @staticmethod
+    def assert_manifest_intact(p):
+        # Callers use a fresh Projects.read result in their existing transaction.
+        # Do not reopen SQLite while that transaction owns the write lock.
+        if any(d.get("sidecar") == "project.studio.json" for d in p.get("sourceDiagnostics", [])):
+            raise Problem("REVISION_CONFLICT", "The revision envelope cannot be verified; preserve it and recover explicitly before continuing.",
+                          412, currentRevision=p["revision"])
 
     def sources(self, p):
         return {d["path"]: d["content"] for d in p["documents"].values()}
 
     def assert_intact(self, p):
+        self.assert_manifest_intact(p)
         if any(
             digest(d["content"].encode()) != d["digest"]
             for d in p["documents"].values()
@@ -224,7 +243,24 @@ class Projects:
                 412,
             )
         stage = target.with_name(target.name + "." + uid("stage-"))
+        owned_identity = None
+
+        def discard_owned_revision():
+            if owned_identity is None:
+                return
+            for path in (stage, target):
+                try:
+                    remove_tree(self.store.root, path, expected_identity=owned_identity)
+                    return
+                except OSError:
+                    # An unavailable/rebound name is not authority to delete it.
+                    # Keep uncommitted bytes when original ownership is uncertain.
+                    continue
+
         try:
+            with create_directory(self.store.root, stage, parents=True) as acquired:
+                info = os.fstat(acquired.descriptor)
+                owned_identity = (info.st_dev, info.st_ino)
             for doc in documents.values():
                 safe_name(doc["path"])
                 check_text(doc["content"])
@@ -247,18 +283,17 @@ class Projects:
             atomic(
                 stage / "project.studio.json", canonical(metadata["manifest"]).encode()
             )
-            target.parent.mkdir(parents=True, exist_ok=True)
-            stage.rename(target)
-            self.store.on_rollback(
-                db, lambda: shutil.rmtree(target) if target.exists() else None
-            )
+            publish_directory(self.store.root, stage, target, expected_identity=owned_identity)
+            self.store.on_rollback(db, discard_owned_revision)
             self.store.put("project", p["projectId"], metadata, db)
             self.history.seal(p, documents, db, origin)
+        except SafeIOError as exc:
+            discard_owned_revision()
+            if exc.code == "SECURE_IO_UNAVAILABLE":
+                raise Problem("PLATFORM_IO_UNAVAILABLE", "Secure native publication is unavailable on this host or filesystem. Preserve the workspace and use the recorded supported Linux environment.", 503) from None
+            raise Problem("PROJECT_UNAVAILABLE", "The original revision directory cannot be verified. Preserve its bytes and recover the workspace before saving again.", 409) from None
         except BaseException:
-            if stage.exists():
-                shutil.rmtree(stage)
-            elif target.exists():
-                shutil.rmtree(target)
+            discard_owned_revision()
             raise
         return self.read(p["projectId"], db)
 
@@ -273,6 +308,7 @@ class Projects:
         manifest_template=None,
         layout=None,
     ):
+        check_text(name)
         if documents is None:
             from xverse_studio.xdl import examples
 
@@ -293,8 +329,8 @@ class Projects:
                 )
             provenance = {
                 "blueprintRef": key,
-                "evidenceScope": "owned_reference",
-                "maturity": "fixture",
+                "evidenceScope": entry.get("scope", "unknown"),
+                "maturity": entry.get("maturity", "unknown"),
             }
         normalized = {}
         for i, (path, content) in enumerate(documents.items()):
@@ -416,6 +452,7 @@ class Projects:
                     412,
                     currentRevision=p["presentationRevision"],
                 )
+            check_text(canonical(layout))
             p["layout"] = layout
             p["presentationRevision"] += 1
             sidecar = contained(
@@ -443,12 +480,24 @@ class Projects:
         files = read_archive(encoded)
         try:
             manifest = json.loads(files.get("project.studio.json", "{}"))
+            if not isinstance(manifest, dict):
+                raise ValueError("The project manifest must be an object")
             if manifest.get("formatVersion") != "1.0":
                 raise Problem(
                     "FORMAT_UNSUPPORTED",
                     "Only project envelope 1.0 can be imported. Original bytes remain unchanged.",
                 )
+            project_name = manifest.get("name", "Imported System")
             resources = manifest.get("resources", [])
+            profiles = manifest.get("profiles", [])
+            layouts = manifest.get("layoutFiles", [])
+            if (not isinstance(project_name, str) or not 1 <= len(project_name) <= 120
+                    or not isinstance(resources, list) or any(not isinstance(r, dict) for r in resources)
+                    or not isinstance(profiles, list) or any(not isinstance(p, dict) for p in profiles)
+                    or not isinstance(layouts, list)):
+                raise ValueError("Malformed project envelope fields")
+            if any(r.get("format", "yaml") not in ("yaml", "json") for r in resources):
+                raise ValueError("Unsupported source format")
             paths = [safe_name(r["path"]) for r in resources]
             if (
                 not paths
@@ -460,16 +509,18 @@ class Projects:
                     "The manifest must explicitly name existing XDL resources.",
                 )
             layout = {}
-            for name in manifest.get("layoutFiles", []):
+            for name in layouts:
                 safe_name(name)
                 if name not in files or not name.startswith("layout/"):
                     raise Problem(
                         "MANIFEST_INVALID", "A declared layout sidecar is unavailable."
                     )
                 layout = json.loads(files[name])
-            for profile in manifest.get("profiles", []):
+                if not isinstance(layout, dict):
+                    raise ValueError("A layout sidecar must be an object")
+            for profile in profiles:
                 for key in ("schemaPath", "presentationPath"):
-                    if profile.get(key):
+                    if key in profile:
                         name = safe_name(profile[key])
                         if name not in files or not name.startswith("profiles/"):
                             raise Problem(
@@ -482,7 +533,7 @@ class Projects:
                 if name not in paths and name != "project.studio.json"
             }
             return self.create(
-                manifest.get("name", "Imported System"),
+                project_name,
                 documents={p: files[p] for p in paths},
                 provenance={
                     "imported": True,
@@ -493,7 +544,7 @@ class Projects:
                 manifest_template=manifest,
                 layout=layout,
             )
-        except (KeyError, TypeError, ValueError):
+        except (KeyError, TypeError, ValueError, RecursionError):
             raise Problem(
                 "MANIFEST_INVALID", "The project manifest is malformed."
             ) from None

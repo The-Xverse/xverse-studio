@@ -12,7 +12,7 @@ dependencies = [
  "uvicorn==0.41.0",
  "pydantic==2.12.5",
  "psutil==7.2.2",
- "xverse-xdl @ git+https://github.com/The-Xverse/xverse-platform.git@7fab6a290c3731533c2b88517158055c768b9d4e",
+ "xverse-xdl @ git+https://github.com/The-Xverse/xverse-platform.git@7e6f91e385f836f0f0e944b8c830aee930f5c771",
 ]
 
 [project.scripts]
@@ -23,3 +23,6 @@ packages = ["src/xverse_studio"]
 
 [tool.hatch.metadata]
 allow-direct-references = true
+
+[tool.hatch.build.targets.wheel.force-include]
+"native/xcom_bridge" = "xverse_studio/platform_observability/native_bridge"

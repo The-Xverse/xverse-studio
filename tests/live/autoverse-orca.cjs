@@ -1,0 +1,61 @@
+const tools=require('./autoverse-orca-tools.cjs')(process.argv[2]);
+const {chromium,expect,fs,path,out,c,pause,key,snapshot,observedSnapshot,spoken,speechText,focus}=tools;
+(async()=>{
+ const browser=await chromium.launch({headless:false,args:['--disable-gpu','--disable-gpu-rasterization','--force-renderer-accessibility=complete','--password-store=basic']});
+ try {
+  const context=await browser.newContext({baseURL:c.url,viewport:{width:c.width,height:c.width===1024?768:900},storageState:JSON.parse(fs.readFileSync(path.join(out,'browser-session.private.json')))});
+  const page=await context.newPage();
+  const writes=[];
+  page.on('request',request=>{if(request.method()!=='GET') writes.push(new URL(request.url()).pathname);});
+  await page.goto('/');
+  await expect(page.getByRole('button',{name:'X-Verse Studio home',exact:true})).toBeVisible();
+  await page.bringToFront();
+  await spoken('Page has');
+  await pause(300);
+  const home=await snapshot('home');
+  const homeButton=page.getByRole('button',{name:'X-Verse Studio home',exact:true});
+  const focused=await focus(page,homeButton,'X-Verse Studio home','home-button');
+  await key('Return');
+  const open=page.locator(`.project-list-row[data-project-id="${c.projectId}"] .project-open`);
+  const projectName=(await open.innerText()).trim();
+  // Accessible names can contain the descriptive text of a project row.
+  await expect(open).toBeVisible();
+  for(let i=0;i<100 && !await open.evaluate(n=>n===document.activeElement);i++) {await key('Tab');await pause(80);}
+  await expect(open).toBeFocused();
+  const projectFocus=await snapshot('project-open');
+  await key('Return');
+  await expect(page.locator('.project-header h1')).toBeVisible();
+  const results=page.getByRole('tab',{name:/^Results(?:\s+\d+)?$/});
+  await focus(page,results,'Results','results-tab');
+  await key('Return');
+  const selector=page.getByLabel('Recorded run',{exact:true});
+  await expect(selector).toHaveValue('');
+  await expect(selector.locator(`option[value="${c.runId}"]`)).toHaveCount(1);
+  await focus(page,selector,'Recorded run','recorded-run-select');
+  await key('Down');
+  await expect(page.getByLabel('Recorded run',{exact:true})).toHaveValue(c.runId);
+  await expect(selector).toBeFocused();
+  const diagnosis=page.getByRole('tab',{name:'Diagnosis',exact:true});
+  await focus(page,diagnosis,'Diagnosis','diagnosis-tab');
+  await key('Return');
+  const panel=page.getByRole('region',{name:'Run diagnosis',exact:true});
+  await expect(panel).toHaveAttribute('data-explanation-state','loaded');
+  await expect(panel).toContainText('TIME_MAPPING_INCOMPATIBLE');
+  const diagnosisTree=await observedSnapshot('diagnosis-loaded',tree=>tree.rows.some(r=>r.name.includes('TIME_MAPPING_INCOMPATIBLE')));
+  if(!diagnosisTree.rows.some(r=>r.name==='Run diagnosis'&&['section','landmark'].includes(r.role))) throw Error('Diagnosis missing from AT-SPI');
+  if(!diagnosisTree.rows.some(r=>r.name.includes('TIME_MAPPING_INCOMPATIBLE'))) throw Error('Actual diagnostic code missing from AT-SPI');
+  const actionName='Inspect the referenced retained events and logs.';
+  await focus(page,panel.locator('[data-diagnostic-class="incompatible_time_mapping"]').getByRole('button',{name:actionName,exact:true}),actionName,'diagnostic-action');
+  const actionOffset=speechText().length;
+  await key('Return');
+  const events=page.getByRole('tab',{name:/^Events & logs/});
+  await expect(events).toBeFocused();
+  await expect(events).toHaveAttribute('aria-selected','true');
+  await spoken('Events & logs',actionOffset);
+  const eventTree=await snapshot('events-navigation');
+  if(!eventTree.lastFocusEvent?.name.startsWith('Events & logs')||eventTree.lastFocusEvent?.role!=='page tab') throw Error('Referenced events focus missing from AT-SPI');
+  if(writes.length) throw Error('Unexpected mutating request in retained AT inspection');
+  fs.writeFileSync(path.join(out,'browser-result.json'),JSON.stringify({version:browser.version(),width:c.width,homeRows:home.rows.length,focusedHome:focused.lastFocusEvent,projectFocus:projectFocus.lastFocusEvent,projectName,diagnosisRows:diagnosisTree.rows.length,eventsFocus:eventTree.lastFocusEvent,keys:tools.keyCount,writes},null,2));
+  for(const tree of [home,focused,projectFocus,diagnosisTree]) if(tree.errors||tree.truncated) throw Error('Incomplete actual AT-SPI tree');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

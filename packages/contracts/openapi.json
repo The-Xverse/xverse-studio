@@ -80,7 +80,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderPage"
+                }
               }
             }
           }
@@ -1181,6 +1183,174 @@
         }
       }
     },
+    "/api/v1/runs/{runId}/platform": {
+      "get": {
+        "summary": "Platform View",
+        "operationId": "platform_view_api_v1_runs__runId__platform_get",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Runid"
+            }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "orchestration",
+                "communications",
+                "evidence"
+              ],
+              "type": "string",
+              "default": "orchestration",
+              "title": "View"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "oldest",
+                "newest"
+              ],
+              "type": "string",
+              "default": "oldest",
+              "title": "Order"
+            }
+          },
+          {
+            "name": "snapshot",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Snapshot"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "eventId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Eventid"
+            }
+          },
+          {
+            "name": "correlationId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Correlationid"
+            }
+          },
+          {
+            "name": "logicalId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Logicalid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/runs/{runId}/timeline": {
       "get": {
         "summary": "Timeline",
@@ -1262,6 +1432,64 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{runId}/input/{action}": {
+      "post": {
+        "summary": "Runtime Input",
+        "operationId": "runtime_input_api_v1_runs__runId__input__action__post",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Runid"
+            }
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Action"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -2711,6 +2939,92 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/local-bindings": {
+      "get": {
+        "summary": "Local Bindings",
+        "operationId": "local_bindings_api_v1_projects__projectId__local_bindings_get",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projectid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalBindingsView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Save Local Bindings",
+        "operationId": "save_local_bindings_api_v1_projects__projectId__local_bindings_put",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projectid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalBindingsUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalBindingsView"
+                }
               }
             }
           },
@@ -4391,6 +4705,47 @@
         ],
         "title": "AnnotationUpdate"
       },
+      "ArtifactBinding": {
+        "properties": {
+          "bindingId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "title": "Bindingid"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Reference"
+          },
+          "providerId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "title": "Providerid"
+          },
+          "kind": {
+            "type": "string",
+            "const": "artifact",
+            "title": "Kind"
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Path"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bindingId",
+          "reference",
+          "providerId",
+          "kind",
+          "path"
+        ],
+        "title": "ArtifactBinding"
+      },
       "ArtifactRegistration": {
         "properties": {
           "name": {
@@ -4475,6 +4830,47 @@
           "originRef"
         ],
         "title": "ArtifactRegistration"
+      },
+      "AssetBinding": {
+        "properties": {
+          "bindingId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "title": "Bindingid"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Reference"
+          },
+          "providerId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "title": "Providerid"
+          },
+          "kind": {
+            "type": "string",
+            "const": "asset",
+            "title": "Kind"
+          },
+          "assetId": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Assetid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bindingId",
+          "reference",
+          "providerId",
+          "kind",
+          "assetId"
+        ],
+        "title": "AssetBinding"
       },
       "BindingUpdate": {
         "properties": {
@@ -4608,6 +5004,83 @@
         ],
         "title": "Campaign"
       },
+      "CapabilityDescriptor": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Kind"
+          },
+          "targetClass": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Targetclass"
+          },
+          "legalStates": {
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 128,
+            "minItems": 1,
+            "title": "Legalstates"
+          },
+          "parametersSchema": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Parametersschema"
+          },
+          "authorityRequirements": {
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 128,
+            "minItems": 1,
+            "title": "Authorityrequirements"
+          },
+          "physicalEffects": {
+            "type": "boolean",
+            "title": "Physicaleffects"
+          },
+          "maxDurationSeconds": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "gt": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxdurationseconds"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "kind",
+          "targetClass",
+          "legalStates",
+          "parametersSchema",
+          "authorityRequirements",
+          "physicalEffects"
+        ],
+        "title": "CapabilityDescriptor"
+      },
       "Command": {
         "properties": {
           "kind": {
@@ -4665,6 +5138,46 @@
           "rightRunId"
         ],
         "title": "Compare"
+      },
+      "CredentialBinding": {
+        "properties": {
+          "bindingId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "title": "Bindingid"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Reference"
+          },
+          "providerId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "title": "Providerid"
+          },
+          "kind": {
+            "type": "string",
+            "const": "credential",
+            "title": "Kind"
+          },
+          "credentialRef": {
+            "type": "string",
+            "pattern": "^(?:secret://[A-Za-z0-9][A-Za-z0-9._/-]{0,239}|urn:[A-Za-z0-9][A-Za-z0-9:._/-]{0,239})$",
+            "title": "Credentialref"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bindingId",
+          "reference",
+          "providerId",
+          "kind",
+          "credentialRef"
+        ],
+        "title": "CredentialBinding"
       },
       "Document": {
         "properties": {
@@ -4849,6 +5362,130 @@
         "type": "object",
         "title": "Layout"
       },
+      "LocalBindingsUpdate": {
+        "properties": {
+          "formatVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Formatversion",
+            "default": "1.0"
+          },
+          "bindings": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ArtifactBinding"
+                },
+                {
+                  "$ref": "#/components/schemas/AssetBinding"
+                },
+                {
+                  "$ref": "#/components/schemas/CredentialBinding"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "artifact": "#/components/schemas/ArtifactBinding",
+                  "asset": "#/components/schemas/AssetBinding",
+                  "credential": "#/components/schemas/CredentialBinding"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Bindings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bindings"
+        ],
+        "title": "LocalBindingsUpdate"
+      },
+      "LocalBindingsView": {
+        "properties": {
+          "formatVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Formatversion",
+            "default": "1.0"
+          },
+          "bindings": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ArtifactBinding"
+                },
+                {
+                  "$ref": "#/components/schemas/AssetBinding"
+                },
+                {
+                  "$ref": "#/components/schemas/CredentialBinding"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "artifact": "#/components/schemas/ArtifactBinding",
+                  "asset": "#/components/schemas/AssetBinding",
+                  "credential": "#/components/schemas/CredentialBinding"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Bindings"
+          },
+          "projectId": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Projectid"
+          },
+          "bindingRevision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Bindingrevision"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "empty",
+              "declared",
+              "needs_review"
+            ],
+            "title": "State"
+          },
+          "environmentChanged": {
+            "type": "boolean",
+            "title": "Environmentchanged"
+          },
+          "validation": {
+            "type": "string",
+            "const": "unverified",
+            "title": "Validation",
+            "default": "unverified"
+          },
+          "executionAllowed": {
+            "type": "boolean",
+            "const": false,
+            "title": "Executionallowed",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bindings",
+          "projectId",
+          "bindingRevision",
+          "state",
+          "environmentChanged"
+        ],
+        "title": "LocalBindingsView"
+      },
       "Login": {
         "properties": {
           "bootstrapToken": {
@@ -4972,6 +5609,154 @@
           "presentationDigest"
         ],
         "title": "ProfileLock"
+      },
+      "ProviderDescriptor": {
+        "properties": {
+          "providerId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "title": "Providerid"
+          },
+          "providerVersion": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Providerversion"
+          },
+          "contractVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Contractversion"
+          },
+          "implementationDigest": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$",
+            "title": "Implementationdigest"
+          },
+          "supportedHostOS": {
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 128,
+            "minItems": 1,
+            "title": "Supportedhostos"
+          },
+          "architectures": {
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 128,
+            "minItems": 1,
+            "title": "Architectures"
+          },
+          "operations": {
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 128,
+            "minItems": 1,
+            "title": "Operations"
+          },
+          "capabilityRecords": {
+            "items": {
+              "$ref": "#/components/schemas/CapabilityDescriptor"
+            },
+            "type": "array",
+            "maxItems": 128,
+            "minItems": 1,
+            "title": "Capabilityrecords"
+          },
+          "limits": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "ge": 0
+            },
+            "propertyNames": {
+              "maxLength": 256,
+              "minLength": 1
+            },
+            "type": "object",
+            "maxProperties": 128,
+            "minProperties": 1,
+            "title": "Limits"
+          },
+          "evidenceScope": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Evidencescope"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "hostCompatible": {
+            "type": "boolean",
+            "title": "Hostcompatible"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "providerId",
+          "providerVersion",
+          "contractVersion",
+          "implementationDigest",
+          "supportedHostOS",
+          "architectures",
+          "operations",
+          "capabilityRecords",
+          "limits",
+          "evidenceScope",
+          "available",
+          "hostCompatible"
+        ],
+        "title": "ProviderDescriptor"
+      },
+      "ProviderPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ProviderDescriptor"
+                },
+                {
+                  "$ref": "#/components/schemas/UnavailableProviderDescriptor"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "nextCursor": {
+            "type": "null",
+            "title": "Nextcursor"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "title": "ProviderPage"
       },
       "Recovery": {
         "properties": {
@@ -5185,6 +5970,87 @@
           "preflightId"
         ],
         "title": "Start"
+      },
+      "UnavailableProviderDescriptor": {
+        "properties": {
+          "providerId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "title": "Providerid"
+          },
+          "providerVersion": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Providerversion"
+          },
+          "contractVersion": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Contractversion"
+          },
+          "available": {
+            "type": "boolean",
+            "const": false,
+            "title": "Available"
+          },
+          "supportedHostOS": {
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 128,
+            "title": "Supportedhostos"
+          },
+          "architectures": {
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 128,
+            "title": "Architectures"
+          },
+          "operations": {
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 0,
+            "title": "Operations"
+          },
+          "blockedReasons": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Blockedreasons"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "providerId",
+          "providerVersion",
+          "contractVersion",
+          "available",
+          "supportedHostOS",
+          "architectures",
+          "operations",
+          "blockedReasons"
+        ],
+        "title": "UnavailableProviderDescriptor"
       },
       "ValidationError": {
         "properties": {
