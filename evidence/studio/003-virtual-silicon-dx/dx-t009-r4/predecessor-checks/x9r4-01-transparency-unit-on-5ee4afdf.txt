@@ -1,0 +1,32 @@
+tree: Studio working tree at 51d9c68d plus the r4 test edits, with services/studio-api/src/xverse_studio_dx/provider/session_templates.py replaced by its content at 5ee4afdf (git show 5ee4afdf:<path>)
+command (from the Studio worktree root, test env sourced): PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -p no:cacheprovider -q tests/contract/test_dx_session_templates.py -k x9r4_01 --basetemp=$TMPDIR/dx-p41
+--- unedited output ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_r4_x9r4_01_the_forwarder_relays_allowed_traffic_byte_transparently ____
+
+    def test_r4_x9r4_01_the_forwarder_relays_allowed_traffic_byte_transparently():
+        """DX-T009 r4 (erratum E-32, review X9R4-01): the forwarder keeps no RSP retransmission or acknowledgement state.
+        For allowed traffic it is a byte relay in both directions: identical consecutive packets, "+", "-", the interrupt
+        byte and no-ack mode all pass unchanged, so its behaviour equals GDB connected directly to Renode. (Only the
+        contract's refusals -- aperture memory reads, restart, unsupported families, kill -- are answered by it.)"""
+        flt = new_filter()
+        stream = (packet(b"g") + packet(b"g") + b"+" + b"-" + packet(b"Z0,f4,2") + packet(b"Z0,f4,2") + b"\x03" + b"+"
+                  + packet(b"m20000000,4") + b"-" + packet(b"m20000000,4") + packet(b"vCont;s:1") + packet(b"vCont;s:1"))
+        stub, client, closed, refused, unsupported = decisions(flt, [stream])
+>       assert (stub, client, closed, refused, unsupported) == (stream, b"", False, 0, 0)
+E       AssertionError: assert (b'$g#67+$Z0,..., False, 0, 0) == (b'$g#67$g#67..., False, 0, 0)
+E         
+E         At index 0 diff: b'$g#67+$Z0,f4,2#ae\x03+$m20000000,4#4f$vCont;s:1#23' != b'$g#67$g#67+-$Z0,f4,2#ae$Z0,f4,2#ae\x03+$m20000000,4#4f-$m20000000,4#4f$vCont;s:1#23$vCont;s:1#23'
+E         Use -v to get more diff
+
+tests/contract/test_dx_session_templates.py:306: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <VSDX_ROOT>/worktrees/studio-dx/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/contract/test_dx_session_templates.py::test_r4_x9r4_01_the_forwarder_relays_allowed_traffic_byte_transparently
+1 failed, 44 deselected, 1 warning in 0.21s

@@ -1,0 +1,36 @@
+
+> xverse-studio-workspace@0.1.0 test:e2e
+> playwright test -c tests/e2e/playwright.config.ts tests/e2e/developer-session.spec.ts -g UI-01 UI-04
+
+
+Running 1 test using 1 worker
+
+  ✘  1 tests/e2e/developer-session.spec.ts:530:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice (20.5s)
+
+
+  1) tests/e2e/developer-session.spec.ts:530:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 2
+    Received:    3.5
+
+      698 |       return { text: text.y + text.height / 2, badge: badge.y + badge.height / 2 };
+      699 |     });
+    > 700 |     expect(Math.abs(seen.text - seen.badge)).toBeLessThanOrEqual(2);
+          |                                              ^
+      701 |     const socketValue = (await fact(panel, "session.debug.socketPath").boundingBox())!; // VR5-03: the placeholder is on the label's line
+      702 |     const socketLabel = (await fact(panel, "session.debug.socketPath").locator("xpath=preceding-sibling::dt").boundingBox())!;
+      703 |     expect(Math.abs(centre(socketLabel) - centre(socketValue))).toBeLessThanOrEqual(4);
+        at <VSDX_ROOT>/worktrees/studio-dx/tests/e2e/developer-session.spec.ts:700:46
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/dx-t011-e2e-mut/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/tmp/dx-t011-e2e-mut/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/error-context.md
+
+    Error Context: ../../scratch/tmp/dx-t011-e2e-mut/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/error-context.md
+
+  1 failed
+    tests/e2e/developer-session.spec.ts:530:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice 

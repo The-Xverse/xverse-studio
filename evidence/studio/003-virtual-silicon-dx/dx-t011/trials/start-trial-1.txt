@@ -1,0 +1,22 @@
+stand-in-ready=yes
+marker-present-before=yes
+bystander before=2 after=2 survived-the-abort=yes
+marker-present-after=no
+stand-in tree stopped=yes
+--- start-command.txt ---
+start command: python3 -I start.py <commands.sh> <run out dir>
+child argv: bash <commands.sh>
+child started with: start_new_session=True (setsid), signal dispositions at default
+child is leader of its own session and process group: yes
+DX_PARTS: (unset: every part)
+start time (epoch seconds): 1796213754.6815434
+--- abort record ---
+  abort-stop started: 2026-12-02T12:15:55Z
+  processes signalled (names): python3
+  started during the stop (names): -
+  outside the tree, proven the run's (name@reason, stopped): -
+  build-root processes not proven the run's (name@place, recorded, not signalled): renode@toolchain
+  needed SIGKILL after 30 s (count): 0
+  survivors after SIGKILL (names): none
+  finished: 2026-12-02T12:15:57Z
+exit=0

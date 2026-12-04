@@ -1,0 +1,7 @@
+tree: Studio working tree at the r3 candidate with services/studio-api/src/xverse_studio_dx/cli/{main,workspace}.py replaced by their content at 3d88e1bd (= f85072a0 for these files; git show 3d88e1bd:<path>); the test is the r3 candidate's
+command: .venv/bin/python -m pytest -p no:cacheprovider -q tests/contract/test_dx_cli.py -k t9_doctor
+---
+E           AssertionError: socket <XDG_RUNTIME_DIR>/xverse-dx/w-ade7a774d77d32e6/gdb.sock; 2 stale session directories under <XDG_RUNTIME_DIR>/xverse-dx whose owner is gone (removed at the next launcher start); 2 session directories without an owner that 
+E           assert ('lock state is unknown' in 'socket <XDG_RUNTIME_DIR>/xverse-dx/w-ade7a774d77d32e6/gdb.sock; 2 stale session directories under <XDG_RUNTIME_DIR>/xverse-...407a, w-b35bddd48f2a922e; unexpected content, mode or owner, or created less than 
+FAILED tests/contract/test_dx_cli.py::test_r1_t9_doctor_reports_stale_key_directories
+1 failed, 84 deselected, 1 warning in 1.97s

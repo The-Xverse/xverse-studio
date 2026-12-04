@@ -1,0 +1,37 @@
+diff --git a/tests/contract/test_autoverse_cleanup.py b/tests/contract/test_autoverse_cleanup.py
+index e3a90f57..a7e9cea9 100644
+--- a/tests/contract/test_autoverse_cleanup.py
++++ b/tests/contract/test_autoverse_cleanup.py
+@@ -84,6 +84,32 @@ def test_birth_identity_mismatch_never_signals_an_unconfirmed_process(tmp_path):
+         demo.journal.close()
+ 
+ 
++def test_epoch_adjustment_keeps_original_child_observable_and_releasable(tmp_path, monkeypatch):
++    from xverse_studio.providers.autoverse.execution import AutoverseExecution
++
++    demo = phase_demo(tmp_path)
++    argv = [sys.executable, "-I", "-c", "import time; time.sleep(120)"]
++    process = demo.launch("owned", argv)
++    original_create_time = psutil.Process.create_time
++    acquired_at = demo.processes["owned"]["createTime"]
++    monkeypatch.setattr(psutil.Process, "create_time", lambda owner: original_create_time(owner) + 1)
++    execution = AutoverseExecution.__new__(AutoverseExecution)
++    execution.demo = demo
++    try:
++        assert psutil.Process(process.pid).create_time() == acquired_at + 1
++        assert execution._process("owned") == "running"
++        assert demo.cleanup_resources() == [
++            {"resourceId": "owned", "kind": "process", "status": "released"}
++        ]
++        assert process.poll() is not None
++    finally:
++        if process.poll() is None:
++            process.terminate()
++            process.wait(timeout=5)
++        demo.selector.close()
++        demo.journal.close()
++
++
+ def test_phase_deadline_interrupts_owned_command_without_losing_cleanup_handle(
+     tmp_path,
+ ):

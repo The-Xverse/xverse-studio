@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="5" time="33.738" timestamp="2026-12-02T21:26:53.380972+00:00" hostname="HOST-REDACTED"><testcase classname="tests.contract.test_platform_owner" name="test_original_service_survives_two_distinct_input_runs_and_retires_only_released_contexts" time="4.944"><failure message="AssertionError: assert ('stopped' == 'stopped'&#10;  &#10;    stopped and 'unknown' == 'complete'&#10;  &#10;  - complete&#10;  + unknown)">tests/contract/test_platform_owner.py:175: in test_original_service_survives_two_distinct_input_runs_and_retires_only_released_contexts
+    assert state["state"] == "stopped" and state["cleanup"] == "complete"
+E   AssertionError: assert ('stopped' == 'stopped'
+E     
+E       stopped and 'unknown' == 'complete'
+E     
+E     - complete
+E     + unknown)</failure></testcase><testcase classname="tests.contract.test_platform_owner" name="test_uncertain_cleanup_retains_original_context_and_blocks_owner_close" time="4.923" /><testcase classname="tests.contract.test_platform_owner" name="test_routing_never_invents_original_run_context" time="0.003" /><testcase classname="tests.contract.test_platform_owner" name="test_http_backend_task_liveness_requires_original_handle_and_stop_reuses_service" time="13.776" /><testcase classname="tests.contract.test_platform_owner" name="test_two_normal_stop_runs_keep_same_core_with_owned_children_only" time="9.785" /></testsuite></testsuites>

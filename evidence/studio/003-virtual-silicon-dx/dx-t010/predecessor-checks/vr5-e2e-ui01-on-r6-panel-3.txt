@@ -1,0 +1,35 @@
+tree: Studio f079818f12d9e21674998dfdc1892e7cdc1e80a4 with the r6 panel files (apps/studio-web/src/features/hardware/DeveloperSessionPanel.tsx, apps/studio-web/src/features/hardware/hardware.css from e401f8f5 = 22403ea3) restored for this check only; e2e spec of the candidate (VR5 assertions)
+command: npm run build; npm run test:e2e -- tests/e2e/developer-session.spec.ts -g UI-01
+✓ built in 1.62s
+Running 1 test using 1 worker
+  ✘  1 tests/e2e/developer-session.spec.ts:515:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice (30.4s)
+  1) tests/e2e/developer-session.spec.ts:515:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice 
+    Error: expect(locator).toHaveText(expected) failed
+    Locator: getByRole('region', { name: /Developer session · M55 \+ APB3 virtual HDK/ }).locator('[data-fact="session.debug.observed"]').locator('xpath=preceding-sibling::dt')
+    Expected pattern: /^Observed \(last; session ended \d{2}:\d{2}:\d{2}Z\): attach state seen before the session ended; the time is the run's end time from Studio's run record$/
+    Received string:  "Observed (last; session ended 13:45:35Z) (the last attach state observed before the session ended; the time is the run's end time from Studio's run record)"
+    Timeout: 20000ms
+    Call log:
+      - Expect "toHaveText" getByRole('region', { name: /Developer session · M55 \+ APB3 virtual HDK/ }).locator('[data-fact="session.debug.observed"]').locator('xpath=preceding-sibling::dt') with timeout 20000ms
+      - waiting for getByRole('region', { name: /Developer session · M55 \+ APB3 virtual HDK/ }).locator('[data-fact="session.debug.observed"]').locator('xpath=preceding-sibling::dt')
+        11 × locator resolved to <dt title="the last attach state observed before the session ended; the time is the run's end time from Studio's run record">…</dt>
+           - unexpected value "Observed (last; session ended …) (the last attach state observed before the session ended; the time is the run's end time from Studio's run record)"
+        32 × locator resolved to <dt title="the last attach state observed before the session ended; the time is the run's end time from Studio's run record">…</dt>
+           - unexpected value "Observed (last; session ended 13:45:35Z) (the last attach state observed before the session ended; the time is the run's end time from Studio's run record)"
+      632 |     }
+      633 |     // VR3-04: the end time appears once the run list has the run's end (polled; the list refreshes every 5 s).
+    > 634 |     await expect(fact(panel, "session.debug.observed").locator("xpath=preceding-sibling::dt")).toHaveText(
+          |                                                                                                ^
+      635 |       /^Observed \(last; session ended \d{2}:\d{2}:\d{2}Z\): attach state seen before the session ended; the time is the run's end time from Studio's run record$/, { timeout: 20000 }); // VR5-04
+      636 |     // X9R3-08 / VR2-08: the words a user sees, besides the exact tokens.
+      637 |     for (const [id, words] of [["session.state", "stopped"], ["session.stopReason", "user stop"], ["session.cleanup", "released"],
+        at <VSDX_ROOT>/worktrees/studio-dx/tests/e2e/developer-session.spec.ts:634:96
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/tmp/dx-t010-pred-browser/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../scratch/tmp/dx-t010-pred-browser/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/error-context.md
+    Error Context: ../../scratch/tmp/dx-t010-pred-browser/developer-session-UI-01-UI-2b8dd-yboard-Stop-with-its-notice/error-context.md
+  1 failed
+    tests/e2e/developer-session.spec.ts:515:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice 
+exit=1
+restored: 0 changes

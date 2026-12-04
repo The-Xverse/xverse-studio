@@ -1,0 +1,28 @@
+tree: studio-dx 22403ea3d5dd5bcf495fdedcc1e3dc481c1ab817 (merged, before step-0 edits); DX_HDK=1.1.0 (not counted)
+command: .venv/bin/python -m pytest -p no:cacheprovider -q -rf tests/contract/test_dx_policy_hdk.py tests/contract/test_dx_preparation.py tests/contract/test_dx_elf_admission.py tests/contract/test_dx_boundaries.py
+E        +    where <xverse_studio.providers.descriptors.UnavailableProvider object at 0x702d27e226c0> = <test_dx_preparation.Dev object at 0x702d27e1a690>.binding
+
+tests/contract/test_dx_preparation.py:68: AssertionError
+_______ test_bd01_formal_inventory_unchanged_and_sdk_pin_equals_the_base _______
+
+    def test_bd01_formal_inventory_unchanged_and_sdk_pin_equals_the_base():
+        result = git("diff", "--quiet", STUDIO_BASE, "--", "services/studio-api/src/xverse_studio")
+>       assert result.returncode == 0, "xverse_studio differs from the Studio base"
+E       AssertionError: xverse_studio differs from the Studio base
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['git', '-C', '<VOLUME>/.x-verse-build/virtual-sili...7bfc261cb9b9dd70bedd66e8786f447ed', '--', 'services/studio-api/src/xverse_studio'], returncode=1, stdout='', stderr='').returncode
+
+tests/contract/test_dx_boundaries.py:32: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <VSDX_ROOT>/worktrees/studio-dx/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/contract/test_dx_policy_hdk.py::test_ph04_real_hdk_enrolls_with_stable_installation_digest
+FAILED tests/contract/test_dx_policy_hdk.py::test_ph21_dx_directories_are_private_and_an_unsafe_inbox_refuses
+FAILED tests/contract/test_dx_preparation.py::test_dp04_disabled_kind_is_a_policy_limit
+FAILED tests/contract/test_dx_boundaries.py::test_bd01_formal_inventory_unchanged_and_sdk_pin_equals_the_base
+4 failed, 27 passed, 1 warning, 35 errors in 12.04s
+exit=1

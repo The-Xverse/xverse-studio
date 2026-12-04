@@ -1,0 +1,10 @@
+tree: the r4 reservation-check.sh run against the r3 kit's reservation.sh (both copied to a scratch directory)
+command: timeout 200 <scratch>/reservation-check.sh; echo exit=$?
+--- unedited output ---
+case=TERM marker-created=yes children-before=4 marker-left=no tagged-processes-left=3
+case=INT marker-created=yes children-before=4 marker-left=no tagged-processes-left=3
+case=HUP marker-created=yes children-before=4 marker-left=no tagged-processes-left=3
+case=normal marker-created=yes children-before=1 marker-left=no tagged-processes-left=1
+case=foreign-marker kept=yes
+--- abort records ---
+exit=1

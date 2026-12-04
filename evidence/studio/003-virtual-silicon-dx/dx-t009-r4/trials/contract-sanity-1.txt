@@ -1,0 +1,44 @@
+tree: Studio working tree 51d9c68d + uncommitted r4 edits; platform-dx working tree with the edited launch.json.template (not counted)
+command: DX_CL17_SECONDS=20 DX_LC16_SECONDS=20 .venv/bin/python -m pytest -p no:cacheprovider -q -rf tests/contract/test_dx_*.py
+---
+........................................................................ [ 18%]
+........................................................F............... [ 37%]
+........................................................................ [ 56%]
+........................................................................ [ 75%]
+........................................................................ [ 94%]
+...................                                                      [100%]
+=================================== FAILURES ===================================
+___ test_it03_generated_files_hold_no_secret_svd_rtos_launch_flash_or_reset ____
+
+initialized = (PosixPath('<VSDX_ROOT>/scratch/tmp/dx-cs4/it010/ws'), <test_dx_ide_templates.Result object at 0x74080ec3ea50>)
+
+    def test_it03_generated_files_hold_no_secret_svd_rtos_launch_flash_or_reset(initialized):
+        workspace, result = initialized
+        assert result.code == 0
+        files = [workspace / ".vscode" / "launch.json", workspace / ".vscode" / "tasks.json",
+                 workspace / ".xverse-dx" / "ide" / "launch.json", workspace / ".xverse-dx" / "ide" / "tasks.json"]
+        for path in files:
+            text = path.read_text()
+            for needle in FORBIDDEN:
+                assert needle.lower() not in text.lower(), (path.name, needle)
+        (configuration,) = strict(files[0].read_bytes())["configurations"]
+        assert configuration["liveWatch"] == {"enabled": False} and configuration["request"] == "attach"
+        assert configuration["postAttachCommands"] == POST_ATTACH
+>       assert configuration["servertype"] == "external" and configuration["debuggerArgs"] == ["-nx"]
+E       AssertionError: assert ('external' == 'external'
+E         
+E           external and ['-nx', '-iex...tetimeout 30'] == ['-nx']
+E         
+E         Left contains 2 more items, first extra item: '-iex'
+E         Use -v to get more diff)
+
+tests/contract/test_dx_ide_templates.py:242: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <VSDX_ROOT>/worktrees/studio-dx/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/contract/test_dx_ide_templates.py::test_it03_generated_files_hold_no_secret_svd_rtos_launch_flash_or_reset
+1 failed, 378 passed, 1 warning in 452.46s (0:07:32)

@@ -1,0 +1,56 @@
+diff --git a/tests/contract/test_autoverse_cleanup.py b/tests/contract/test_autoverse_cleanup.py
+index ce25fea0..ce7880ef 100644
+--- a/tests/contract/test_autoverse_cleanup.py
++++ b/tests/contract/test_autoverse_cleanup.py
+@@ -176,6 +176,51 @@ def phase_demo(tmp_path):
+     return demo
+ 
+ 
++def test_launch_waits_for_observable_argv_on_the_original_child(tmp_path, monkeypatch):
++    demo = phase_demo(tmp_path)
++    original_cmdline = psutil.Process.cmdline
++    reads = 0
++
++    def empty_first(owner):
++        nonlocal reads
++        reads += 1
++        return [] if reads == 1 else original_cmdline(owner)
++
++    argv = [sys.executable, "-I", "-c", "import time; time.sleep(120)"]
++    monkeypatch.setattr(psutil.Process, "cmdline", empty_first)
++    process = demo.launch("owned", argv)
++    try:
++        assert reads >= 2
++        assert demo.processes["owned"]["argvDigest"] == digest(argv)
++        assert demo.cleanup_resources()[0]["status"] == "released"
++        assert process.poll() is not None
++    finally:
++        if process.poll() is None:
++            process.terminate()
++            process.wait(timeout=5)
++        demo.selector.close()
++        demo.journal.close()
++
++
++def test_launch_with_persistently_empty_argv_keeps_cleanup_unconfirmed(tmp_path, monkeypatch):
++    from xverse_studio.providers.autoverse.installation import InstallationError
++
++    demo = phase_demo(tmp_path)
++    monkeypatch.setattr(psutil.Process, "cmdline", lambda owner: [])
++    try:
++        with pytest.raises(InstallationError, match="AUTOVERSE_PROCESS_IDENTITY_UNKNOWN"):
++            demo.launch("owned", [sys.executable, "-I", "-c", "import time; time.sleep(120)"])
++        assert demo.processes["owned"]["argvDigest"] is None
++        assert demo.cleanup_resources()[0]["status"] == "unknown"
++        assert demo.processes["owned"]["process"].poll() is None
++    finally:
++        process = demo.processes["owned"]["process"]
++        process.terminate()
++        process.wait(timeout=5)
++        demo.selector.close()
++        demo.journal.close()
++
++
+ def test_original_child_exiting_before_cmdline_observation_is_retained(tmp_path, monkeypatch):
+     import os
+     import xverse_studio.providers.autoverse.worker as module

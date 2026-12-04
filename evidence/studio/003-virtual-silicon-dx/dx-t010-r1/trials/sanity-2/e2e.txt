@@ -1,0 +1,20 @@
+command: env STUDIO_BROWSER_OUTPUT=<VSDX_ROOT>/scratch/tmp/dx-t010r1-s2-browser DX_SCREENSHOT_DIR=<VSDX_ROOT>/scratch/dx-t010-r1/trials/sanity-2/screenshots npm run test:e2e -- tests/e2e/developer-session.spec.ts
+
+> xverse-studio-workspace@0.1.0 test:e2e
+> playwright test -c tests/e2e/playwright.config.ts tests/e2e/developer-session.spec.ts
+
+
+Running 9 tests using 1 worker
+
+  ✓  1 tests/e2e/developer-session.spec.ts:338:5 › UI-11 xverse-dx studio --open signs a browser without a session in through /dx/sign-in under Studio's CSP (790ms)
+  ✓  2 tests/e2e/developer-session.spec.ts:419:5 › UI-02 UI-03 UI-09 a completed run session: opened by the exact link printed by xverse-dx studio (project only) and selected in the panel; lane badge, identities, lane status (6.2s)
+  ✓  3 tests/e2e/developer-session.spec.ts:530:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice (21.1s)
+  ✓  4 tests/e2e/developer-session.spec.ts:697:5 › UI-05 a Stop pressed on a stale view sends no request and says so (5.4s)
+  ✓  5 tests/e2e/developer-session.spec.ts:736:5 › UI-05 a refused Stop is one request, reported as Studio's refusal, and its notice stays with its session (7.7s)
+  ✓  6 tests/e2e/developer-session.spec.ts:772:5 › UI-05 a Stop still in flight when another session is selected leaves its outcome with its own session (11.8s)
+  ✓  7 tests/e2e/developer-session.spec.ts:820:5 › UI-07 a formal reference project keeps the unchanged hardware verification panel (no lane badge, no developer panel) (2.1s)
+  ✓  8 tests/e2e/developer-session.spec.ts:841:5 › UI-08 an invalid deep link shows a notice and selects nothing (7.7s)
+  ✓  9 tests/e2e/developer-session.spec.ts:889:5 › UI-09 a stranded run and a fenced developer owner are shown with the restart remedy (launcher SIGKILL during a session, relaunch) (8.9s)
+
+  9 passed (1.2m)
+exit=0

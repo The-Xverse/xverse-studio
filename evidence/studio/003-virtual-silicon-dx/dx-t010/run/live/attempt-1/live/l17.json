@@ -1,0 +1,124 @@
+{
+  "checks": [
+    {
+      "check": "(1) run A exit 0, run-completed",
+      "expected": [
+        0,
+        "run-completed"
+      ],
+      "observed": [
+        0,
+        "run-completed"
+      ],
+      "pass": true
+    },
+    {
+      "check": "(1) devClaims.used 1 on the first root",
+      "expected": 1,
+      "observed": 1,
+      "pass": true
+    },
+    {
+      "check": "(2) new root, devClaims.used 0, owner available",
+      "expected": [
+        true,
+        0,
+        "available"
+      ],
+      "observed": [
+        true,
+        0,
+        "available"
+      ],
+      "pass": true
+    },
+    {
+      "check": "(2) run B exit 0",
+      "expected": 0,
+      "observed": 0,
+      "pass": true
+    },
+    {
+      "check": "(3) run A projects from its own root, integrity valid",
+      "expected": [
+        "l-20261201T214620Z-b1f0fc8b",
+        "valid"
+      ],
+      "observed": [
+        "l-20261201T214620Z-b1f0fc8b",
+        "valid"
+      ],
+      "pass": true
+    },
+    {
+      "check": "(4) run C exit 0 on a third root",
+      "expected": [
+        0,
+        true
+      ],
+      "observed": [
+        0,
+        true
+      ],
+      "pass": true
+    },
+    {
+      "check": "(5) plan: third root kept-recent, the two older removable",
+      "expected": {
+        "l-20261201T214620Z-b1f0fc8b": "removable",
+        "l-20261201T214626Z-8f09119f": "removable",
+        "l-20261201T214632Z-e84caf62": "kept-recent"
+      },
+      "observed": {
+        "l-20261201T214620Z-b1f0fc8b": "removable",
+        "l-20261201T214626Z-8f09119f": "removable",
+        "l-20261201T214632Z-e84caf62": "kept-recent"
+      },
+      "pass": true
+    },
+    {
+      "check": "(5) apply exit 0; both older roots removed and listed",
+      "expected": [
+        0,
+        [
+          "l-20261201T214620Z-b1f0fc8b",
+          "l-20261201T214626Z-8f09119f"
+        ]
+      ],
+      "observed": [
+        0,
+        [
+          "l-20261201T214620Z-b1f0fc8b",
+          "l-20261201T214626Z-8f09119f"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "check": "(6) run A: DX_RUNTIME_ROOT_PRUNED, integrity unavailable, record intact",
+      "expected": [
+        true,
+        "unavailable",
+        200
+      ],
+      "observed": [
+        true,
+        "unavailable",
+        200
+      ],
+      "pass": true
+    }
+  ],
+  "pass": true,
+  "procedure": "l17",
+  "roots": [
+    "l-20261201T214620Z-b1f0fc8b",
+    "l-20261201T214626Z-8f09119f",
+    "l-20261201T214632Z-e84caf62"
+  ],
+  "runs": [
+    "run-09c5d038-31b9-4369-9c3e-8d30116d4adb",
+    "run-2dc16e9a-ffb7-4ea6-8bdd-8b12796301ec",
+    "run-737e105d-6a8c-4e5d-a388-a46088f4d37e"
+  ]
+}

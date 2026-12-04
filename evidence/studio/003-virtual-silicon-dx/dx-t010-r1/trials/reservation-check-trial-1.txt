@@ -1,0 +1,42 @@
+command: timeout 300 $KIT/reservation-check.sh (r1 kit; not counted)
+case=TERM marker-created=yes children-before=4 marker-left=no tagged-processes-left=0
+case=INT marker-created=yes children-before=4 marker-left=no tagged-processes-left=0
+case=HUP marker-created=yes children-before=4 marker-left=no tagged-processes-left=0
+case=escaped marker-created=yes children-before=5 marker-left=no tagged-processes-left=0
+case=normal marker-created=yes children-before=4 marker-left=no tagged-processes-left=1
+case=foreign-build-root-process survived-every-abort=yes
+case=foreign-marker kept=yes
+--- abort records ---
+  abort-stop started: 2026-12-01T23:41:36Z
+  processes signalled (names): bash python3 python3
+  started during the stop (names): -
+  outside the tree, proven the run's (name@reason, stopped): -
+  build-root processes not proven the run's (name@place, recorded, not signalled): MainThread@toolchain
+  needed SIGKILL after 30 s (count): 0
+  survivors after SIGKILL (names): none
+  finished: 2026-12-01T23:41:37Z
+  abort-stop started: 2026-12-01T23:41:38Z
+  processes signalled (names): bash python3 python3
+  started during the stop (names): -
+  outside the tree, proven the run's (name@reason, stopped): -
+  build-root processes not proven the run's (name@place, recorded, not signalled): MainThread@toolchain
+  needed SIGKILL after 30 s (count): 0
+  survivors after SIGKILL (names): none
+  finished: 2026-12-01T23:41:40Z
+  abort-stop started: 2026-12-01T23:41:41Z
+  processes signalled (names): bash python3 python3
+  started during the stop (names): -
+  outside the tree, proven the run's (name@reason, stopped): -
+  build-root processes not proven the run's (name@place, recorded, not signalled): MainThread@toolchain
+  needed SIGKILL after 30 s (count): 0
+  survivors after SIGKILL (names): none
+  finished: 2026-12-01T23:41:43Z
+  abort-stop started: 2026-12-01T23:41:44Z
+  processes signalled (names): bash python3 python3
+  started during the stop (names): -
+  outside the tree, proven the run's (name@reason, stopped): python3@run-tag
+  build-root processes not proven the run's (name@place, recorded, not signalled): MainThread@toolchain
+  needed SIGKILL after 30 s (count): 0
+  survivors after SIGKILL (names): none
+  finished: 2026-12-01T23:41:46Z
+exit=0

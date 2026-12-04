@@ -1,0 +1,41 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 tests/e2e/developer-session.spec.ts:693:5 › UI-05 a Stop still in flight when another session is selected leaves its outcome with its own session (22.8s)
+
+
+  1) tests/e2e/developer-session.spec.ts:693:5 › UI-05 a Stop still in flight when another session is selected leaves its outcome with its own session 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('region', { name: /Developer session · M55 \+ APB3 virtual HDK/ }).getByRole('status').filter({ hasText: 'Studio refused' })
+    Expected: 0
+    Received: 1
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('region', { name: /Developer session · M55 \+ APB3 virtual HDK/ }).getByRole('status').filter({ hasText: 'Studio refused' }) with timeout 10000ms
+      - waiting for getByRole('region', { name: /Developer session · M55 \+ APB3 virtual HDK/ }).getByRole('status').filter({ hasText: 'Studio refused' })
+        24 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      728 |     await expect.poll(() => posts.length).toBe(1);
+      729 |     await page.waitForTimeout(2000); // the held response has been delivered and handled
+    > 730 |     await expect(panel.getByRole("status").filter({ hasText: "Studio refused" })).toHaveCount(0);
+          |                                                                                   ^
+      731 |     await expect(panel.getByRole("button", { name: `Selected: session ${otherId}`, exact: true })).toBeFocused();
+      732 |     await expect(fact(panel, "session.runId")).toHaveText(otherId);
+      733 |   } finally {
+        at <VSDX_ROOT>/worktrees/studio-dx/tests/e2e/developer-session.spec.ts:730:83
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../scratch/dx-t009-r1/pred/x9-06/out/developer-session-UI-05-a--23592-utcome-with-its-own-session/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../scratch/dx-t009-r1/pred/x9-06/out/developer-session-UI-05-a--23592-utcome-with-its-own-session/error-context.md
+
+    Error Context: ../../scratch/dx-t009-r1/pred/x9-06/out/developer-session-UI-05-a--23592-utcome-with-its-own-session/error-context.md
+
+  1 failed
+    tests/e2e/developer-session.spec.ts:693:5 › UI-05 a Stop still in flight when another session is selected leaves its outcome with its own session 

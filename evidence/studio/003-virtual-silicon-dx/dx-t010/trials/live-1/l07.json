@@ -1,0 +1,244 @@
+{
+  "checks": [
+    {
+      "check": "preparation: ide-init --write --merge-tasks under HDK 1.0.0 (M1-DX)",
+      "expected": [
+        0,
+        true,
+        "1.0.0"
+      ],
+      "observed": [
+        0,
+        true,
+        "1.0.0"
+      ],
+      "pass": true
+    },
+    {
+      "check": "step 0 (3): retarget --write after the relaunch with HDK 1.1.0: exit 0, HDK retargeted, written, config hdkVersion 1.1.0, same project and workspace key",
+      "expected": [
+        0,
+        true,
+        true,
+        "1.1.0",
+        "prj-e555ea14-e60a-4036-b344-a6d9fe596182",
+        "w-f93efdf8690bed79"
+      ],
+      "observed": [
+        0,
+        true,
+        true,
+        "1.1.0",
+        "prj-e555ea14-e60a-4036-b344-a6d9fe596182",
+        "w-f93efdf8690bed79"
+      ],
+      "pass": true
+    },
+    {
+      "check": "launch.json names the toolchain directory on PATH (logging GDB wrapper)",
+      "expected": "<VSDX_ROOT>/scratch/tmp/dx-t010-live-a2ae3da8/armtc",
+      "observed": "<VSDX_ROOT>/scratch/tmp/dx-t010-live-a2ae3da8/armtc",
+      "pass": true
+    },
+    {
+      "check": "(a) VS Code driver exit 0; extensions installed",
+      "expected": [
+        0,
+        [
+          "marus25.cortex-debug@1.12.1",
+          "mcu-debug.debug-tracker-vscode@0.0.15",
+          "mcu-debug.memory-view@0.0.24",
+          "mcu-debug.peripheral-viewer@1.4.6",
+          "mcu-debug.rtos-views@0.0.7"
+        ]
+      ],
+      "observed": [
+        0,
+        [
+          "marus25.cortex-debug@1.12.1",
+          "mcu-debug.debug-tracker-vscode@0.0.15",
+          "mcu-debug.memory-view@0.0.24",
+          "mcu-debug.peripheral-viewer@1.4.6",
+          "mcu-debug.rtos-views@0.0.7"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "check": "(a) build task exit 0; xverse-dx debug exit 0",
+      "expected": [
+        0,
+        0
+      ],
+      "observed": [
+        0,
+        0
+      ],
+      "pass": true
+    },
+    {
+      "check": "(a) F5 started a Cortex-Debug attach",
+      "expected": true,
+      "observed": true,
+      "pass": true
+    },
+    {
+      "check": "(a) first stop: x/4wx 0x20000000 reads four zero words",
+      "expected": [
+        "0x00000000",
+        "0x00000000",
+        "0x00000000",
+        "0x00000000"
+      ],
+      "observed": [
+        "0x00000000",
+        "0x00000000",
+        "0x00000000",
+        "0x00000000"
+      ],
+      "pass": true
+    },
+    {
+      "check": "(a) break main: stopped in main",
+      "expected": "main",
+      "observed": "main",
+      "pass": true
+    },
+    {
+      "check": "(a) Step Over one line: still main, another line",
+      "expected": true,
+      "observed": true,
+      "pass": true
+    },
+    {
+      "check": "(a) IP_IRQHandler hit once",
+      "expected": 1,
+      "observed": 1,
+      "pass": true
+    },
+    {
+      "check": "(a) stop debugging; postDebugTask xverse-dx stop exit 0",
+      "expected": [
+        true,
+        0
+      ],
+      "observed": [
+        true,
+        0
+      ],
+      "pass": true
+    },
+    {
+      "check": "(a) raw MI log: no load, monitor reset, monitor halt",
+      "expected": [],
+      "observed": [],
+      "pass": true
+    },
+    {
+      "check": "(a) GDB started with remotetimeout 30 before the connect (debuggerArgs -iex; E-32)",
+      "expected": true,
+      "observed": true,
+      "pass": true
+    },
+    {
+      "check": "(a) raw RSP log present and no m/x packet to the aperture",
+      "expected": [
+        true,
+        []
+      ],
+      "observed": [
+        true,
+        []
+      ],
+      "pass": true
+    },
+    {
+      "check": "(a) one developer session; refusedMmioReads == 0; cleanup released",
+      "expected": [
+        1,
+        0,
+        "released"
+      ],
+      "observed": [
+        1,
+        0,
+        "released"
+      ],
+      "pass": true
+    },
+    {
+      "check": "(a) network: loopback only (network namespace) and no non-loopback connection by VS Code",
+      "expected": [
+        [
+          "lo"
+        ],
+        []
+      ],
+      "observed": [
+        [
+          "lo"
+        ],
+        []
+      ],
+      "pass": true
+    },
+    {
+      "check": "(b) build task failed; xverse-dx debug never started",
+      "expected": [
+        true,
+        false
+      ],
+      "observed": [
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "check": "(b) no debug session, no attach (no GDB started)",
+      "expected": [
+        false,
+        null,
+        ""
+      ],
+      "observed": [
+        false,
+        null,
+        ""
+      ],
+      "pass": true
+    },
+    {
+      "check": "(b) no new run in Studio",
+      "expected": [
+        "run-db93c93e-c4a6-437a-875e-67efe4bc0f6d"
+      ],
+      "observed": [
+        "run-db93c93e-c4a6-437a-875e-67efe4bc0f6d"
+      ],
+      "pass": true
+    },
+    {
+      "check": "(b) network: loopback only (network namespace) and no non-loopback connection by VS Code",
+      "expected": [
+        [
+          "lo"
+        ],
+        []
+      ],
+      "observed": [
+        [
+          "lo"
+        ],
+        []
+      ],
+      "pass": true
+    }
+  ],
+  "pass": true,
+  "procedure": "l07",
+  "project": "prj-e555ea14-e60a-4036-b344-a6d9fe596182",
+  "runs": [
+    "run-db93c93e-c4a6-437a-875e-67efe4bc0f6d"
+  ]
+}

@@ -1,0 +1,31 @@
+
+> xverse-studio-workspace@0.1.0 test:e2e
+> playwright test -c tests/e2e/playwright.config.ts tests/e2e/hardware-verification.spec.ts tests/e2e/developer-session.spec.ts
+
+
+Running 22 tests using 1 worker
+
+  ✓   1 tests/e2e/developer-session.spec.ts:321:5 › UI-11 xverse-dx studio --open signs a browser without a session in through /dx/sign-in under Studio's CSP (703ms)
+  ✓   2 tests/e2e/developer-session.spec.ts:402:5 › UI-02 UI-03 UI-09 a completed run session: opened by the exact link printed by xverse-dx studio (project only) and selected in the panel; lane badge, identities, lane status (6.6s)
+  ✓   3 tests/e2e/developer-session.spec.ts:510:5 › UI-01 UI-04 UI-06 UI-05 a live debug session: the exact link printed by xverse-dx studio (project and run), requested vs observed through a real GDB attach, a refused MMIO read, reload after SSE disconnect, keyboard Stop with its notice (17.2s)
+  ✓   4 tests/e2e/developer-session.spec.ts:642:5 › UI-05 a Stop pressed on a stale view sends no request and says so (5.6s)
+  ✓   5 tests/e2e/developer-session.spec.ts:681:5 › UI-05 a refused Stop is one request, reported as Studio's refusal, and its notice stays with its session (8.2s)
+  ✓   6 tests/e2e/developer-session.spec.ts:717:5 › UI-05 a Stop still in flight when another session is selected leaves its outcome with its own session (12.3s)
+  ✓   7 tests/e2e/developer-session.spec.ts:765:5 › UI-07 a formal reference project keeps the unchanged hardware verification panel (no lane badge, no developer panel) (2.1s)
+  ✓   8 tests/e2e/developer-session.spec.ts:786:5 › UI-08 an invalid deep link shows a notice and selects nothing (7.0s)
+  ✓   9 tests/e2e/developer-session.spec.ts:834:5 › UI-09 a stranded run and a fenced developer owner are shown with the restart remedy (launcher SIGKILL during a session, relaunch) (9.0s)
+  ✓  10 tests/e2e/hardware-verification.spec.ts:342:5 › static reference blueprint stays inspectable and unresolved; real enrollment and original receipts are inspectable before a run (5.1s)
+  ✓  11 tests/e2e/hardware-verification.spec.ts:411:5 › Apply chains Deployment then Scenario revisions and defers while an unsaved source draft exists (4.6s)
+  ✓  12 tests/e2e/hardware-verification.spec.ts:486:5 › a concurrent tab's newer revision refuses Apply before any write and is resolved by reload (12.9s)
+  ✓  13 tests/e2e/hardware-verification.spec.ts:524:5 › a genuinely stale second save leaves an incomplete Apply that blocks preflight until reload and reconciliation (12.8s)
+  ✓  14 tests/e2e/hardware-verification.spec.ts:605:7 › preflight reports separate readiness facts and a keyboard Start of poll-and-irq completes natively with its case outcome (16.1s)
+  ✓  15 tests/e2e/hardware-verification.spec.ts:605:7 › preflight reports separate readiness facts and a keyboard Start of irq-disconnected completes natively with its case outcome (14.5s)
+  ✓  16 tests/e2e/hardware-verification.spec.ts:718:5 › live positive poll-and-irq run completes with firmware PASS and case PASS through Studio (12.2s)
+  ✓  17 tests/e2e/hardware-verification.spec.ts:740:5 › live expected-negative irq-disconnected run shows Expected IRQ failure detected with firmware FAIL visible (13.5s)
+  ✓  18 tests/e2e/hardware-verification.spec.ts:814:7 › keyboard Cancel during the native startup window releases with user-cancel (11.7s)
+  ✓  19 tests/e2e/hardware-verification.spec.ts:814:7 › keyboard Stop during the native startup window releases with user-stop (12.2s)
+  ✓  20 tests/e2e/hardware-verification.spec.ts:834:5 › keyboard Stop as soon as the native run is running settles one contract-valid outcome (12.6s)
+  ✓  21 tests/e2e/hardware-verification.spec.ts:952:5 › reconnect during a real native run resyncs without duplicate execution (12.7s)
+  ✓  22 tests/e2e/hardware-verification.spec.ts:1032:5 › retained hardware result reads back after backend restart without execution tools (14.8s)
+
+  22 passed (3.8m)

@@ -1,0 +1,128 @@
+...............Traceback (most recent call last):
+  File "<HOME>/.pyenv/versions/3.13.13/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>/.pyenv/versions/3.13.13/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>/.pyenv/versions/3.13.13/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "<HOME>/.pyenv/versions/3.13.13/lib/python3.13/http/server.py", line 449, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "<HOME>/.pyenv/versions/3.13.13/lib/python3.13/http/server.py", line 435, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "<VSDX_ROOT>/worktrees/studio-dx/tests/contract/test_dx_junit.py", line 333, in do_GET
+    self.route("GET")
+    ~~~~~~~~~~^^^^^^^
+  File "<VSDX_ROOT>/worktrees/studio-dx/tests/contract/test_dx_junit.py", line 364, in route
+    return self.api(method, url, body)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "<VSDX_ROOT>/worktrees/studio-dx/tests/contract/test_dx_junit.py", line 369, in api
+    return self.reply(200, {"schemaVersion": "xverse.dx-status/1.0", "available": False,
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                            "unavailableCode": "DX_NOT_CONFIGURED", "formalClaims": 0,
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                            "formalDataRoot": "disposable" if fake.disposable else "retained"})
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<VSDX_ROOT>/worktrees/studio-dx/tests/contract/test_dx_junit.py", line 318, in reply
+    self.wfile.write(data)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "<HOME>/.pyenv/versions/3.13.13/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+F...F.......F                                             [100%]
+=================================== FAILURES ===================================
+____ test_e36_a_cancellation_before_any_case_writes_a_skipped_suite_exit_5 _____
+
+fake = <function fake.<locals>.make at 0x700a4d1f2520>
+
+    def test_e36_a_cancellation_before_any_case_writes_a_skipped_suite_exit_5(fake):
+        """X10R2-03: SIGTERM while the first request (the disposable-root check) is in flight."""
+        studio = fake(hold_status=True)
+        out = run_signalled(studio, studio.status_waiting.is_set, after_signal=studio.release_status.set)
+        assert out.code == 5 and out.value["error"]["code"] == "DX_CANCELLED", (out.value, out.stderr)
+>       all_skipped(out, "DX_CANCELLED")
+
+tests/contract/test_dx_junit.py:915: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+out = <test_dx_junit.Out object at 0x700a4d179230>, code = 'DX_CANCELLED'
+
+    def all_skipped(out: Out, code: str):
+        assert out.counts == {"tests": "2", "failures": "0", "errors": "0", "skipped": "2"}, out.data
+        for case in CASES:
+            assert out.cases[case]["element"] == "skipped"
+            assert out.cases[case]["attributes"] == {"message": f"NOT_RUN: {code}"}
+>       assert [case["outcome"] for case in out.value["result"]["cases"]] == ["skipped", "skipped"]
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests/contract/test_dx_junit.py:526: TypeError
+----------------------------- Captured stderr call -----------------------------
+----------------------------------------
+Exception occurred during processing of request from 
+--------------------------- Captured stderr teardown ---------------------------
+('127.0.0.1', 59684)
+___ test_e36_an_oversize_document_is_bounded_by_truncation_never_by_raising ____
+
+    def test_e36_an_oversize_document_is_bounded_by_truncation_never_by_raising():
+        """X10R2-02 (3): twelve property values and a message of 512 double quotes per case (six bytes each once escaped)
+        exceed 64 KiB; the document is truncated deterministically and parses."""
+        cases = []
+        for case_id in CASES:
+            case = junit.from_result(case_id, hardware_result(case_id))
+            for name in ("firmwareDigest", "installationDigest", "modelDigest", "planDigest", "expectedOutcome", "snapshotId"):
+                case["properties"][name] = '"' * 512
+            case["properties"]["cleanup"] = '"' * 512
+            case["properties"]["caseAssessment"] = '"' * 512
+            case["properties"]["firmwareVerdict"] = '"' * 512
+            case["properties"]["runId"] = '"' * 512
+            case["outcome"], case["reason"], case["message"] = "error", "EVIDENCE_INCOMPLETE", '"' * 512
+            cases.append(case)
+>       assert sum(len(v) for case in cases for v in case["properties"].values()) * 6 > 64 * 1024
+E       assert (10312 * 6) > (64 * 1024)
+E        +  where 10312 = sum(<generator object test_e36_an_oversize_document_is_bounded_by_truncation_never_by_raising.<locals>.<genexpr> at 0x700a4d048900>)
+
+tests/contract/test_dx_junit.py:996: AssertionError
+______ test_e36_the_row_2_label_names_a_status_only_when_one_was_answered ______
+
+fake = <function fake.<locals>.make at 0x700a4d035d00>
+
+    def test_e36_the_row_2_label_names_a_status_only_when_one_was_answered(fake):
+        """X10R2-02 (4): an identity proof that fails while polling (no HTTP answer for the run read) is `RUN_READ_ERROR`,
+        not the identity route's status; the CLI code is in the exit message path, not in the type."""
+        studio = fake(drop_run_reads=1, bad_identity_after_runs=True)
+        out = run_test(studio)
+        assert out.code == 4, (out.value, out.stderr)
+        types = [out.cases[case]["attributes"].get("type") or out.cases[case]["attributes"].get("message") for case in CASES]
+>       assert types[0] == "RUN_READ_ERROR", (types, out.data)
+E       AssertionError: (['RUN_READ_200', 'NOT_RUN: DX_STUDIO_UNVERIFIED'], b'<?xml version="1.0" encoding="UTF-8"?>
+E         <testsuites name="xverse...perties>
+E               <skipped message="NOT_RUN: DX_STUDIO_UNVERIFIED" />
+E             </testcase>
+E           </testsuite>
+E         </testsuites>
+E         ')
+E       assert 'RUN_READ_200' == 'RUN_READ_ERROR'
+E         
+E         - RUN_READ_ERROR
+E         + RUN_READ_200
+
+tests/contract/test_dx_junit.py:1034: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <VSDX_ROOT>/worktrees/studio-dx/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/contract/test_dx_junit.py::test_e36_a_cancellation_before_any_case_writes_a_skipped_suite_exit_5
+FAILED tests/contract/test_dx_junit.py::test_e36_an_oversize_document_is_bounded_by_truncation_never_by_raising
+FAILED tests/contract/test_dx_junit.py::test_e36_the_row_2_label_names_a_status_only_when_one_was_answered
+3 failed, 25 passed, 20 deselected, 1 warning in 110.38s (0:01:50)
+exit=1

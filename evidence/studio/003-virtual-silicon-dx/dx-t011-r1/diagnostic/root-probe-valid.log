@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_r1_x5_02_impostor_on_the_port_receives_no_credential_and_runs_nothing __
+tests/contract/test_dx_cli.py:1586: in test_r1_x5_02_impostor_on_the_port_receives_no_credential_and_runs_nothing
+    assert impostor.requests and all(request[":path"].startswith("/dx/identity?challenge=")
+E   AssertionError: assert ([{':path': '/', 'accept-encoding': 'gzip', 'connection': 'close', 'host': '127.0.0.1:34325'}, {':path': '/dx/identity?...6fe0b411c61267d795f9e3b', 'accept': 'application/json', 'accept-encoding': 'identity', 'host': '127.0.0.1:34325', ...}] and False)
+E    +  where [{':path': '/', 'accept-encoding': 'gzip', 'connection': 'close', 'host': '127.0.0.1:34325'}, {':path': '/dx/identity?...6fe0b411c61267d795f9e3b', 'accept': 'application/json', 'accept-encoding': 'identity', 'host': '127.0.0.1:34325', ...}] = <test_dx_cli.Impostor object at 0x75e108ae86e0>.requests
+E    +  and   False = all(<generator object test_r1_x5_02_impostor_on_the_port_receives_no_credential_and_runs_nothing.<locals>.<genexpr> at 0x75e108ae4ad0>)
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <VSDX_ROOT>/worktrees/studio-dx/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/contract/test_dx_cli.py::test_r1_x5_02_impostor_on_the_port_receives_no_credential_and_runs_nothing
+1 failed, 1 warning in 2.36s

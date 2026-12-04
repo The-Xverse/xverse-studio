@@ -1,0 +1,45 @@
+diff --git a/tests/contract/test_autoverse_cleanup.py b/tests/contract/test_autoverse_cleanup.py
+index ce7880ef..76a3509b 100644
+--- a/tests/contract/test_autoverse_cleanup.py
++++ b/tests/contract/test_autoverse_cleanup.py
+@@ -176,18 +176,20 @@ def phase_demo(tmp_path):
+     return demo
+ 
+ 
+-def test_launch_waits_for_observable_argv_on_the_original_child(tmp_path, monkeypatch):
+<ADDRESS>("transient", ["empty", "parent"])
++def test_launch_waits_for_observable_argv_on_the_original_child(tmp_path, monkeypatch, transient):
+     demo = phase_demo(tmp_path)
+     original_cmdline = psutil.Process.cmdline
++    before_exec = [] if transient == "empty" else psutil.Process().cmdline()
+     reads = 0
+ 
+-    def empty_first(owner):
++    def before_exec_first(owner):
+         nonlocal reads
+         reads += 1
+-        return [] if reads == 1 else original_cmdline(owner)
++        return before_exec if reads == 1 else original_cmdline(owner)
+ 
+     argv = [sys.executable, "-I", "-c", "import time; time.sleep(120)"]
+-    monkeypatch.setattr(psutil.Process, "cmdline", empty_first)
++    monkeypatch.setattr(psutil.Process, "cmdline", before_exec_first)
+     process = demo.launch("owned", argv)
+     try:
+         assert reads >= 2
+@@ -202,11 +204,13 @@ def test_launch_waits_for_observable_argv_on_the_original_child(tmp_path, monkey
+         demo.journal.close()
+ 
+ 
+-def test_launch_with_persistently_empty_argv_keeps_cleanup_unconfirmed(tmp_path, monkeypatch):
+<ADDRESS>("transient", ["empty", "parent"])
++def test_launch_without_a_confirmed_argv_keeps_cleanup_unconfirmed(tmp_path, monkeypatch, transient):
+     from xverse_studio.providers.autoverse.installation import InstallationError
+ 
+     demo = phase_demo(tmp_path)
+-    monkeypatch.setattr(psutil.Process, "cmdline", lambda owner: [])
++    before_exec = [] if transient == "empty" else psutil.Process().cmdline()
++    monkeypatch.setattr(psutil.Process, "cmdline", lambda owner: before_exec)
+     try:
+         with pytest.raises(InstallationError, match="AUTOVERSE_PROCESS_IDENTITY_UNKNOWN"):
+             demo.launch("owned", [sys.executable, "-I", "-c", "import time; time.sleep(120)"])

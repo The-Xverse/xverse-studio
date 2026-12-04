@@ -1,0 +1,128 @@
+{
+  "checks": [
+    {
+      "check": "preparation: ide-init",
+      "expected": 0,
+      "observed": 0,
+      "pass": true
+    },
+    {
+      "check": "VS Code attached (first stop, mailbox zero) before the kill",
+      "expected": [
+        true,
+        [
+          "0x00000000",
+          "0x00000000",
+          "0x00000000",
+          "0x00000000"
+        ],
+        true
+      ],
+      "observed": [
+        true,
+        [
+          "0x00000000",
+          "0x00000000",
+          "0x00000000",
+          "0x00000000"
+        ],
+        true
+      ],
+      "pass": true
+    },
+    {
+      "check": "renode gone <= 2 s after the launcher SIGKILL",
+      "expected": true,
+      "observed": true,
+      "pass": true
+    },
+    {
+      "check": "VS Code saw the debug session end on the next debugger action (Continue)",
+      "expected": [
+        true,
+        null
+      ],
+      "observed": [
+        true,
+        null
+      ],
+      "pass": true
+    },
+    {
+      "check": "network: loopback only (network namespace) and no non-loopback connection by VS Code",
+      "expected": [
+        [
+          "lo"
+        ],
+        []
+      ],
+      "observed": [
+        [
+          "lo"
+        ],
+        []
+      ],
+      "pass": true
+    },
+    {
+      "check": "the killed session left its key directory; the relaunch removed it (E-28 (3))",
+      "expected": [
+        true,
+        false
+      ],
+      "observed": [
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "check": "relaunch: the killed session's run is unknown (stranded, counted)",
+      "expected": [
+        "unknown",
+        "unknown",
+        1
+      ],
+      "observed": [
+        "unknown",
+        "unknown",
+        1
+      ],
+      "pass": true
+    },
+    {
+      "check": "relaunch: a new runtime root",
+      "expected": true,
+      "observed": true,
+      "pass": true
+    },
+    {
+      "check": "a new debug session in the same workspace starts (key directory reclaimed)",
+      "expected": [
+        0,
+        "<XDG_RUNTIME_DIR>/xverse-dx/w-6f995f7162529b47/gdb.sock"
+      ],
+      "observed": [
+        0,
+        "<XDG_RUNTIME_DIR>/xverse-dx/w-6f995f7162529b47/gdb.sock"
+      ],
+      "pass": true
+    },
+    {
+      "check": "xverse-dx stop of the new session exit 0",
+      "expected": 0,
+      "observed": 0,
+      "pass": true
+    }
+  ],
+  "observed": {
+    "keyDirectory": "<XDG_RUNTIME_DIR>/xverse-dx/w-6f995f7162529b47/gdb.sock",
+    "renodeGoneSeconds": 0.007,
+    "renodeGoneWithin2s": true,
+    "run": "run-597da0ed-9dfc-4e30-802c-6d94f57c0e7f",
+    "staleKeyDirectoryLeft": true
+  },
+  "pass": true,
+  "procedure": "l11h",
+  "run": "run-597da0ed-9dfc-4e30-802c-6d94f57c0e7f"
+}

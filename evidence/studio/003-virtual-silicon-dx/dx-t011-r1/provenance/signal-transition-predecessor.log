@@ -1,0 +1,51 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_e36_a_cancellation_between_case_loop_and_settlement ___________
+
+fake = <function fake.<locals>.make at 0x725347c49e40>
+capsys = <_pytest.capture.CaptureFixture object at 0x72534803f380>
+
+    def test_e36_a_cancellation_between_case_loop_and_settlement(fake, capsys):
+        """DX11-R1-01: deliver a real SIGTERM at the transition after both cases completed."""
+        from xverse_studio_dx.cli import main as cli_main
+        studio = fake()
+        project = studio.new_project(case_id="poll-and-irq", substituted=True)
+        before = studio.leaves(project["projectId"])
+        path = studio.base / "junit.xml"
+        source, first = inspect.getsourcelines(cli_main.cmd_test)
+        boundary, = [first + i for i, line in enumerate(source)
+                     if line.strip() in {"def settle() -> dict:", "result = settle()  # settle completed cases"}]
+        sent = False
+    
+        def trace(frame, event, _arg):
+            nonlocal sent
+            if event == "line" and frame.f_code is cli_main.cmd_test.__code__ and frame.f_lineno == boundary:
+                sent = True
+                signal.raise_signal(signal.SIGTERM)
+            return trace
+    
+        previous = sys.gettrace()
+        sys.settrace(trace)
+        try:
+            code = cli_main.main(["test", "--suite", "reference-formal", "--junit", str(path), "--data-dir", str(studio.data),
+                                  "--local-client-dir", str(studio.credential), "--project", project["projectId"], "--json"])
+        finally:
+            sys.settrace(previous)
+        value = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+        assert sent and code == 5 and value["error"]["code"] == "DX_CANCELLED", value
+>       assert path.is_file(), "the cancellation lost the completed report"
+E       AssertionError: the cancellation lost the completed report
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('<VSDX_ROOT>/scratch/dx-t011/dx11-r1-red/test_e36_a_cancellation_betwee0/fake-0/junit.xml').is_file
+
+tests/contract/test_dx_junit.py:988: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <VSDX_ROOT>/worktrees/studio-dx/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/contract/test_dx_junit.py::test_e36_a_cancellation_between_case_loop_and_settlement
+1 failed, 47 deselected, 1 warning in 1.25s

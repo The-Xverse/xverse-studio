@@ -221,6 +221,40 @@ export function declaresHardwareProfile(project: Project | null) {
     return isObject(value) && value.kind === "Profile" && isObject(value.spec) && value.spec.extensionNamespace === RTL_PROFILE_NAMESPACE;
   });
 }
+/**
+ * Developer lane (platform 025 design.md §7.11): the lane is fixed at project creation by the DX route,
+ * which writes the Scenario experiment parameter `dx-lane == "developer"`. Read-only; never inferred
+ * from the project name, blueprint or provider.
+ */
+export function declaresDeveloperProfile(project: Project | null) {
+  if (!project) return false;
+  return Object.values(project.documents).some((document) => {
+    const content = documentContent(document);
+    if (!content.includes("dx-lane")) return false;
+    const { value } = parseSource(content, typeof document === "string" ? "yaml" : document.format);
+    if (!isObject(value) || value.kind !== "Scenario" || !isObject(value.extensions)) return false;
+    const intent = value.extensions["io.xverse.experiment"];
+    return (
+      isObject(intent) &&
+      Array.isArray(intent.parameters) &&
+      intent.parameters.some((parameter) => isObject(parameter) && parameter.id === "dx-lane" && parameter.value === "developer")
+    );
+  });
+}
+/** Routing of the hardware panels: developer projects go to the developer session panel; formal ones are unchanged. */
+export function hardwareLane(project: Project | null): "developer" | "formal" | null {
+  if (declaresDeveloperProfile(project)) return "developer";
+  return declaresHardwareProfile(project) ? "formal" : null;
+}
+/** Read-only lane badge of a developer project (formal panels carry no badge and render as before). */
+export function LaneBadge() {
+  return (
+    <span className="hardware-lane-badge" role="note">
+      <Badge tone="warning">Developer lane</Badge>
+      <span className="hardware-lane-scope">exploratory · no verdict</span>
+    </span>
+  );
+}
 
 // ---------------------------------------------------------------- inventory projection
 function member(value: unknown, maximum: number): value is ArtifactMember {

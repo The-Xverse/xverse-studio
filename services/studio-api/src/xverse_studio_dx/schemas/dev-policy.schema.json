@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xverse.io/contracts/dx/1.0/policy.schema.json",
+  "title": "xverse.dx-policy/1.0 host developer policy",
+  "description": "Operator-authored host policy selected with xverse-studio-dx --dx-policy (together with --dx-renode-root, --dx-hdk and --dx-hdk-trust). It enables and bounds the developer lane on one single-user workstation (design.md 2.1). Read once at launcher start; any change requires a restart. Its bytes and path are NOT part of the dev installationDigest (design.md 7.2): the policy is verified at enrollment and before every preflight/dispatch, and its digest (policyDigest) is frozen into each run's configuration and provenance. Strict JSON: duplicate keys, NaN/Infinity and non-integer numbers are refused before schema validation. Enrollment refusal codes from policy content (all yield UnavailableProvider, never a launcher exit): DX_POLICY_INVALID (unreadable, oversize > 65536 bytes, strict-JSON or schema failure), DX_POLICY_PRINCIPAL_MISMATCH (principalUid != launcher euid), DX_SANDBOX_MISSING (bwrapPath not a regular executable file), DX_SANDBOX_CHANGED (bwrap digest differs). The local client credential is NOT configured here (launcher flag --local-client).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "policyId",
+    "principalUid",
+    "allowedHdks",
+    "firmware",
+    "run",
+    "debug",
+    "sandbox",
+    "runtimeRoots"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "xverse.dx-policy/1.0"
+    },
+    "policyId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{0,63}$"
+    },
+    "principalUid": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967294
+    },
+    "allowedHdks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "hdkId",
+          "version",
+          "manifestDigest"
+        ],
+        "properties": {
+          "hdkId": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})$"
+          },
+          "manifestDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "firmware": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxElfBytes",
+        "maxAdmittedFirmware",
+        "maxStoreBytes"
+      ],
+      "properties": {
+        "maxElfBytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 16777216
+        },
+        "maxAdmittedFirmware": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "maxStoreBytes": {
+          "type": "integer",
+          "minimum": 1048576,
+          "maximum": 4294967296
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "maxVirtualDurationNs",
+        "maxWallTimeoutSeconds"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "maxVirtualDurationNs": {
+          "type": "integer",
+          "minimum": 1000000,
+          "maximum": 1000000000
+        },
+        "maxWallTimeoutSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300
+        }
+      }
+    },
+    "debug": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "maxLeaseSeconds",
+        "maxAttachTimeoutSeconds",
+        "allowMmioDebuggerReads"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "maxLeaseSeconds": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 3540
+        },
+        "maxAttachTimeoutSeconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 600
+        },
+        "allowMmioDebuggerReads": {
+          "type": "boolean",
+          "description": "If false, sessions requesting session.mmioDebuggerReads=allow are refused with RTL_DEV_POLICY_LIMIT."
+        }
+      }
+    },
+    "sandbox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bwrapPath",
+        "bwrapSha256"
+      ],
+      "properties": {
+        "bwrapPath": {
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^/[A-Za-z0-9_./-]+$"
+        },
+        "bwrapSha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "runtimeRoots": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "keep"
+      ],
+      "properties": {
+        "keep": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "description": "Number of most recent per-launch dev runtime roots kept by xverse-studio-dx --dx-prune-runtime-roots (runtime-roots.md section 5). Default in examples: 16."
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "schemaVersion": "xverse.dx-policy/1.0",
+      "policyId": "dx.reference-host",
+      "principalUid": 1000,
+      "allowedHdks": [
+        {
+          "hdkId": "m55-apb3-reference-hdk",
+          "version": "1.0.0",
+          "manifestDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000001"
+        }
+      ],
+      "firmware": {
+        "maxElfBytes": 4194304,
+        "maxAdmittedFirmware": 256,
+        "maxStoreBytes": 1073741824
+      },
+      "run": {
+        "enabled": true,
+        "maxVirtualDurationNs": 1000000000,
+        "maxWallTimeoutSeconds": 120
+      },
+      "debug": {
+        "enabled": true,
+        "maxLeaseSeconds": 3540,
+        "maxAttachTimeoutSeconds": 120,
+        "allowMmioDebuggerReads": true
+      },
+      "sandbox": {
+        "bwrapPath": "/usr/bin/bwrap",
+        "bwrapSha256": "sha256:bf6cf3d4456665f5d80c14eb79a76e0ce87b39a0883e614a161658b4ec33492c"
+      },
+      "runtimeRoots": {
+        "keep": 16
+      }
+    }
+  ]
+}

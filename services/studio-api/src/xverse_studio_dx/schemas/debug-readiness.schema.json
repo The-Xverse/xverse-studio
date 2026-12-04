@@ -1,0 +1,518 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xverse.io/contracts/dx/1.0/debug-readiness.schema.json",
+  "title": "xverse.dx-session/1.0 developer session projection",
+  "description": "Closed read-only projection returned by GET /api/v1/dx/runs/{runId}/session and embedded in xverse-dx run/debug/status/stop JSON output. It is derived from the Studio run record, the dxFirmwareAdmission record, the dev provider's in-memory session state (while the backend owns the run) and the retained dev Argus source (always). requested and observed debug states are separate; the CPU halted/running state is not observable by Studio and is never reported. No firmware verdict or case assessment exists for this lane. Maximum serialized size 16384 bytes. Field rules: contracts/evidence-dev.md section 4; stop reasons and codes: contracts/debug-session.md section 7.2.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "runId",
+    "projectId",
+    "snapshotId",
+    "providerId",
+    "lane",
+    "evidenceScope",
+    "sessionKind",
+    "state",
+    "ownerGeneration",
+    "firmware",
+    "hdk",
+    "readiness",
+    "debug",
+    "lease",
+    "stopReason",
+    "cleanup",
+    "observation",
+    "assessment",
+    "evidence",
+    "reasonCodes",
+    "limitations",
+    "runtimeRootName"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "xverse.dx-session/1.0"
+    },
+    "runId": {
+      "$ref": "#/$defs/id"
+    },
+    "projectId": {
+      "$ref": "#/$defs/id"
+    },
+    "snapshotId": {
+      "$ref": "#/$defs/id"
+    },
+    "providerId": {
+      "const": "renode.verilator.dev"
+    },
+    "lane": {
+      "const": "developer"
+    },
+    "evidenceScope": {
+      "const": "exploratory_developer"
+    },
+    "sessionKind": {
+      "enum": [
+        "run",
+        "debug"
+      ]
+    },
+    "state": {
+      "enum": [
+        "requested",
+        "preparing",
+        "ready",
+        "running",
+        "stopping",
+        "reconciling",
+        "unknown",
+        "stopped",
+        "failed"
+      ]
+    },
+    "ownerGeneration": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "firmware": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "admissionId",
+        "sha256",
+        "sizeBytes",
+        "source"
+      ],
+      "properties": {
+        "admissionId": {
+          "type": "string",
+          "pattern": "^fwa-[0-9a-f]{32}$"
+        },
+        "sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "commit",
+            "dirty",
+            "dirtyDiffDigest"
+          ],
+          "properties": {
+            "commit": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "dirty": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "dirtyDiffDigest": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/digest"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "hdk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hdkId",
+        "version",
+        "manifestDigest",
+        "modelSha256",
+        "installationDigest"
+      ],
+      "properties": {
+        "hdkId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+        },
+        "version": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "manifestDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "modelSha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "installationDigest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reason"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "ready",
+            "failed",
+            "ended"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+        }
+      }
+    },
+    "debug": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requested",
+        "observed",
+        "rejectedConnections",
+        "refusedMmioReads",
+        "mmioPolicy",
+        "attach",
+        "cpuState",
+        "unsupportedPackets"
+      ],
+      "properties": {
+        "requested": {
+          "enum": [
+            "none",
+            "attach-allowed"
+          ]
+        },
+        "observed": {
+          "enum": [
+            "not-applicable",
+            "not-started",
+            "listening",
+            "attached",
+            "detached",
+            "closed"
+          ]
+        },
+        "rejectedConnections": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "attach": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "transport",
+                "socketPath",
+                "workspaceKey"
+              ],
+              "properties": {
+                "transport": {
+                  "const": "unix"
+                },
+                "socketPath": {
+                  "type": "string",
+                  "maxLength": 107,
+                  "pattern": "^/[A-Za-z0-9_./-]+/xverse-dx/w-[0-9a-f]{16}/gdb\\.sock$"
+                },
+                "workspaceKey": {
+                  "type": "string",
+                  "pattern": "^w-[0-9a-f]{16}$"
+                }
+              }
+            }
+          ]
+        },
+        "cpuState": {
+          "const": "not-observed"
+        },
+        "mmioPolicy": {
+          "enum": [
+            "not-applicable",
+            "refuse",
+            "allow"
+          ]
+        },
+        "refusedMmioReads": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "unsupportedPackets": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "lease": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "budgetSeconds",
+        "remainingSeconds",
+        "attachTimeoutSeconds"
+      ],
+      "properties": {
+        "budgetSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3540
+        },
+        "remainingSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 3540
+        },
+        "attachTimeoutSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 10,
+          "maximum": 600
+        }
+      }
+    },
+    "stopReason": {
+      "enum": [
+        null,
+        "run-completed",
+        "user-stop",
+        "user-cancel",
+        "debugger-detached",
+        "attach-timeout",
+        "lease-expired",
+        "wall-timeout",
+        "startup-timeout",
+        "startup-failed",
+        "unexpected-exit",
+        "result-invalid",
+        "sdk-timeout",
+        "ownership-unknown"
+      ]
+    },
+    "cleanup": {
+      "enum": [
+        "not_started",
+        "in-progress",
+        "released",
+        "not-acquired",
+        "failed",
+        "unknown"
+      ]
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "phase",
+        "words",
+        "mmio"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "observed",
+            "unavailable",
+            "integrity-invalid"
+          ]
+        },
+        "phase": {
+          "enum": [
+            null,
+            "after-run",
+            "at-stop"
+          ]
+        },
+        "words": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "verdictWord",
+                "irqCount",
+                "mailboxResult",
+                "stage"
+              ],
+              "properties": {
+                "verdictWord": {
+                  "$ref": "#/$defs/u32"
+                },
+                "irqCount": {
+                  "$ref": "#/$defs/u32"
+                },
+                "mailboxResult": {
+                  "$ref": "#/$defs/u32"
+                },
+                "stage": {
+                  "$ref": "#/$defs/u32"
+                }
+              }
+            }
+          ]
+        },
+        "mmio": {
+          "const": "not-read"
+        }
+      }
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "firmwareVerdict",
+        "caseAssessment"
+      ],
+      "properties": {
+        "firmwareVerdict": {
+          "const": "not_assessed"
+        },
+        "caseAssessment": {
+          "const": "not_assessed"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceId",
+        "status",
+        "integrity"
+      ],
+      "properties": {
+        "sourceId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^dx-[0-9a-f]{32}$"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "complete",
+            "incomplete"
+          ]
+        },
+        "integrity": {
+          "enum": [
+            "valid",
+            "invalid",
+            "unavailable"
+          ]
+        }
+      }
+    },
+    "reasonCodes": {
+      "type": "array",
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "anyOf": [
+          {
+            "enum": [
+              "DX_READY_MISSING",
+              "DX_READY_INVALID",
+              "DX_ATTACH_INVALID",
+              "DX_STARTUP_TIMEOUT",
+              "DX_STARTUP_REFUSED",
+              "DX_STALE_MARKER",
+              "DX_ATTACH_TIMEOUT",
+              "DX_LEASE_EXPIRED",
+              "DX_WALL_TIMEOUT",
+              "DX_DEBUGGER_DETACHED",
+              "DX_CANCELLED",
+              "DX_PROCESS_EXITED_UNEXPECTEDLY",
+              "DX_OBSERVATION_MISSING",
+              "DX_OBSERVATION_INVALID",
+              "DX_CONNECTION_REJECTED",
+              "DX_MMIO_READ_REFUSED",
+              "DX_SDK_RUNTIME_LIMIT",
+              "DX_CLEANUP_FAILED",
+              "DX_CLEANUP_UNKNOWN",
+              "DX_SOCKET_STILL_ACCEPTING",
+              "DX_EVIDENCE_INVALID",
+              "DX_RUNTIME_ROOT_PRUNED",
+              "DX_DISPATCH_REFUSED"
+            ]
+          },
+          {
+            "type": "string",
+            "pattern": "^RTL_DEV_[A-Z_]{3,60}$"
+          }
+        ]
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      }
+    },
+    "runtimeRootName": {
+      "type": "string",
+      "pattern": "^l-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}$"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "u32": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    }
+  }
+}

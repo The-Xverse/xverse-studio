@@ -1,0 +1,16 @@
+trial: abort of a running pa part (not counted)
+start command: DX_PARTS=pa python3 -I $KIT/start.py $KIT/commands.sh $RUN/out   (setsid, background)
+process pattern (ps -eo comm=,args=, extended regex): dx-t010|test_dx_|renode|bwrap --unshare|arm-none-eabi-gdb|xverse-studio|hostcheck.py sample|gate.py|pytest|playwright
+trigger: a process named 'arm-none-eabi-g' exists, then 3 s; then SIGTERM to the run's shell only (PID from start.py)
+trigger process seen: 2026-12-01T14:34:00Z (0 named arm-none-eabi-g)
+before SIGTERM (2026-12-01T14:34:03Z):  3 bash; 1 python; 2 python3; 1 reservation-che; 1 timeout;
+after the run's exit (2026-12-01T14:34:05Z): matching processes:  2 bash; 1 python; 1 reservation-che; 1 timeout;
+--- the run's abort record ---
+cat: <VSDX_ROOT>/scratch/dx-t010/run/out/abort-record.txt: No such file or directory
+--- start.py: marker after the run's exit ---
+checked: 2026-12-01T14:34:03Z
+run exit status: -15
+host reservation marker present: no
+--- quiet check ---
+2026-12-01T14:34:05Z load=1.75 2.19 2.27 reserved=0 foreign=0 procs=- external=pytest:1 busy=0
+note: the trigger fired during the run's pre-reservation kill check (a transient process matched 'arm-none-eabi-g'); the shell had no trap yet and died by default; its kill-check children finished by themselves within 2 min (no marker existed). Fix: an early trap (before the kill check) stops the tree; the trigger waits for the PA part's gate entry.

@@ -1,0 +1,138 @@
+diff -ru kit/assemble.py kit-r1/assemble.py
+--- kit/assemble.py	2026-12-01 13:33:37.042161013 +0000
++++ kit-r1/assemble.py	2026-12-01 21:54:15.647316360 +0000
+@@ -105,7 +105,7 @@
+ samples = [line for line in (text(out / "host-samples.log") or "").splitlines() if line.strip()]
+ loads = [float(m.group(1)) for line in samples if (m := re.search(r"load=([0-9.]+)", line))]
+ result = {
+-    "schemaVersion": "xverse.dx-evidence-results/1.0", "task": "DX-T010",
++    "schemaVersion": "xverse.dx-evidence-results/1.0", "task": "DX-T010 R-1 Studio repeat (E-34)",
+     "studioCandidate": text(out / "studio-head.txt"), "studioTreeClean": text(out / "studio-status.txt") == "",
+     "studioTreeCleanAfter": text(out / "studio-status-after.txt") == "",
+     "platformDx": text(out / "platform-dx-head.txt"), "platformDxTreeClean": text(out / "platform-dx-status.txt") == "",
+diff -ru kit/commands.sh kit-r1/commands.sh
+--- kit/commands.sh	2026-12-01 15:04:30.069930868 +0000
++++ kit-r1/commands.sh	2026-12-01 21:54:23.773580820 +0000
+@@ -1,5 +1,5 @@
+ #!/bin/bash
+-# DX-T010 counted evidence run (errata E-28, E-30, E-31, E-32, E-33) on the integrated M2 candidate, outside every
++# DX-T010 R-1 Studio repeat (erratum E-34; kit-r1 = kit + the E-34 window rule) on the same candidate, outside every
+ # repository. Every counted part runs under the numeric load gate of E-30 (A-002 E2/E2a): it starts only when the host
+ # is quiet and load1 and load5 are both <= 6.0 (bounded wait, 3 h); a part during which any 1-minute sample exceeds 8.0
+ # is void (retained, labelled, repeated, neither pass nor fail); a sample with another worktree's process or another
+@@ -16,8 +16,8 @@
+ # (each cap 3). A host reservation marker is held for the whole run.
+ set -u
+ . $VSDX_ROOT/dx-test-env.sh
+-KIT=$VSDX_ROOT/scratch/dx-t010/kit
+-OUT=$VSDX_ROOT/scratch/dx-t010/run/out
++KIT=$VSDX_ROOT/scratch/dx-t010/kit-r1
++OUT=$VSDX_ROOT/scratch/dx-t010/repeat/out
+ NATIVE=$PLATFORM_DX_WT/build/dx-t010-sdk-native
+ export DX_VSCODE_PROFILE=$VSDX_ROOT/scratch/dx-t009-r1/vscode/profile
+ rm -rf "$OUT"; mkdir -p "$OUT"
+@@ -32,14 +32,24 @@
+ python3 -I "$KIT/gate.py" wait "$OUT/gate-log.txt" run-start 10800 & wait $!; GATE=$?
+ python3 -I "$KIT/hostcheck.py" check > "$OUT/quiet-before.txt" 2>&1 & wait $!; echo $? > "$OUT/quiet-before.exit"
+ if [ $GATE != 0 ] || [ "$(cat "$OUT/quiet-before.exit")" != 0 ]; then echo "gate not met; not started"; exit 99; fi
+-export DX_OWN_RESERVATION="owner: DX-T009 r4 evidence run (studio-dx / platform-dx)
+-purpose: counted DX lane evidence run under the E-30/E-31 gate
++export DX_OWN_RESERVATION="owner: DX-T010 R-1 Studio repeat (studio-dx / platform-dx)
++purpose: counted R-1 Studio part under the E-30/E-32 gate and the E-34 window rule
+ started: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+ export DX_RESERVATION_PATH="$VSDX_ROOT/HOST-RESERVED"
+ export DX_ABORT_RECORD="$OUT/abort-record.txt"  # E-32: on abort, the stopped process tree and its survivors
+ reserve || { echo "reservation present"; exit 98; }
+ arm_release
+ git rev-parse HEAD > "$OUT/studio-head.txt"
++candidate_check() {  # E-34: the repeat runs on the product trees of Studio f079818f and platform 30a90b028
++  echo "checked: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
++  echo "studio HEAD $(git rev-parse HEAD); diff to f079818f outside evidence/ and specs/ (must be empty):"
++  git diff --stat f079818f12d9e21674998dfdc1892e7cdc1e80a4 HEAD -- . ':!evidence' ':!specs'; git status --porcelain --untracked-files=all
++  echo "platform-dx HEAD $(git -C "$PLATFORM_DX_WT" rev-parse HEAD); diff to 30a90b028 outside specs/025-virtual-silicon-dx (must be empty):"
++  git -C "$PLATFORM_DX_WT" diff --stat 30a90b028dbadfb1ac534d37efc6b0da764ad5ee HEAD -- . ':!specs/025-virtual-silicon-dx'
++  git -C "$PLATFORM_DX_WT" status --porcelain --untracked-files=no
++  echo end
++}
++candidate_check > "$OUT/candidate-before.txt" 2>&1
+ git status --porcelain --untracked-files=all > "$OUT/studio-status.txt"
+ git -C "$PLATFORM_DX_WT" rev-parse HEAD > "$OUT/platform-dx-head.txt"
+ git -C "$PLATFORM_DX_WT" status --porcelain --untracked-files=no > "$OUT/platform-dx-status.txt"
+@@ -71,10 +81,35 @@
+   local start end
+   start=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+   "$@" & wait $!; echo $? > "$ATT/exit"
+-  end=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+-  sleep 11 & wait $!  # the verdict window ends 10 s after the part (gate.py); wait for that sample
++  # E-34 window rule: the verdict window starts at the part's start and ends when its tests exit ($ATT/tests-ended.txt,
++  # written by the part right after pytest) plus the one-sample tail of gate.py (10 s); post-test housekeeping runs
++  # after the window has closed and the verdict is computed; its samples are recorded, labelled outside the window.
++  end=$(cat "$ATT/tests-ended.txt" 2>/dev/null || date -u +%Y-%m-%dT%H:%M:%SZ)
++  sleep 11 & wait $!  # the verdict window ends 10 s after the tests (gate.py); wait for that sample
+   python3 -I "$KIT/gate.py" verdict "$OUT/host-samples.log" "$start" "$end" "$ATT/verdict.json" > /dev/null & wait $!
+   python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["verdict"])' "$ATT/verdict.json" > "$ATT/verdict.txt"
++  if declare -F "${part}_housekeeping" > /dev/null; then
++    local hk_start hk_end
++    hk_start=$(date -u +%Y-%m-%dT%H:%M:%SZ)
++    "${part}_housekeeping" & wait $!
++    hk_end=$(date -u +%Y-%m-%dT%H:%M:%SZ)
++    sleep 11 & wait $!
++    python3 -I - "$OUT/host-samples.log" "$hk_start" "$hk_end" > "$ATT/housekeeping-samples.txt" <<'PY' & wait $!
++import sys
++from datetime import datetime, timedelta
++log, start, end = sys.argv[1:4]
++parse = lambda text: datetime.strptime(text[:20], "%Y-%m-%dT%H:%M:%SZ")
++low, high = parse(start), parse(end) + timedelta(seconds=10)
++print(f"housekeeping {start} .. {end} (+10 s): OUTSIDE the verdict window (E-34); recorded, not part of the verdict")
++for line in open(log):
++    try:
++        stamp = parse(line.split(" ", 1)[0])
++    except ValueError:
++        continue
++    if low <= stamp <= high:
++        print(line.rstrip())
++PY
++  fi
+ }
+ counted() { # part cap cmd...  -> first valid attempt counts
+   local part=$1 cap=$2 n verdict; shift 2
+@@ -108,9 +143,12 @@
+     .venv/bin/python -m pytest -p no:cacheprovider -rA -v --basetemp="$TMPDIR/dx-t010-basetemp" \
+     --junitxml="$ATT/studio-junit.xml" $sel $dx > "$ATT/studio-pytest.log" 2>&1
+   local code=$?
+-  chmod -R u+w "$TMPDIR/dx-t010-basetemp" 2>/dev/null; rm -rf "$TMPDIR/dx-t010-basetemp"
++  date -u +%Y-%m-%dT%H:%M:%SZ > "$ATT/tests-ended.txt"  # E-34: the verdict window ends here (+ the tail)
+   return $code
+ }
++studio_housekeeping() {  # E-34: after the verdict window
++  chmod -R u+w "$TMPDIR/dx-t010-basetemp" 2>/dev/null; rm -rf "$TMPDIR/dx-t010-basetemp"
++}
+ platform_run() {
+   local sel code
+   (cd "$PLATFORM_DX_WT" && XVERSE_XCOM_TOOLCHAIN=$VSDX_ROOT/toolchains/xcom-prefix-7e6 \
+@@ -141,7 +179,7 @@
+     > "$ATT/live-vscode.log" 2>&1
+ }
+ 
+-PARTS=${DX_PARTS:-"pa studio platform e2e live live-vscode"}
++PARTS=${DX_PARTS:-"studio"}  # E-34: the repeat runs the R-1 Studio part only
+ want() { case " $PARTS " in *" $1 "*) return 0;; esac; return 1; }
+ # PA: three consecutive valid runs (E-28 (4), E-30 (1)).
+ valid=0
+@@ -157,7 +195,7 @@
+   if [ $valid = 3 ]; then break; fi
+ done
+ want pa && echo "$valid" > "$OUT/pa/consecutive-valid.txt"
+-want studio && counted studio 3 studio_run
++want studio && counted studio 6 studio_run  # E-34: repeat void attempts, at most 6
+ want platform && counted platform 3 platform_run
+ want e2e && counted e2e 3 e2e_run
+ want live && counted live 3 live_run
+@@ -166,6 +204,7 @@
+ 
+ date -u +%Y-%m-%dT%H:%M:%SZ > "$OUT/finished.txt"
+ git status --porcelain --untracked-files=all > "$OUT/studio-status-after.txt"
++candidate_check > "$OUT/candidate-after.txt" 2>&1
+ git -C "$PLATFORM_DX_WT" status --porcelain --untracked-files=no > "$OUT/platform-dx-status-after.txt"
+ ls "$XDG_RUNTIME_DIR/xverse-dx" 2>/dev/null | wc -l > "$OUT/runtime-dirs-after.txt"
+ { echo "studio-dx-worktree=$(ps -eo args | grep -F "$STUDIO_DX_WT" | grep -v grep | grep -vc shell-snapshots)";

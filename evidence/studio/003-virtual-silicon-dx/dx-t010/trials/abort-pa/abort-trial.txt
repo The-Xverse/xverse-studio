@@ -1,0 +1,22 @@
+trial: abort of a running pa part (not counted)
+start command: DX_PARTS=pa python3 -I $KIT/start.py $KIT/commands.sh $RUN/out   (setsid, background)
+process pattern (ps -eo comm=,args=, extended regex): dx-t010|test_dx_|renode|bwrap --unshare|arm-none-eabi-gdb|xverse-studio|hostcheck.py sample|gate.py|pytest|playwright
+trigger: the part has started (gate log) and a process named 'arm-none-eabi-g' exists in two checks 1 s apart, then 3 s; then SIGTERM to the run's shell only (PID from start.py)
+trigger process seen: 2026-12-01T14:35:21Z (1 named arm-none-eabi-g)
+before SIGTERM (2026-12-01T14:35:24Z):  1 arm-none-eabi-g; 3 bash; 2 bwrap; 2 python; 2 python3; 1 renode; 1 timeout;
+after the run's exit (2026-12-01T14:35:29Z): matching processes:  1 bash;
+--- the run's abort record ---
+abort-stop started: 2026-12-01T14:35:24Z
+processes signalled (names): arm-none-eabi-g bash bwrap bwrap python python python3 renode timeout
+started during the stop (names): -
+outside the tree, placed in own worktrees or the build root (name@place): -
+needed SIGKILL after 30 s (count): 0
+survivors after SIGKILL (names): none
+finished: 2026-12-01T14:35:27Z
+--- start.py: marker after the run's exit ---
+checked: 2026-12-01T14:35:27Z
+run exit status: 143
+host reservation marker present: no
+--- quiet check ---
+2026-12-01T14:35:30Z load=4.38 2.76 2.45 reserved=0 foreign=0 procs=- external=- busy=0
+note: the one 'bash' after the exit is the operator's command shell (a shell-snapshot wrapper whose command text contains the pattern), not a process of the run; trial B excludes such shells from the match.

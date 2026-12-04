@@ -1,0 +1,66 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.13, pytest-9.0.2, pluggy-1.7.0 -- <VSDX_ROOT>/worktrees/studio-main-dx/.venv/bin/python
+rootdir: <VSDX_ROOT>/worktrees/studio-main-dx
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/contract/test_dx_cli.py::test_cl36_pending_unknown_current_owner_is_kept_until_adoption PASSED [ 11%]
+tests/contract/test_dx_cli.py::test_cl06_dropped_start_response_then_debug_adopts PASSED [ 22%]
+tests/contract/test_dx_cli.py::test_cl13_pending_run_ended_by_attach_timeout_is_terminal_then_fresh PASSED [ 33%]
+tests/contract/test_dx_cli.py::test_cl14_pending_active_run_with_old_firmware_is_stopped PASSED [ 44%]
+tests/contract/test_dx_cli.py::test_cl15_pending_start_never_reached_studio_replay_refused_then_fresh PASSED [ 55%]
+tests/contract/test_dx_cli.py::test_cl16_handle_naming_a_terminal_run_is_replaced PASSED [ 66%]
+tests/contract/test_dx_cli.py::test_cl21_pending_allow_session_is_not_adopted_by_a_refuse_request PASSED [ 77%]
+tests/contract/test_dx_cli.py::test_cl25_handle_of_another_generation_still_reconciling_is_stale PASSED [ 88%]
+tests/contract/test_dx_cli.py::test_cl30_start_answered_502_after_creation_then_debug_adopts PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <VSDX_ROOT>/worktrees/studio-main-dx/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+________ test_cl36_pending_unknown_current_owner_is_kept_until_adoption ________
+----------------------------- Captured stderr call -----------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 35288)
+Traceback (most recent call last):
+  File "<HOME>/.pyenv/versions/3.13.13/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>/.pyenv/versions/3.13.13/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>/.pyenv/versions/3.13.13/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "<HOME>/.pyenv/versions/3.13.13/lib/python3.13/http/server.py", line 449, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "<HOME>/.pyenv/versions/3.13.13/lib/python3.13/http/server.py", line 435, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "<VSDX_ROOT>/worktrees/studio-main-dx/tests/contract/test_dx_cli.py", line 457, in _relay
+    return self._send(status, data, content_type)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<VSDX_ROOT>/worktrees/studio-main-dx/tests/contract/test_dx_cli.py", line 465, in _send
+    self.wfile.write(data)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "<HOME>/.pyenv/versions/3.13.13/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+- generated xml file: <VSDX_ROOT>/scratch/dx-t011-paired-r3/focused-e38/green/studio-junit.xml -
+=========================== short test summary info ============================
+PASSED tests/contract/test_dx_cli.py::test_cl36_pending_unknown_current_owner_is_kept_until_adoption
+PASSED tests/contract/test_dx_cli.py::test_cl06_dropped_start_response_then_debug_adopts
+PASSED tests/contract/test_dx_cli.py::test_cl13_pending_run_ended_by_attach_timeout_is_terminal_then_fresh
+PASSED tests/contract/test_dx_cli.py::test_cl14_pending_active_run_with_old_firmware_is_stopped
+PASSED tests/contract/test_dx_cli.py::test_cl15_pending_start_never_reached_studio_replay_refused_then_fresh
+PASSED tests/contract/test_dx_cli.py::test_cl16_handle_naming_a_terminal_run_is_replaced
+PASSED tests/contract/test_dx_cli.py::test_cl21_pending_allow_session_is_not_adopted_by_a_refuse_request
+PASSED tests/contract/test_dx_cli.py::test_cl25_handle_of_another_generation_still_reconciling_is_stale
+PASSED tests/contract/test_dx_cli.py::test_cl30_start_answered_502_after_creation_then_debug_adopts
+=================== 9 passed, 1 warning in 89.10s (0:01:29) ====================

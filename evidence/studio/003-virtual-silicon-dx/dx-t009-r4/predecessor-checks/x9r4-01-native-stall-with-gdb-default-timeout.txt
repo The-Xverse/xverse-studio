@@ -1,0 +1,212 @@
+tree: Studio working tree 51d9c68d + the r4 edits; GDB launched with its default remotetimeout (DX_GDB_REMOTE_TIMEOUT=2, the GDB default) instead of 30
+command: DX_GDB_REMOTE_TIMEOUT=2 .venv/bin/python -m pytest -p no:cacheprovider -q tests/integration/test_dx_session_native.py -k x9r4_01
+--- unedited output ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_r4_x9r4_01_a_6_s_stub_stall_causes_no_retransmission_and_no_desync ____
+
+launcher = <dx_native.Launcher object at 0x7734aecde270>
+fw = {'firmware-probe': b'\x7fELF\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00(\x00\x01\x00\x00\x00e\x00\x00\x00...\x00\x00\x00\x00\x8d\x83\x00\x00\xaf\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00', ...}
+tmp_path = PosixPath('<VSDX_ROOT>/scratch/tmp/dx-p4n/test_r4_x9r4_01_a_6_s_stub_sta0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7734aec956e0>
+
+    def test_r4_x9r4_01_a_6_s_stub_stall_causes_no_retransmission_and_no_desync(launcher, fw, tmp_path, monkeypatch):
+        """DX-T009 r4 (erratum E-32, review X9R4-01): the forwarder is a transparent relay and every DX-controlled GDB
+        launch sets `remotetimeout` (30 s). The session's Renode (with the forwarder inside it) is stopped for 6 s while GDB
+        waits for the acknowledgement of a breakpoint insertion: GDB waits instead of retransmitting, so its packet log
+        shows no timeout and no repeated write, and every stepped `vCont;s` gets a stop reply (no desynchronisation)."""
+        monkeypatch.setenv("DX_GDB_REMOTELOG_DIR", str(tmp_path / "rsp"))
+        run_id, _p = launcher.session(fw["firmware-v1"], N.debug_session(N.workspace_key()))
+        value = launcher.wait_ready(run_id)
+        assert value["readiness"]["status"] == "ready", value
+        gdb = N.GdbMi(fw["paths"]["firmware-v1"])
+        try:
+            for command in N.REGIONS:
+                gdb.command('-interpreter-exec console "' + command + '"')
+            result, lines = gdb.command(f"-target-select extended-remote {socket_path(value)}")
+            assert result and "^connected" in result, lines
+            gdb.command('-interpreter-exec console "monitor start"')
+            gdb.command("-break-insert main")
+            result, _lines = gdb.command("-exec-continue")
+            assert "^running" in result
+            stopped, lines = gdb.wait_stopped(60)
+            assert stopped and "breakpoint-hit" in stopped, lines
+            gdb.command("-break-insert IP_IRQHandler")
+            renode = sandbox(launcher)["renode"]
+            for index in range(6):
+                if index == 2:  # the stall: GDB sends the breakpoint insertions of the next step to a stopped stub
+                    for pid in renode:
+                        os.kill(pid, signal.SIGSTOP)
+                    gdb.process.stdin.write("777-exec-step-instruction\n")
+                    gdb.process.stdin.flush()
+                    time.sleep(6)
+                    for pid in renode:
+                        os.kill(pid, signal.SIGCONT)
+                else:
+                    result, _lines = gdb.command("-exec-step-instruction")
+                    assert result and "^running" in result, result
+                stopped, lines = gdb.wait_stopped(60)
+                assert stopped, lines
+                result, lines = gdb.command("-data-evaluate-expression $pc")
+                assert result and "^done" in result, lines
+            log = "".join(path.read_text(errors="replace") for path in sorted((tmp_path / "rsp").glob("*.remote")))
+>           assert "<Timeout" not in log.replace("<Timeout: 0 seconds>", ""), log[-3000:]  # no ack timeout
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: 
+E             c 777-exec-step-instruction
+E             c stepi
+E             w $Z0,110,2#a6
+E             r <Timeout: 2 seconds>
+E             w $Z0,110,2#a6
+E             r <Timeout: 2 seconds>
+E             w $Z0,110,2#a6
+E             r +$OK#9a
+E             w +$Z0,14a,2#da
+E             r +$OK#9a
+E             w +$vCont;s:1;c#c1
+E             r +$OK#9a
+E             w +
+E             r <Timeout: 0 seconds>+<Timeout: 0 seconds>$OK#9a
+E             w +
+E             r +<Timeout: 0 seconds>$S05#b8
+E             w +$g#67
+E             r $S05#b8
+E             w +
+E             r +$00000000140000201400002010000020000000000000000000000000d8ff00200000000000000000000000000000000000000000d8ff0020ab00000050010000#ce
+E             w +$m150,4#63
+E             r +$1b68824a#00
+E             w +$p1a#02
+E             r +$00000400#84
+E             w +$p1b#03
+E             r +$00000000#80
+E             w +$m2000ffc0,40#1e
+E             r +$00000000000000000000000000000000000000000000000000000000000000000000000000000000f0ff0020ab0000000c040000140000200000000000000000#45
+E             w +$qL1200000000000000000#50
+E             r +$#00
+E             w +$T1#85
+E             r +$OK#9a
+E             w +$z0,110,2#c6
+E             r +$OK#9a
+E             w +$z0,14a,2#fa
+E             r +$OK#9a
+E             w +$m150,4#63
+E             r +$1b68824a#00
+E             w +
+E             c 113-data-evaluate-expression $pc
+E             c 114-exec-step-instruction
+E             c stepi
+E             w $Z0,110,2#a6
+E             r +$OK#9a
+E             w +$Z0,14a,2#da
+E             r +$OK#9a
+E             w +$vCont;s:1;c#c1
+E             r +<Timeout: 0 seconds>$S05#b8
+E             w +$g#67
+E             r $S05#b8
+E             w +
+E             r +$0000000014000020140000204d444458000000000000000000000000d8ff00200000000000000000000000000000000000000000d8ff0020ab00000052010000#22
+E             w +$m152,4#65
+E             r +$824a9342#d1
+E             w +$p1a#02
+E             r +$00000400#84
+E             w +$p1b#03
+E             r +$00000000#80
+E             w +$m2000ffc0,40#1e
+E             r +$00000000000000000000000000000000000000000000000000000000000000000000000000000000f0ff0020ab0000000c040000140000200000000000000000#45
+E             w +$qL1200000000000000000#50
+E             r +$#00
+E             w +$T1#85
+E             r +$OK#9a
+E             w +$z0,110,2#c6
+E             r +$OK#9a
+E             w +$z0,14a,2#fa
+E             r +$OK#9a
+E             w +$m152,4#65
+E             r +$824a9342#d1
+E             w +
+E             c 115-data-evaluate-expression $pc
+E             c 116-exec-step-instruction
+E             c stepi
+E             w $Z0,110,2#a6
+E             r +$OK#9a
+E             w +$Z0,14a,2#da
+E             r +$OK#9a
+E             w +$vCont;s:1;c#c1
+E             r +<Timeout: 0 seconds>$S05#b8
+E             w +$g#67
+E             r $S05#b8
+E             w +
+E             r +$00000000140000204d4444584d444458000000000000000000000000d8ff00200000000000000000000000000000000000000000d8ff0020ab00000054010000#72
+E             w +$m154,4#67
+E             r +$934202d0#c8
+E             w +$p1a#02
+E             r +$00000400#84
+E             w +$p1b#03
+E             r +$00000000#80
+E             w +$m2000ffc0,40#1e
+E             r +$00000000000000000000000000000000000000000000000000000000000000000000000000000000f0ff0020ab0000000c040000140000200000000000000000#45
+E             w +$qL1200000000000000000#50
+E             r +$#00
+E             w +$T1#85
+E             r +$OK#9a
+E             w +$z0,110,2#c6
+E             r +$OK#9a
+E             w +$z0,14a,2#fa
+E             r +$OK#9a
+E             w +$m154,4#67
+E             r +$934202d0#c8
+E             w +
+E             c 117-data-evaluate-expression $pc
+E             c 118-exec-step-instruction
+E             c stepi
+E             w $Z0,110,2#a6
+E             r +$OK#9a
+E             w +$Z0,14a,2#da
+E             r +$OK#9a
+E             w +$vCont;s:1;c#c1
+E             r +<Timeout: 0 seconds>$S05#b8
+E             w +$g#67
+E             r $S05#b8
+E             w +
+E             r +$00000000140000204d4444584d444458000000000000000000000000d8ff00200000000000000000000000000000000000000000d8ff0020ab00000056010000#74
+E             w +$m156,4#69
+E             r +$02d00d20#ec
+E             w +$p1a#02
+E             r +$00000400#84
+E             w +$p1b#03
+E             r +$00000000#80
+E             w +$m2000ffc0,40#1e
+E             r +$00000000000000000000000000000000000000000000000000000000000000000000000000000000f0ff0020ab0000000c040000140000200000000000000000#45
+E             w +$qL1200000000000000000#50
+E             r +$#00
+E             w +$T1#85
+E             r +$OK#9a
+E             w +$z0,110,2#c6
+E             r +$OK#9a
+E             w +$z0,14a,2#fa
+E             r +$OK#9a
+E             w +$m156,4#69
+E             r +$02d00d20#ec
+E             w +
+E             c 119-data-evaluate-expression $pc
+E           assert '<Timeout' not in '\nw +$qSupp...pression $pc'
+E             
+E             '<Timeout' is contained here:
+E               10,2#a6
+E               r <Timeout: 2 seconds>
+E             ?   ++++++++
+E               w $Z0,110,2#a6
+E               r <Timeout: 2 seconds>...
+E             
+E             ...Full output truncated (130 lines hidden), use '-vv' to show
+
+tests/integration/test_dx_session_native.py:603: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <VSDX_ROOT>/worktrees/studio-dx/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_dx_session_native.py::test_r4_x9r4_01_a_6_s_stub_stall_causes_no_retransmission_and_no_desync
+1 failed, 24 deselected, 1 warning in 16.17s

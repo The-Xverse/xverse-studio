@@ -1,0 +1,30 @@
+predecessor check (X9R5-03): the DX-T010 kill check (with the escaped case) run against the r4 reservation.sh (dx-t009-r4 procedures), in a scratch copy
+command: timeout 200 <copy>/reservation-check.sh
+case=TERM marker-created=yes children-before=4 marker-left=no tagged-processes-left=0
+case=INT marker-created=yes children-before=4 marker-left=no tagged-processes-left=0
+case=HUP marker-created=yes children-before=4 marker-left=no tagged-processes-left=0
+case=escaped marker-created=yes children-before=5 marker-left=no tagged-processes-left=1
+case=normal marker-created=yes children-before=4 marker-left=no tagged-processes-left=1
+case=foreign-marker kept=yes
+--- abort records ---
+  abort-stop started: 2026-12-01T14:33:32Z
+  processes signalled (names): bash python3 python3
+  needed SIGKILL after 30 s (count): 0
+  survivors after SIGKILL (names): none
+  finished: 2026-12-01T14:33:33Z
+  abort-stop started: 2026-12-01T14:33:34Z
+  processes signalled (names): bash python3 python3
+  needed SIGKILL after 30 s (count): 0
+  survivors after SIGKILL (names): none
+  finished: 2026-12-01T14:33:36Z
+  abort-stop started: 2026-12-01T14:33:37Z
+  processes signalled (names): bash python3 python3
+  needed SIGKILL after 30 s (count): 0
+  survivors after SIGKILL (names): none
+  finished: 2026-12-01T14:33:39Z
+  abort-stop started: 2026-12-01T14:33:40Z
+  processes signalled (names): bash python3 python3
+  needed SIGKILL after 30 s (count): 0
+  survivors after SIGKILL (names): none
+  finished: 2026-12-01T14:33:42Z
+exit=1

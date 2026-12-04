@@ -1,0 +1,29 @@
+tree: studio-dx 22403ea3d5dd5bcf495fdedcc1e3dc481c1ab817 + uncommitted step-0 test edits (E-33 (2)/(3)) + new formal identity record; DX_HDK=1.1.0 (not counted)
+command: DX_CL17_SECONDS=20 DX_LC16_SECONDS=20 .venv/bin/python -m pytest -p no:cacheprovider -q -rf tests/contract/test_dx_*.py
+                        assert top in allowed or alias.name.startswith("xverse_studio_dx.cli"), (path.name, alias.name)
+                elif isinstance(node, ast.ImportFrom):
+                    if node.level:
+                        assert node.level == 1, (path.name, node.module)  # xverse_studio_dx.cli.* only
+                    else:
+                        assert node.module.split(".")[0] in allowed or node.module.startswith("xverse_studio_dx.cli"), (
+                            path.name, node.module)
+>       assert {path.name for path in CLI_SOURCES.glob("*.py")} == {"__init__.py", "main.py", "client.py", "workspace.py",
+                                                                   "ide.py"}  # ide.py: DX-T007
+E       AssertionError: assert {'__init__.py...workspace.py'} == {'__init__.py...workspace.py'}
+E         
+E         Extra items in the left set:
+E         'junit.py'
+E         Use -v to get more diff
+
+tests/contract/test_dx_cli.py:1505: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <VSDX_ROOT>/worktrees/studio-dx/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/contract/test_dx_cli.py::test_cli_imports_stdlib_only - Assertio...
+1 failed, 378 passed, 1 warning in 461.14s (0:07:41)
+exit=1
+note: contaminated - main.py and junit.py were edited while this trial ran (13:20-13:28Z); CL-02 expects the pre-DX-T010 'test' answer

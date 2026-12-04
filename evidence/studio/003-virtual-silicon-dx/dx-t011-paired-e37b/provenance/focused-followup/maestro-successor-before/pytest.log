@@ -1,0 +1,20 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.13, pytest-9.0.2, pluggy-1.7.0 -- <VSDX_ROOT>/worktrees/platform-dx-main-verify/.venv/bin/python
+rootdir: <VSDX_ROOT>/worktrees/platform-dx-main-verify
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/maestro_public/test_recovery.py::test_unknown_cleanup_cannot_be_retired FAILED [100%]
+
+=================================== FAILURES ===================================
+____________________ test_unknown_cleanup_cannot_be_retired ____________________
+tests/maestro_public/test_recovery.py:163: in test_unknown_cleanup_cannot_be_retired
+    assert result["cleanup"] == "unknown"
+E   AssertionError: assert 'released' == 'unknown'
+E     
+E     - unknown
+E     + released
+- generated xml file: <VSDX_ROOT>/scratch/dx-t011-paired-r3/focused-followup/measurements/maestro-successor-before/junit.xml -
+=========================== short test summary info ============================
+FAILED tests/maestro_public/test_recovery.py::test_unknown_cleanup_cannot_be_retired
+============================== 1 failed in 1.22s ===============================

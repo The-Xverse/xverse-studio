@@ -1,0 +1,366 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xverse.io/contracts/virtual-hdk/1.0/manifest.schema.json",
+  "title": "xverse.virtual-hdk/1.0 manifest",
+  "description": "Closed manifest of an immutable virtual HDK data release (no scripts or templates). The manifest never contains its own digest; authority comes only from an external xverse.virtual-hdk-trust/1.0 record. See hdk.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "hdkId",
+    "version",
+    "targetContractId",
+    "platformRevision",
+    "derivedFrom",
+    "rtlSourceDigest",
+    "integrationSourceDigest",
+    "runtimeIdentity",
+    "toolchainIdentity",
+    "modelAbi",
+    "files",
+    "limitations",
+    "licenseNotices"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "xverse.virtual-hdk/1.0"
+    },
+    "hdkId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})$"
+    },
+    "targetContractId": {
+      "const": "urn:xverse:verification:m55-apb3-reference:v1"
+    },
+    "platformRevision": {
+      "$ref": "#/$defs/revision"
+    },
+    "derivedFrom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bundleManifestDigest",
+        "buildReceiptDigest",
+        "verificationReceiptDigest",
+        "sourceRevision"
+      ],
+      "properties": {
+        "bundleManifestDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "buildReceiptDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "verificationReceiptDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "sourceRevision": {
+          "$ref": "#/$defs/revision"
+        }
+      }
+    },
+    "rtlSourceDigest": {
+      "$ref": "#/$defs/digest"
+    },
+    "integrationSourceDigest": {
+      "$ref": "#/$defs/digest"
+    },
+    "runtimeIdentity": {
+      "$ref": "#/$defs/runtime"
+    },
+    "toolchainIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "toolIdentityDigest"
+      ],
+      "properties": {
+        "toolIdentityDigest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "modelAbi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "os",
+        "architecture",
+        "elfClass",
+        "elfMachine",
+        "elfType",
+        "interpreter",
+        "needed",
+        "searchPaths"
+      ],
+      "properties": {
+        "os": {
+          "const": "Linux"
+        },
+        "architecture": {
+          "const": "x86_64"
+        },
+        "elfClass": {
+          "const": 64
+        },
+        "elfMachine": {
+          "const": 62
+        },
+        "elfType": {
+          "const": 3
+        },
+        "interpreter": {
+          "const": null
+        },
+        "needed": {
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "libc.so.6",
+              "libm.so.6",
+              "libdl.so.2",
+              "libpthread.so.0",
+              "librt.so.1",
+              "libstdc++.so.6",
+              "libgcc_s.so.1",
+              "ld-linux-x86-64.so.2"
+            ]
+          }
+        },
+        "searchPaths": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/file",
+          "properties": {
+            "role": {
+              "const": "license-notices"
+            },
+            "path": {
+              "const": "docs/LICENSE-NOTICES.md"
+            },
+            "sizeBytes": {
+              "maximum": 65536
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/file",
+          "properties": {
+            "role": {
+              "const": "readme"
+            },
+            "path": {
+              "const": "docs/README.md"
+            },
+            "sizeBytes": {
+              "maximum": 65536
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/file",
+          "properties": {
+            "role": {
+              "const": "c-header"
+            },
+            "path": {
+              "const": "include/xverse_ref_ip.h"
+            },
+            "sizeBytes": {
+              "maximum": 65536
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/file",
+          "properties": {
+            "role": {
+              "const": "native-model"
+            },
+            "path": {
+              "const": "model/libVtop.so"
+            },
+            "sizeBytes": {
+              "maximum": 16777216
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/file",
+          "properties": {
+            "role": {
+              "const": "platform-description-no-irq"
+            },
+            "path": {
+              "const": "platform/platform-no-irq.repl"
+            },
+            "sizeBytes": {
+              "maximum": 65536
+            },
+            "sha256": {
+              "$ref": "#/$defs/digest"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/file",
+          "properties": {
+            "role": {
+              "const": "platform-description"
+            },
+            "path": {
+              "const": "platform/platform.repl"
+            },
+            "sizeBytes": {
+              "maximum": 65536
+            },
+            "sha256": {
+              "$ref": "#/$defs/digest"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/file",
+          "properties": {
+            "role": {
+              "const": "build-provenance"
+            },
+            "path": {
+              "const": "provenance/build-receipt.json"
+            },
+            "sizeBytes": {
+              "maximum": 1048576
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/file",
+          "properties": {
+            "role": {
+              "const": "source-provenance"
+            },
+            "path": {
+              "const": "provenance/reference-provenance.json"
+            },
+            "sizeBytes": {
+              "maximum": 65536
+            }
+          }
+        }
+      ],
+      "items": false
+    },
+    "limitations": {
+      "const": [
+        "Reference APB3 IP and memory map only; not a user SoC.",
+        "Debug halt and MMIO semantics are qualified only by DX-AC09/DX-AC10 evidence.",
+        "No SVD is shipped; peripheral views are intentionally unavailable."
+      ]
+    },
+    "licenseNotices": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "component",
+          "license",
+          "noticePath"
+        ],
+        "properties": {
+          "component": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[\\x20-\\x7e]+$"
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9.+-]+( (AND|OR|WITH) [A-Za-z0-9.+-]+)*$"
+          },
+          "noticePath": {
+            "const": "docs/LICENSE-NOTICES.md"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "renodeVersion",
+        "archiveSha256",
+        "apphostSha256",
+        "closureDigest"
+      ],
+      "properties": {
+        "renodeVersion": {
+          "const": "1.17.0"
+        },
+        "archiveSha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "apphostSha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "closureDigest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "path",
+        "sizeBytes",
+        "sha256"
+      ],
+      "properties": {
+        "role": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    }
+  }
+}

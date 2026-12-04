@@ -1,0 +1,44 @@
+ARGV -q --interpreter=mi2 -nx -iex set remotetimeout 30
+1-gdb-version
+2-gdb-set mi-async on
+3-interpreter-exec console "set print demangle on"
+4-interpreter-exec console "set print asm-demangle on"
+5-enable-pretty-printing
+6-interpreter-exec console "source <VSDX_ROOT>/scratch/tmp/dx-t011-live-d5c0941d/vscode-l07a/exts/marus25.cortex-debug-1.12.1/support/gdbsupport.init"
+7-interpreter-exec console "source <VSDX_ROOT>/scratch/tmp/dx-t011-live-d5c0941d/vscode-l07a/exts/marus25.cortex-debug-1.12.1/support/gdb-swo.init"
+8-interpreter-exec console "set output-radix 0xa"
+9-interpreter-exec console "set input-radix 0xa"
+10-file-exec-and-symbols "<VSDX_ROOT>/scratch/tmp/dx-t011-live-d5c0941d/l07-copy/sample-workspace/.xverse-dx/session/firmware.elf"
+11-target-select extended-remote <XDG_RUNTIME_DIR>/xverse-dx/w-96a85c1708992675/gdb.sock
+12-interpreter-exec console "set mem inaccessible-by-default on"
+13-interpreter-exec console "mem 0x00000000 0x00010000 rw"
+14-interpreter-exec console "mem 0x20000000 0x20010000 rw"
+15-interpreter-exec console "monitor start"
+16-thread-list-ids
+17-stack-list-frames --thread 1 0 0
+18-thread-info 1
+19-interpreter-exec console "x/4wx 0x20000000"
+20-stack-list-frames --thread 1 0 19
+21-break-insert *main
+22-exec-continue --thread 1
+23-stack-list-frames --thread 1 0 0
+24-thread-list-ids
+25-exec-next --thread 1
+26-thread-info 1
+27-thread-list-ids
+28-stack-list-frames --thread 1 0 0
+29-thread-info 1
+30-break-delete 1
+31-break-insert *main
+32-break-insert *IP_IRQHandler
+33-stack-list-frames --thread 1 0 19
+34-exec-continue --thread 1
+35-thread-list-ids
+36-stack-list-frames --thread 1 0 0
+37-thread-info 1
+38-exec-continue --thread 1
+39-exec-interrupt
+40-break-delete
+41-target-detach
+42-target-disconnect
+-gdb-exit

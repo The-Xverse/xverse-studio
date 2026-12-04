@@ -1,0 +1,28 @@
+tree: studio-dx 22403ea3d5dd5bcf495fdedcc1e3dc481c1ab817 (merged M2, before step-0 edits); DX_HDK=1.0.0 (not counted)
+command: DX_CL17_SECONDS=20 DX_LC16_SECONDS=20 .venv/bin/python -m pytest -p no:cacheprovider -q -rf tests/contract/test_dx_*.py
+........................................................................ [ 37%]
+........................................................................ [ 56%]
+........................................................................ [ 75%]
+........................................................................ [ 94%]
+...................                                                      [100%]
+=================================== FAILURES ===================================
+_______ test_bd01_formal_inventory_unchanged_and_sdk_pin_equals_the_base _______
+
+    def test_bd01_formal_inventory_unchanged_and_sdk_pin_equals_the_base():
+        result = git("diff", "--quiet", STUDIO_BASE, "--", "services/studio-api/src/xverse_studio")
+>       assert result.returncode == 0, "xverse_studio differs from the Studio base"
+E       AssertionError: xverse_studio differs from the Studio base
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['git', '-C', '<VOLUME>/.x-verse-build/virtual-sili...7bfc261cb9b9dd70bedd66e8786f447ed', '--', 'services/studio-api/src/xverse_studio'], returncode=1, stdout='', stderr='').returncode
+
+tests/contract/test_dx_boundaries.py:32: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <VSDX_ROOT>/worktrees/studio-dx/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/contract/test_dx_boundaries.py::test_bd01_formal_inventory_unchanged_and_sdk_pin_equals_the_base
+1 failed, 378 passed, 1 warning in 465.21s (0:07:45)
+exit=1

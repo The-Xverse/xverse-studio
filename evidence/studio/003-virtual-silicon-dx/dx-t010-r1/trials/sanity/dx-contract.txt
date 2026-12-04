@@ -1,0 +1,62 @@
+command: env DX_CL17_SECONDS=20 DX_LC16_SECONDS=20 .venv/bin/python -m pytest -p no:cacheprovider -q -rfE --basetemp=<VSDX_ROOT>/scratch/tmp/dx-t010r1-s-c tests/contract/test_dx_boundaries.py tests/contract/test_dx_cli.py tests/contract/test_dx_elf_admission.py tests/contract/test_dx_firmware_retention.py tests/contract/test_dx_ide_templates.py tests/contract/test_dx_junit.py tests/contract/test_dx_launcher.py tests/contract/test_dx_local_client.py tests/contract/test_dx_owner.py tests/contract/test_dx_policy_hdk.py tests/contract/test_dx_preparation.py tests/contract/test_dx_reference_contract.py tests/contract/test_dx_roots.py tests/contract/test_dx_router.py tests/contract/test_dx_session_templates.py tests/contract/test_dx_studio_seams.py tests/contract/test_dx_ui_types.py
+___________________________ test_code_table_is_total ___________________________
+
+    def test_code_table_is_total():
+        root = N.env_path("DX_PLATFORM_CONTRACTS").parent
+        texts = {name: (root / name).read_text() for name in CONTRACT_DOCS}
+        session = (root / "contracts/debug-session.md").read_text()
+        texts["debug-session.md 3/5/10.5"] = (_section(session, "## 3.", "## 4.") + _section(session, "## 5.", "## 6.")
+                                              + _section(session, "### 10.5", "### 10.6"))
+        found = set()
+        for text in texts.values():
+            for token in re.findall(r"`([^`\n]+)`", text):
+                if (CODE_SHAPE.match(token) or token in GENERIC) and token not in ENVIRONMENT:
+                    found.add(token)
+        rows = _contract_table(texts["contracts/cli.md"])
+        for code in sorted(found):
+            holders = [label for label, codes in rows.items() if code in codes]
+>           assert len(holders) == 1, (code, holders)
+E           AssertionError: ('DX_RUN_TAG', [])
+E           assert 0 == 1
+E            +  where 0 = len([])
+
+tests/contract/test_dx_cli.py:1470: AssertionError
+___ test_r2_x7r2_01_a_retarget_killed_inside_its_write_section_is_recovered ____
+
+studio = <test_dx_cli.Studio object at 0x749bb831d020>
+tmp_path = PosixPath('<VSDX_ROOT>/scratch/tmp/dx-t010r1-s-c/test_r2_x7r2_01_a_retarget_kil0')
+fw = {'firmware-probe': PosixPath('<VOLUME>/.x-verse-build/virtual-silicon-dx-...11d9e0/.x-verse-build/virtual-silicon-dx-20261127/scratch/tmp/dx-t006-firmware-02941b0af9a33d57/firmware-v1.elf'), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x749bb949aac0>
+
+    def test_r2_x7r2_01_a_retarget_killed_inside_its_write_section_is_recovered(studio, tmp_path, fw, monkeypatch):
+        path, _init = ide_workspace(studio, tmp_path, fw)
+        before = read_config(path)
+        launch = path / ".vscode" / "launch.json"
+        old = launch.read_bytes()
+        moved = "/tmp/xdx-r2-moved"
+        argv = [sys.executable, "-I", "-c", KILL_RUNNER, "retarget", "--write", "--workspace", str(path),
+                "--local-client-dir", str(studio.credential), "--json"]
+        killed = subprocess.run(argv, capture_output=True, text=True, timeout=120,
+                                env={**cli_env(), "DX_TEST_SOCKET_BASE": moved, "DX_TEST_XDX": str(XDX)})
+>       assert killed.returncode == -signal.SIGKILL, (killed.returncode, killed.stderr[-2000:])
+E       AssertionError: (1, 'Traceback (most recent call last):
+E           File "<string>", line 5, in <module>
+E             from dx_native import dx_isolated...^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         ModuleNotFoundError: No module named \'dx_native\'
+E         ')
+E       assert 1 == -<Signals.SIGKILL: 9>
+E        +  where 1 = CompletedProcess(args=['<VOLUME>/.x-verse-build/virtual-silicon-dx-202611...^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named \'dx_native\'\n').returncode
+E        +  and   <Signals.SIGKILL: 9> = signal.SIGKILL
+
+tests/contract/test_dx_cli.py:2467: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <VSDX_ROOT>/worktrees/studio-dx/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/contract/test_dx_cli.py::test_code_table_is_total - AssertionErr...
+FAILED tests/contract/test_dx_cli.py::test_r2_x7r2_01_a_retarget_killed_inside_its_write_section_is_recovered
+2 failed, 409 passed, 1 warning in 626.22s (0:10:26)
+exit=1

@@ -1,0 +1,21 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_________ test_launch_waits_for_observable_argv_on_the_original_child __________
+tests/contract/test_autoverse_cleanup.py:193: in test_launch_waits_for_observable_argv_on_the_original_child
+    assert reads >= 2
+E   assert 1 >= 2
+______ test_launch_with_persistently_empty_argv_keeps_cleanup_unconfirmed ______
+tests/contract/test_autoverse_cleanup.py:211: in test_launch_with_persistently_empty_argv_keeps_cleanup_unconfirmed
+    with pytest.raises(InstallationError, match="AUTOVERSE_PROCESS_IDENTITY_UNKNOWN"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'xverse_studio.providers.autoverse.installation.InstallationError'>
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <VSDX_ROOT>/worktrees/studio-owner-fix/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/contract/test_autoverse_cleanup.py::test_launch_waits_for_observable_argv_on_the_original_child
+FAILED tests/contract/test_autoverse_cleanup.py::test_launch_with_persistently_empty_argv_keeps_cleanup_unconfirmed
+2 failed, 1 warning in 0.25s

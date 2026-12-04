@@ -1,0 +1,11 @@
+tree: a scratch git repository: bundle b/ whose SHA256SUMS lists ./a.txt, ./.hidden and ./c.txt; a.txt and .hidden committed, c.txt only staged (not committed)
+commands (in that repository): python3 -I <r3 tracked-check.py> b ; python3 -I <r4 tracked-check.py> HEAD b
+expected: c.txt is not in the commit; .hidden is committed
+--- unedited output: r3 check ---
+b: listed 3, untracked 1, hash mismatch or missing 0
+  untracked: ./.hidden
+exit=1
+--- unedited output: r4 check ---
+b @ HEAD: listed 3, not in the commit 1, committed blob mismatch 0
+  problem: b/c.txt
+exit=1
