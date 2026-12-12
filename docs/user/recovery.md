@@ -37,13 +37,13 @@ Preserve it for diagnosis and restore into a different new destination. Never re
 promote a partial restore. Failed backups without a verified manifest are unusable.
 
 Full recovery is covered by native Linux subprocess tests, including a completed reference run,
-byte-identical evidence, unchanged compiled plan and absence of run replay. Native Windows installation
-and testing remain **BLOCKED at user request**; these Linux results do not establish that lane.
+byte-identical evidence, unchanged compiled plan and absence of run replay. Native Windows recovery
+remains unverified; these Linux results make no Windows claim.
 
 The secure acquisition successor requires admitted native directory/handle primitives. The current
 implementation supplies Linux descriptor traversal and fails explicitly on unsupported hosts; it
 does not silently fall back to path-only checks. Native Windows secure file acquisition remains an
-implementation/verification gap under the held Windows lane. See the [support matrix](../implementation/platform-support.md).
+outstanding implementation/verification requirement. See the [support matrix](../implementation/platform-support.md).
 
 The launcher also retains the smaller metadata-only backup:
 
@@ -55,6 +55,39 @@ The destination must not already exist. Metadata alone is insufficient for full 
 migrated in place. Database version 1 is supported; unknown versions refuse startup with an explicit
 migration requirement. No unverified forward migration or arbitrary downgrade is advertised.
 
+For an existing **unversioned metadata root**, the supported copy migration is:
+
+```text
+.venv/bin/python -I -m xverse_studio.host.launcher --data-dir .studio-local/migrated-candidate --migrate-from .studio-local/old-data --migration-backup .studio-local/backups/before-migration
+```
+
+Stop the original backend and settle all runs, commands, campaigns and leases first.
+All three paths must be distinct and nonnested. Both candidate and backup must be
+new directories. The command verifies a private backup before creating the candidate,
+changes the known metadata schema0 to1, invalidates copied browser sessions, and
+returns without serving Studio or starting workloads. It preserves project IDs,
+revisions, source/manifest/layout/binding bytes, receipts and historical evidence.
+It supports only the exact existing records/idempotency schema; unknown database,
+project or XDL versions require a separately supported migration.
+
+Read `migration-report.json` inside the candidate root. Its textual diff identifies
+the version/session changes, and its stored-identity digests and file identities
+show what was preserved. This private report and full backup may accompany secret
+host data; keep them outside portable exports. Semantic preservation here does not
+validate an unsupported XDL version or admit a provider. To apply the candidate,
+explicitly select it in a later normal launch, for example:
+
+```text
+.venv/bin/python -I -m xverse_studio.host.launcher --data-dir .studio-local/migrated-candidate --port 8876
+```
+
+Retain the original root and backup until verification succeeds. Normal schema1
+restore does not reinterpret a schema0 migration backup. A failed copy retains an
+incomplete candidate that refuses startup. Retry from the unchanged original into
+new candidate/backup directories; never remove the incomplete marker to force use.
+These checks use controlled unversioned fixtures, including an actual completed
+native reference run; they do not identify an unspecified historical release.
+
 For updates, stop Studio, retain the full backup and exact existing lockfiles/commit, check out the
 reviewed successor, then run `uv sync --frozen`, `npm ci`, `npm run build`, and the native test command
 `uv run python scripts/run_checks.py`. Restart using the same explicit data root only after the
@@ -65,7 +98,22 @@ On a backend crash, the reference worker has its own bounded native lifetime. Re
 its exact persisted run/operation, worker owner digest and process creation identity. It reconciles
 current state without replaying Start. Missing ownership evidence remains `unknown` and blocks active
 commands. PID reuse is not ownership. Controlled backend-crash recovery is exercised by
-`tests/platform/test_native_recovery.py`; Windows remains pending until executed natively there.
+`tests/platform/test_native_recovery.py`; native Windows recovery remains unverified.
+
+Studio checks each recorded revision's `project.studio.json` against its sealed
+manifest as well as checking authored sources and dependency sidecars. External
+changes, missing/unsafe files or an unverifiable history baseline appear in the
+source-recovery notice and block new work from that draft. A layout-only update
+keeps its own presentation revision and does not invalidate the source envelope.
+
+Use the existing **Source recovery** actions to resolve an envelope conflict.
+Recovery preserves readable external envelope bytes in its private backup before
+creating a new forward revision. Both actions use recorded envelope/sidecar
+metadata; **Adopt external changes** adopts source-document text, rather than
+turning an arbitrary external manifest into resource or provider authority.
+Original revisions, run snapshots and canonical evidence stay intact. A completed
+export receipt still resolves to its original bundle, and an explicitly admitted
+rerun from verified frozen inputs remains separate from the current draft.
 
 A project revision is committed through a staged directory and transactional metadata pointer. A failed
 save cannot activate a partial multi-file revision. External modifications are preserved and produce
@@ -89,7 +137,7 @@ to commit exact authored text. A revision conflict retains your local draft: clo
 **Load current revision**, reopen the document and use **Compare changes** before explicitly saving
 again. A size refusal requires correcting the source; reloading cannot raise the document limit.
 Saving changes the project's draft revision and never changes an active run's frozen inputs. These
-browser recovery journeys have native Linux evidence; Windows verification remains held.
+browser recovery journeys have native Linux evidence; native Windows verification remains open.
 
 For files changed outside Studio, **Source recovery** offers explicit adoption or restoration.
 Adoption requires readable UTF-8 source. Restoration requires a recorded revision whose saved copies

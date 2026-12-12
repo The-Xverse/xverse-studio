@@ -1,5 +1,13 @@
 # Source register and baseline qualification
 
+Current host-requirement amendment (2026-11-04, ADR-0063): the supplied engineering
+rules require native Linux and Windows installation, start/stop, browser operation,
+persistence, paths and process ownership. This takes precedence over historical
+ADR-0036 Linux-only scope statements below. Preserve all original IDs/dependencies
+and recorded component evidence. Windows remains unverified; Linux-only evidence
+does not close Windows or milestone acceptance. Provider admission stays separate.
+
+
 Prepared 2026-10-25. This register separates user-authorized product intent, architectural source,
 historical release evidence, inspected repository identities, and proposed Studio implementation.
 
@@ -11,9 +19,10 @@ an example. Studio should let non-experts compose systems, choose simulated/soft
 realizations, persist XDL, inspect X-COM-related connections/evidence, run experiments, and understand
 logs/results. This planning change does not implement the application or authorize physical operations.
 
-The user's subsequent platform clarification is binding: Studio is a web-based application that must
-run on Linux and Windows. This package interprets that as a shared browser UI and natively runnable
-backend on both hosts, with separately declared/tested runtime-provider compatibility.
+Historical platform clarification requested Linux and Windows. The user's2026-10-29
+instruction removes Windows requirements and continues the remaining implementation.
+ADR-0036 supersedes the native Windows delivery gate: the required release host is
+Linux, with separately admitted provider compatibility. Original source history is retained.
 
 ## Inspected repository identities
 

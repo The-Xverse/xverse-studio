@@ -15,7 +15,7 @@ import socket
 import subprocess
 import psutil
 
-from xverse_studio.storage.core import canonical, digest
+from xverse_studio.storage.core import digest
 
 CONTAINERS = {"someip-bridge": "bridge-e2e", "score": "docker_setup-adas_score-1", "android": "cuttlefish-orchestration-cont"}
 REQUIRED = ["run_autoverse.py", "vecu/vcu_zenoh/src/main.py",
@@ -59,18 +59,18 @@ def container_fact(row):
             "configurationDigest": digest({key: row[key] for key in ("Config", "HostConfig", "Mounts")})}
 
 
-def inspect(docker, identifier):
-    rows = json.loads(command([docker, "inspect", identifier]))
+def inspect(docker, identifier, *, timeout=15):
+    rows = json.loads(command([docker, "inspect", identifier], timeout=timeout))
     if len(rows) != 1:
         raise InstallationError("AUTOVERSE_CONTAINER_IDENTITY_UNKNOWN")
     return rows[0]
 
 
-def container_file_digest(docker, identifier, name):
+def container_file_digest(docker, identifier, name, *, timeout=60):
     # Docker's read-only archive API can resolve mounted Bazel outputs while the
     # container is stopped; host access to the Docker data directory is unnecessary.
     result = subprocess.run([docker, "cp", "-L", identifier + ":" + name, "-"],
-                            capture_output=True, timeout=60, check=False)
+                            capture_output=True, timeout=timeout, check=False)
     if result.returncode or len(result.stdout) > 256 * 1024 * 1024:
         raise InstallationError("AUTOVERSE_CONTAINER_ARTIFACT_MISSING")
     with tarfile.open(fileobj=io.BytesIO(result.stdout)) as archive:
@@ -79,6 +79,42 @@ def container_file_digest(docker, identifier, name):
             raise InstallationError("AUTOVERSE_CONTAINER_ARTIFACT_INVALID")
         with archive.extractfile(members[0]) as source:
             return "sha256:" + hashlib.file_digest(source, "sha256").hexdigest()
+
+
+def sdk_observation():
+    return json.loads(command(["/usr/bin/python3", "-E", "-c", "import os; os.environ['PYGAME_HIDE_SUPPORT_PROMPT']='1'; import json,sys,importlib,importlib.metadata as m; names=['carla','zenoh','pygame','numpy','psutil']; print(json.dumps({'python':sys.version,'packages':{n:m.version('eclipse-zenoh' if n=='zenoh' else n) for n in names},'moduleFiles':{n:importlib.import_module(n).__file__ for n in names}}))"], timeout=30))
+
+
+def verify_identity(installation):
+    """Read immutable identity without granting readiness to an occupied runtime."""
+    if platform.system() != "Linux" or platform.machine() != "x86_64":
+        raise InstallationError("AUTOVERSE_LINUX_PROVIDER_REQUIRED")
+    if (installation.get("version") != "1.0" or installation.get("python") != "/usr/bin/python3"
+            or any(installation.get(name) != shutil.which(name) or installation.get(name) not in installation.get("files", {})
+                   for name in ("docker", "zenohd", "adb"))
+            or set(installation.get("containers", {})) != set(CONTAINERS)
+            or any(installation["containers"][role].get("name") != "/" + name for role, name in CONTAINERS.items())):
+        raise InstallationError("AUTOVERSE_ENROLLMENT_BINDING_CHANGED")
+    expected_identity = digest({key: installation[key] for key in ("files", "containers", "containerFiles")})
+    if expected_identity != installation["identityDigest"]:
+        raise InstallationError("AUTOVERSE_INSTALLATION_CHANGED")
+    for name, expected in installation["files"].items():
+        if file_digest(Path(name)) != expected:
+            raise InstallationError("AUTOVERSE_INSTALLATION_CHANGED")
+    for expected in installation["containers"].values():
+        if container_fact(inspect(installation["docker"], expected["id"])) != expected:
+            raise InstallationError("AUTOVERSE_CONTAINER_CHANGED")
+    for name, expected in installation["containerFiles"].items():
+        if container_file_digest(installation["docker"], installation["containers"]["score"]["id"], name) != expected:
+            raise InstallationError("AUTOVERSE_ARTIFACT_CHANGED")
+    current_sdk = sdk_observation()
+    if (current_sdk["packages"] != installation["sdk"] or current_sdk["python"] != installation["componentPythonVersion"]
+            or any(name not in installation["files"] for name in current_sdk["moduleFiles"].values())):
+        raise InstallationError("AUTOVERSE_SDK_CHANGED")
+    addresses = {item.address for item in psutil.net_if_addrs().get("cvd-mtap-01", []) if item.family == socket.AF_INET}
+    if installation["androidGateway"] not in addresses:
+        raise InstallationError("AUTOVERSE_EMULATOR_GATEWAY_CHANGED")
+    return True
 
 
 def enroll(root):
@@ -99,7 +135,7 @@ def enroll(root):
     executables = {name: shutil.which(name) for name in ("docker", "zenohd", "adb")}
     if not all(executables.values()) or not Path("/usr/bin/python3").is_file():
         raise InstallationError("AUTOVERSE_DEPENDENCY_MISSING")
-    sdk = json.loads(command(["/usr/bin/python3", "-E", "-c", "import os; os.environ['PYGAME_HIDE_SUPPORT_PROMPT']='1'; import json,sys,importlib,importlib.metadata as m; names=['carla','zenoh','pygame','numpy','psutil']; print(json.dumps({'python':sys.version,'packages':{n:m.version('eclipse-zenoh' if n=='zenoh' else n) for n in names},'moduleFiles':{n:importlib.import_module(n).__file__ for n in names}}))"], timeout=30))
+    sdk = sdk_observation()
     for name in sdk["moduleFiles"].values():
         paths.add(name)
         paths.update(str(p) for p in Path(name).parent.glob("**/*.so"))

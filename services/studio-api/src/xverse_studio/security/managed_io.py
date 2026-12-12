@@ -2,17 +2,22 @@
 
 Linux walks directory descriptors from the filesystem root with O_NOFOLLOW at
 EVERY component. Opening only the final filename with O_NOFOLLOW is insufficient.
-This module does not resolve paths through symlinks or execute imported content.
+Windows delegates to native single-component handle acquisition. Its native
+verification remains open (ADR-0067). No implementation resolves links or executes
+imported content, and unavailable native primitives never select a weaker fallback.
 """
 
 from contextlib import contextmanager
+import ctypes
 from dataclasses import dataclass
+import errno
 import io
 import os
 from pathlib import Path
 import shutil
 import stat
 import sys
+import uuid
 
 
 _DIR_FD_AVAILABLE = os.open in os.supports_dir_fd
@@ -137,6 +142,12 @@ def _state(info):
 
 @contextmanager
 def open_directory(root, path):
+    if sys.platform == "win32":
+        from . import windows_io
+
+        with windows_io.open_directory(root, path) as descriptor:
+            yield descriptor
+        return
     descriptor = None
     caller_failed = False
     try:
@@ -169,6 +180,12 @@ def open_directory(root, path):
 @contextmanager
 def open_read(root, path):
     """Yield a binary stream bound to a regular, unchanged, named inode."""
+    if sys.platform == "win32":
+        from . import windows_io
+
+        with windows_io.open_read(root, path) as stream:
+            yield stream
+        return
     with _parent(root, path) as (parent, name):
         descriptor = None
         caller_failed = False
@@ -206,9 +223,33 @@ def open_read(root, path):
                 os.close(descriptor)
 
 
+def read_bounded(root, path, maximum):
+    """Capture one anchored regular file, including growth, within a byte cap."""
+    with open_read(root, path) as stream:
+        if os.fstat(stream.fileno()).st_size > maximum:
+            raise SafeIOError("LIMIT_EXCEEDED")
+        chunks, size = [], 0
+        while True:
+            chunk = stream.read(min(65536, maximum + 1 - size))
+            if not chunk:
+                break
+            chunks.append(chunk)
+            size += len(chunk)
+            if size > maximum:
+                raise SafeIOError("LIMIT_EXCEEDED")
+        data = b"".join(chunks)
+    return data
+
+
 @contextmanager
 def open_write(root, path, *, parents=False):
     """Exclusively create a private regular file through anchored directories."""
+    if sys.platform == "win32":
+        from . import windows_io
+
+        with windows_io.open_write(root, path, parents=parents) as stream:
+            yield stream
+        return
     with _parent(root, path, create=parents) as (parent, name):
         descriptor = None
         caller_failed = False
@@ -249,6 +290,10 @@ def open_write(root, path, *, parents=False):
 
 
 def make_directory(root, path, *, exclusive=False, parents=False):
+    if sys.platform == "win32":
+        from . import windows_io
+
+        return windows_io.make_directory(root, path, exclusive=exclusive, parents=parents)
     with _parent(root, path, create=parents) as (parent, name):
         try:
             os.mkdir(name, 0o700, dir_fd=parent)
@@ -267,11 +312,19 @@ def make_directory(root, path, *, exclusive=False, parents=False):
 
 
 def unlink(root, path):
+    if sys.platform == "win32":
+        from . import windows_io
+
+        return windows_io.unlink(root, path)
     with _parent(root, path) as (parent, name):
         os.unlink(name, dir_fd=parent)
 
 
 def stat_file(root, path):
+    if sys.platform == "win32":
+        from . import windows_io
+
+        return windows_io.stat_file(root, path)
     with _parent(root, path) as (parent, name):
         try:
             return os.stat(name, dir_fd=parent, follow_symlinks=False)
@@ -279,7 +332,125 @@ def stat_file(root, path):
             raise _error(exc) from None
 
 
+def atomic_write(root, path, data):
+    """Replace a regular file through retained native directory descriptors."""
+    if sys.platform == "win32":
+        from . import windows_io
+
+        return windows_io.atomic_write(root, path, data)
+    path = _absolute(path)
+    with _parent(root, path, create=True) as (parent, name):
+        temporary = "." + uuid.uuid4().hex + ".tmp"
+        descriptor = None
+        created = False
+        try:
+            descriptor = os.open(
+                temporary,
+                os.O_WRONLY
+                | os.O_CREAT
+                | os.O_EXCL
+                | os.O_NOFOLLOW
+                | getattr(os, "O_CLOEXEC", 0),
+                0o600,
+                dir_fd=parent,
+            )
+            created = True
+            temporary_identity = _identity(os.fstat(descriptor))
+            os.fchmod(descriptor, 0o600)
+            with io.FileIO(descriptor, "wb", closefd=False) as stream:
+                if stream.write(data) != len(data):
+                    raise SafeIOError("WRITE_FAILED")
+                stream.flush()
+                os.fsync(descriptor)
+            with open_directory(root, path.parent) as current:
+                if _identity(os.fstat(current)) != _identity(os.fstat(parent)):
+                    raise SafeIOError("SOURCE_CHANGED")
+                try:
+                    existing = os.stat(name, dir_fd=parent, follow_symlinks=False)
+                except FileNotFoundError:
+                    existing = None
+                if existing is not None and (
+                    not stat.S_ISREG(existing.st_mode) or existing.st_nlink != 1
+                ):
+                    raise SafeIOError("UNSAFE_PATH")
+                if (
+                    _identity(os.fstat(descriptor)) != temporary_identity
+                    or _identity(
+                        os.stat(temporary, dir_fd=parent, follow_symlinks=False)
+                    )
+                    != temporary_identity
+                ):
+                    raise SafeIOError("SOURCE_CHANGED")
+                os.replace(temporary, name, src_dir_fd=parent, dst_dir_fd=parent)
+                created = False
+                os.fsync(parent)
+        except OSError as exc:
+            raise _error(exc) from None
+        finally:
+            if descriptor is not None:
+                os.close(descriptor)
+            if created:
+                try:
+                    if (
+                        _identity(
+                            os.stat(temporary, dir_fd=parent, follow_symlinks=False)
+                        )
+                        == temporary_identity
+                    ):
+                        os.unlink(temporary, dir_fd=parent)
+                except OSError:
+                    pass
+
+
+def publish_directory(root, source, target, *, expected_identity):
+    """Publish the original prepared directory without replacing another entry."""
+    if sys.platform == "win32":
+        from . import windows_io
+
+        return windows_io.publish_directory(root, source, target, expected_identity=expected_identity)
+    source, target = _absolute(source), _absolute(target)
+    if source.parent != target.parent:
+        raise SafeIOError("UNSAFE_PATH")
+    _supported()
+    try:
+        rename = ctypes.CDLL(None, use_errno=True).renameat2
+    except (AttributeError, OSError):
+        raise SafeIOError("SECURE_IO_UNAVAILABLE") from None
+    rename.argtypes = [
+        ctypes.c_int,
+        ctypes.c_char_p,
+        ctypes.c_int,
+        ctypes.c_char_p,
+        ctypes.c_uint,
+    ]
+    rename.restype = ctypes.c_int
+    with _parent(root, target) as (parent, name):
+        try:
+            info = os.stat(source.name, dir_fd=parent, follow_symlinks=False)
+            if (
+                not stat.S_ISDIR(info.st_mode)
+                or (info.st_dev, info.st_ino) != expected_identity
+            ):
+                raise SafeIOError("SOURCE_CHANGED")
+            # Linux RENAME_NOREPLACE; never downgrade to an overwriting rename.
+            if (
+                rename(parent, os.fsencode(source.name), parent, os.fsencode(name), 1)
+                != 0
+            ):
+                code = ctypes.get_errno()
+                if code in (errno.ENOSYS, errno.EINVAL, errno.ENOTSUP):
+                    raise SafeIOError("SECURE_IO_UNAVAILABLE")
+                raise OSError(code, "Native directory publication refused")
+            os.fsync(parent)
+        except OSError as exc:
+            raise _error(exc) from None
+
+
 def remove_tree(root, path, *, expected_identity=None):
+    if sys.platform == "win32":
+        from . import windows_io
+
+        return windows_io.remove_tree(root, path, expected_identity=expected_identity)
     if not getattr(shutil.rmtree, "avoids_symlink_attacks", False):
         raise SafeIOError("SECURE_IO_UNAVAILABLE")
     with _parent(root, path) as (parent, name):
@@ -296,6 +467,12 @@ def remove_tree(root, path, *, expected_identity=None):
 @contextmanager
 def create_directory(root, path, *, parents=False):
     """Reserve a new directory and retain the acquired identity until exit."""
+    if sys.platform == "win32":
+        from . import windows_io
+
+        with windows_io.create_directory(root, path, parents=parents) as anchor:
+            yield anchor
+        return
     with _parent(root, path, create=parents) as (parent, name):
         descriptor = None
         try:
@@ -313,3 +490,70 @@ def create_directory(root, path, *, parents=False):
             yield AnchoredDirectory(_absolute(path), descriptor)
         finally:
             os.close(descriptor)
+
+
+@contextmanager
+def lock_directory(root):
+    """Hold one native owner lock through the original acquired directory.
+
+    LOCK_HELD is a contention result; unavailable primitives remain separate.
+    Existing lock bytes are never written, truncated or used as authority.
+    """
+    if sys.platform == "win32":
+        from . import windows_io
+
+        with windows_io.lock_directory(root) as anchor:
+            yield anchor
+        return
+    _supported()
+    import fcntl
+
+    path = _absolute(root.path if isinstance(root, AnchoredDirectory) else root)
+    with _parent(root, path / "studio.lock") as (parent, name):
+        descriptor, caller_failed = None, False
+        try:
+            if os.fstat(parent).st_uid != os.geteuid():
+                raise SafeIOError("UNSAFE_PATH")
+            flags = os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK | getattr(os, "O_CLOEXEC", 0)
+            try:
+                descriptor = os.open(name, flags | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=parent)
+            except FileExistsError:
+                descriptor = os.open(name, flags, dir_fd=parent)
+
+            def check():
+                info = os.fstat(descriptor)
+                named = os.stat(name, dir_fd=parent, follow_symlinks=False)
+                if (
+                    not stat.S_ISREG(info.st_mode)
+                    or info.st_nlink != 1
+                    or info.st_uid != os.geteuid()
+                    or _identity(info) != _identity(named)
+                ):
+                    raise SafeIOError("UNSAFE_PATH")
+
+            check()
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError as exc:
+                if exc.errno in (errno.EAGAIN, errno.EWOULDBLOCK):
+                    raise SafeIOError("LOCK_HELD") from None
+                if exc.errno in (errno.ENOSYS, errno.ENOTSUP):
+                    raise SafeIOError("SECURE_IO_UNAVAILABLE") from None
+                raise
+            check()
+            # The selected data root becomes private only after this owner wins.
+            # A refused contender must not alter the original owner's metadata.
+            os.fchmod(parent, 0o700)
+            try:
+                yield AnchoredDirectory(path, parent)
+            except BaseException:
+                caller_failed = True
+                raise
+            check()
+        except OSError as exc:
+            if caller_failed:
+                raise
+            raise _error(exc) from None
+        finally:
+            if descriptor is not None:
+                os.close(descriptor)

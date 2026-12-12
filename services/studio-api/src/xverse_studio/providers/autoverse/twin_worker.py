@@ -19,7 +19,7 @@ from xverse_studio.storage.core import atomic, canonical, digest
 from .installation import InstallationError, inspect, container_fact
 from .twin_adapter import configuration
 from .twin_installation import CONTAINERS, plant_socket_free, verify
-from .worker import Cancelled, Demo, finish
+from .worker import Cancelled, Demo, JournalOpenFailed, finish
 
 NUMBER = r"-?\d+(?:\.\d+)?"
 STATUS = re.compile(
@@ -67,7 +67,8 @@ def ready(status):
 
 
 class TwinDemo(Demo):
-    SOURCE = {"providerId": "autoverse.ee-twin", "version": "0.1.0"}  # SR-003
+    provider_id = "autoverse.ee-twin"  # SR-003: the journal names this provider
+    provider_version = "0.1.0"
 
     def container_output(self, role, lines, timeout):
         """Output of an owned container since this run started it (SR-001/SR-002); None when unavailable."""
@@ -97,14 +98,15 @@ class TwinDemo(Demo):
         # As the classic provider, but `docker start` is not cancellable: a Stop during the start would
         # otherwise leave a running container whose start time was never recorded (SR-009).
         expected = self.installation["containers"][role]
-        row = inspect(self.installation["docker"], expected["id"])
+        row = self.inspect_container(expected["id"])
         if container_fact(row) != expected or row["State"]["Running"]:
             raise InstallationError("AUTOVERSE_CONTAINER_BUSY_OR_CHANGED")
         intent = {"identity": expected, "intentAt": time.time(), "startedAt": None}
         self.containers[role] = intent
+        self.register_phase_resource("containers", role)
         self.container_receipt()
         self.execute("start-" + role, [self.installation["docker"], "start", expected["id"]], cancellable=False)
-        row = inspect(self.installation["docker"], expected["id"])
+        row = self.inspect_container(expected["id"])
         if not row["State"]["Running"] or container_fact(row) != expected:
             raise InstallationError("AUTOVERSE_CONTAINER_NOT_RUNNING_" + role)
         intent["startedAt"] = row["State"]["StartedAt"]
@@ -237,7 +239,10 @@ class TwinDemo(Demo):
 
 
 def main():
-    demo = TwinDemo(Path(sys.argv[1]).resolve())
+    try:
+        demo = TwinDemo(Path(sys.argv[1]).resolve())
+    except JournalOpenFailed:
+        return 1
     signal.signal(signal.SIGTERM, lambda *_: setattr(demo, "stop_requested", True))
     signal.signal(signal.SIGINT, lambda *_: setattr(demo, "stop_requested", True))
     failed = False

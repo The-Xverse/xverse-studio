@@ -184,8 +184,8 @@ def test_twin_journal_source_is_its_own_provider():
     from xverse_studio.providers.autoverse.worker import Demo
     from xverse_studio.providers.autoverse.twin_worker import TwinDemo
     from xverse_studio.blueprints.autoverse_twin import PROVIDER_ID
-    assert TwinDemo.SOURCE["providerId"] == PROVIDER_ID  # SR-003
-    assert Demo.SOURCE["providerId"] == "autoverse.demo"
+    assert TwinDemo.provider_id == PROVIDER_ID  # SR-003
+    assert Demo.provider_id == "autoverse.demo"
 
 
 def test_container_output_is_this_runs_only_and_retained_after_stop_with_keys_hidden(tmp_path, monkeypatch):

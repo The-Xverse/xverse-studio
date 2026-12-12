@@ -1,5 +1,10 @@
 # Run the Autoverse demo from Studio
 
+For a new workstation, follow [reproducing the existing development demo from
+scratch](autoverse-from-scratch.md), including its current source-distribution and
+Lite flow/fault integration limits. It uses the existing `autoverse-platform`
+blueprint and preserves the complete six-binding topology.
+
 Studio can load the complete Autoverse System, start its existing Linux components,
 and open the original Pygame **Vehicle Manual Control** window on the Studio host desktop. The installed provider is a
 prototype. Its Linux driving workflow has been exercised with real CARLA, Zenoh,
@@ -64,8 +69,9 @@ Studio displays missing or stale telemetry explicitly. Simulation timing
 is owned by the existing vehicle client's public synchronous option with a fixed
 0.05-second step. The reported clock signal is elapsed seconds; its installed metadata
 incorrectly describes frame-delta milliseconds, and Studio retains that conflict.
-No mapping to host time, deterministic replay, native X-COM, physical effects or
-Argus admission is claimed.
+The classic provider does not claim mapping to host time, deterministic replay,
+native X-COM, physical effects or Argus admission. The separately enrolled platform
+provider below supplies the actual Maestro/native-X-COM/Argus integration.
 
 A changed installation, occupied port, active container, conflicting driver lease or
 unrecognized middleware working directory blocks operation with a diagnostic. Restore
@@ -73,3 +79,54 @@ the admitted installation or resolve its reported conflict, then preflight again
 Studio stops only the processes and exact container instances it started. Middleware
 scratch is retained and can be reinitialized by the next run only while its recorded
 ownership and contents still match. Unknown resources are reported rather than killed.
+
+## Follow one run across the X-Verse platform
+
+Use the separately verified native bridge build and the admitted platform SDK:
+
+```text
+xverse-studio --autoverse-root /path/to/autoverse --autoverse-native-bridge /path/to/verified-native-build --data-dir /path/to/private/studio-data --port 8881 --static-dir /path/to/studio-web/dist
+```
+
+Choose **Autoverse with X-Verse platform**, then **Preflight & run** and **Start
+frozen snapshot**. The same original Pygame window provides driving and cruise
+controls. In **Results**, the three linked views show actual platform records:
+
+| View | What to inspect |
+|---|---|
+| **Orchestration** | Maestro's per-binding prepare, start, readiness, Stop and reverse cleanup facts. |
+| **Communications** | Native C++ X-COM ingress, sampled observations, route identities and original clocks. |
+| **Evidence** | Argus's original records, recorded/assessed verdicts, integrity diagnostics and causal links. |
+
+Use **Original cause**, **Correlated orchestration** and **Correlated communications**
+to follow the selected record between views. **Shared run, plan and evidence identities**
+shows their common binding. All three views use one immutable capture; **Refresh
+all platform views** obtains a new capture, including after Stop. Paging and
+selection refer to that capture rather than mixing changing live records.
+
+While a run is active, enable **Follow live** for automatic updates with newest
+records first. It reads a new shared capture2seconds after the previous read
+finishes, pauses off-tab or when the browser is hidden, and retains the last capture
+through read failures. The original capture time remains visible. Inspecting a record,
+paging or using a causal link pauses following and pins that displayed capture.
+After Stop it obtains the final capture and stops polling. Native evidence is
+batched independently (at least2.5seconds in this provider), so updates have delay
+and may coalesce samples; this is not a hard-real-time or every-message trace.
+
+Eleven VCU boundary routes use the native bridge; three routes are sampled for
+observability. Sample coalescing remains visible and can make Argus's verdict
+**incomplete** even after successful Stop and released cleanup. Native counters,
+transport gaps, clock mappings and external vehicle effects are separate facts.
+Unknown upstream causes and absent simulator-clock mappings stay unknown.
+The Evidence view exposes admitted Argus trace records; private provider stdout
+is not relabelled as Argus evidence or exported into browser logs.
+
+The platform owner survives successive runs in one backend. After owner loss,
+claims remain fenced until the admitted host procedure in [platform recovery](platform-recovery.md)
+verifies and explicitly retires eligible predecessors. Restarting does not recreate
+old process handles, remove claims or upgrade an incomplete evidence verdict.
+
+Classic browser-input projects also support the versioned, bounded
+[driver-input-loss scenario](scenario-authoring.md#autoverse-browser-input-loss).
+This is a bridge publication-lease fault; it is separate from Pygame controls and
+from the platform provider's Maestro/native-X-COM/Argus integration.
