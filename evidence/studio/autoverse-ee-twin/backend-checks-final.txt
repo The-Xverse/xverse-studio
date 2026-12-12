@@ -1,0 +1,89 @@
+$ uv run --frozen --offline python scripts/run_checks.py
+{
+  "valid": true,
+  "scope": "planning-package",
+  "application_acceptance": "not_evaluated_by_this_check",
+  "requirements": 75,
+  "success_criteria": 8,
+  "tasks": 100,
+  "acceptance_cases": 32,
+  "milestones": 5,
+  "errors": []
+}
+{
+  "valid": true,
+  "scope": "descriptive_platform_baseline_only",
+  "runtimeAdmission": false,
+  "errors": []
+}
+Architecture boundaries: passed (imports, dependency direction, industry dispatch, private runtime, executable input and browser executable hooks).
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 30%]
+........................................................................ [ 35%]
+........................................................................ [ 40%]
+.........................F.............................................. [ 45%]
+................................F....................................... [ 50%]
+........................................................................ [ 55%]
+........................................................................ [ 60%]
+........................................................................ [ 65%]
+........................................................................ [ 70%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+.FF..................F.................................................. [ 85%]
+........................................................................ [ 90%]
+........................................................................ [ 96%]
+.........................................................                [100%]
+=================================== FAILURES ===================================
+___ test_resolution_uses_its_own_flow_list_and_evidence_refs_stay_unchanged ____
+tests/integration/test_communication_projections.py:160: in test_resolution_uses_its_own_flow_list_and_evidence_refs_stay_unchanged
+    config = reference_configuration(documents, XDLAdapter().compile(documents))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/studio-api/src/xverse_studio/xdl/__init__.py:420: in reference_configuration
+    raise XDLRejected("The owned reference provider cannot execute this topology, deployment, schedule or extension. Select its admitted template or another compatible provider.")
+E   xverse_studio.xdl.XDLRejected: The owned reference provider cannot execute this topology, deployment, schedule or extension. Select its admitted template or another compatible provider.
+_________ test_http_profile_locks_and_catalog_are_revisioned_and_inert _________
+tests/integration/test_deployment_variants.py:116: in test_http_profile_locks_and_catalog_are_revisioned_and_inert
+    assert len(response.json()["manifest"]["profiles"]) == len(profiles) == 6
+E   AssertionError: assert 7 == 6
+E    +  where 7 = len([{'compatibleApiVersions': ['xverse.io/xdl/v1alpha1'], 'conflictPolicy': 'reject', 'documentationRef': 'https://xverse...y': 'reject', 'documentationRef': 'urn:xverse:studio:domain:process-control:1.0', 'executionAllowed': False, ...}, ...])
+___ test_prepared_examples_onboard_ready_with_exact_bytes[autoverse-classic] ___
+tests/integration/test_project_import.py:83: in test_prepared_examples_onboard_ready_with_exact_bytes
+    assert entry["scope"] == "owned_reference" and entry["maturity"] == "fixture"
+E   AssertionError: assert ('external_demo' == 'owned_reference'
+E     
+E     - owned_reference
+E     + external_demo)
+___ test_prepared_examples_onboard_ready_with_exact_bytes[autoverse-ee-twin] ___
+tests/integration/test_project_import.py:83: in test_prepared_examples_onboard_ready_with_exact_bytes
+    assert entry["scope"] == "owned_reference" and entry["maturity"] == "fixture"
+E   AssertionError: assert ('external_demo' == 'owned_reference'
+E     
+E     - owned_reference
+E     + external_demo)
+_____ test_explicit_dependency_import_verifies_declared_locks_and_sidecars _____
+tests/integration/test_project_inspection.py:117: in test_explicit_dependency_import_verifies_declared_locks_and_sidecars
+    assert {lock["namespace"]: lock["status"] for lock in locks} == {
+E   AssertionError: assert {'io.xverse.e...dmitted', ...} == {'io.xverse.e...dmitted', ...}
+E     
+E     Omitting 6 identical items, use -vv to show
+E     Left contains 1 more item:
+E     {'io.xverse.studio.native-runtime': 'admitted'}
+E     Use -v to get more diff
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <worktree>/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_communication_projections.py::test_resolution_uses_its_own_flow_list_and_evidence_refs_stay_unchanged
+FAILED tests/integration/test_deployment_variants.py::test_http_profile_locks_and_catalog_are_revisioned_and_inert
+FAILED tests/integration/test_project_import.py::test_prepared_examples_onboard_ready_with_exact_bytes[autoverse-classic]
+FAILED tests/integration/test_project_import.py::test_prepared_examples_onboard_ready_with_exact_bytes[autoverse-ee-twin]
+FAILED tests/integration/test_project_inspection.py::test_explicit_dependency_import_verifies_declared_locks_and_sidecars
+5 failed, 1420 passed, 1 warning in 1453.92s (0:24:13)
+exit=1

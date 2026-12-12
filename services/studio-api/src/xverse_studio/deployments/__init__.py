@@ -77,8 +77,17 @@ def compile_selection(documents, selection=None, adapter=None):
 
 
 class Deployments:
-    def __init__(self, projects, adapter):
+    def __init__(self, projects, adapter, *, descriptor_source=None, configuration_for=None):
         self.projects, self.adapter = projects, adapter
+        self.descriptor_source, self.configuration_for = descriptor_source, configuration_for
+
+    def _provider(self, provider_id, *, required=True):
+        from xverse_studio.providers.registry import descriptors
+
+        provider = next((deepcopy(value) for value in (self.descriptor_source or descriptors)() if value["providerId"] == provider_id), None)
+        if provider is None and required:
+            raise Problem("PROVIDER_UNAVAILABLE", "No provider descriptor has this identity.", 404)
+        return provider
 
     def list(self, project_id):
         project = self.projects.read(project_id)
@@ -133,12 +142,8 @@ class Deployments:
 
     def _resolve(self, documents, deployment_ref, provider_id="studio.reference", *, provider=None):
         from xverse_studio.connections import admit_connections
-        from xverse_studio.providers.registry import descriptors
-
         if provider is None:
-            provider = next((value for value in descriptors() if value["providerId"] == provider_id), None)
-        if provider is None:
-            raise Problem("PROVIDER_UNAVAILABLE", "No provider descriptor has this identity.", 404)
+            provider = self._provider(provider_id)
         report = resolve_deployment(documents, deployment_ref, host_os=platform.system(), provider=provider)
         # Connection compatibility also depends on the provider's declared contracts (ADR-0016).
         # Summarized here for rebinding; preflight reports its blocking diagnostics itself.
@@ -238,7 +243,7 @@ class Deployments:
                 raise Problem("NOT_FOUND", "Deployment document not found.", 404)
             source = self.projects.sources(project)
             try:
-                updated = semantic_edits(source, [{"kind": "set_binding", "documentId": project["documents"][document_id]["path"], **{key: item for key, item in value.items() if key != "scenarioRef"}}])
+                updated = semantic_edits(source, [{"kind": "set_binding", "documentId": project["documents"][document_id]["path"], **{key: item for key, item in value.items() if key != "scenarioRef"}}], adapter=self.adapter)
             except XDLRejected as error:
                 raise Problem(error.code, str(error)) from None
             resource = YAML(typ="safe").load(updated[project["documents"][document_id]["path"]])
@@ -250,15 +255,27 @@ class Deployments:
             compiled = compile_selection(updated, selection, self.adapter)
             readiness.update(status="blocked", diagnostics=compiled["diagnostics"])
             if compiled["valid"]:
-                resolution.update(self._resolve(updated, selection["deploymentRef"], provider_id))
-            if compiled["valid"]:
-                try:
-                    reference_configuration(compiled["contributingDocuments"], compiled)
-                    readiness.update(status="preflight_required", diagnostics=[])
-                except XDLRejected as error:
-                    readiness["diagnostics"] = [{"code": error.code, "severity": "error", "message": str(error)}]
-                if resolution["diagnostics"]:
-                    readiness.update(status="blocked", diagnostics=[*readiness["diagnostics"], *resolution["diagnostics"]])
+                provider = self._provider(provider_id, required=False)
+                if provider is None:
+                    # Draft authoring is independent of runtime installation. No
+                    # descriptor, resolution or fallback execution is invented.
+                    readiness["diagnostics"] = [{
+                        "code": "PROVIDER_UNAVAILABLE", "severity": "error",
+                        "message": "Draft saved. No provider descriptor has this identity; execution compatibility is unavailable.",
+                        "providerId": provider_id,
+                    }]
+                else:
+                    resolution.update(self._resolve(updated, selection["deploymentRef"], provider_id, provider=provider))
+                    try:
+                        if self.configuration_for is None:
+                            reference_configuration(compiled["contributingDocuments"], compiled)
+                        else:
+                            self.configuration_for(provider_id, provider, compiled["contributingDocuments"], compiled)
+                        readiness.update(status="preflight_required", diagnostics=[])
+                    except XDLRejected as error:
+                        readiness["diagnostics"] = [{"code": error.code, "severity": "error", "message": str(error)}]
+                    if resolution["diagnostics"]:
+                        readiness.update(status="blocked", diagnostics=[*readiness["diagnostics"], *resolution["diagnostics"]])
             return {identifier: {**document, "content": updated[document["path"]]} for identifier, document in project["documents"].items()}
         project = self.projects.mutate(project_id, revision, change)
         variant = next(item for item in self.list(project_id)["items"] if item["documentId"] == document_id)

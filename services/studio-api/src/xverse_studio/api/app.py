@@ -16,19 +16,23 @@ from fastapi import FastAPI, Request, Response, Query
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse, FileResponse
 from starlette.exceptions import HTTPException
+from starlette.concurrency import run_in_threadpool
 from xverse_studio import __version__
 from xverse_studio.api.models import *
+from xverse_studio.providers.descriptors import ProviderPage
+from xverse_studio.security.models import JsonObject
 from xverse_studio.storage.core import Store, Problem, atomic, canonical, digest, uid
-from xverse_studio.security.files import MAX_BYTES, check_text
+from xverse_studio.security.files import MAX_BYTES, check_text, diagnostic_location
+from xverse_studio.security.session import matches_secret, valid_session
 from xverse_studio.projects.service import Projects
 from xverse_studio.runs.service import Runs, ACTIVE
 from xverse_studio.providers.registry import (
     capabilities,
     capability_digest,
-    descriptors,
 )
 from xverse_studio.diagnostics import explain_preflight, explain_run
 from xverse_studio.evidence.reader import read_journal
+from xverse_studio.evidence.history_cache import HistoryCache
 from xverse_studio.events import EventStreams
 from xverse_studio.evidence.query import (
     HistoryQuery,
@@ -36,6 +40,7 @@ from xverse_studio.evidence.query import (
     project_evidence,
 )
 from xverse_studio.timeline import TimelineQuery, project_timeline, MAX_EVALUATIONS
+from xverse_studio.platform_observability.views import PlatformQuery
 from xverse_studio.xdl import XDLAdapter, XDLRejected, examples
 from xverse_studio.lab.configuration import LabHostConfiguration
 from xverse_studio.lab.probe_configuration import LabProbeConfiguration
@@ -87,6 +92,7 @@ def create_app(
     allowed_hosts=None,
     bootstrap_token=None,
     static_dir: Path | None = None,
+    installed_providers=None,
     lab_host: LabHostConfiguration | None = None,
     lab_probe_host: LabProbeConfiguration | None = None,
 ):
@@ -97,8 +103,9 @@ def create_app(
     store = Store(Path(data_dir))
     adapter = XDLAdapter()
     projects = Projects(store, adapter)
-    runs = Runs(store, projects, adapter)
+    runs = Runs(store, projects, adapter, installed_providers)
     event_streams = EventStreams(store, runs)
+    history_cache = HistoryCache()
     hosts = allowed_hosts or ["127.0.0.1:8765", "localhost:8765"]
     token = bootstrap_token or secrets.token_urlsafe(32)
     bootstrap = {
@@ -163,8 +170,20 @@ def create_app(
         store=store, projects=projects, runs=runs, adapter=adapter, events=event_streams
     )
 
+    def secure_response(result, request):
+        result.headers["X-Content-Type-Options"] = "nosniff"
+        result.headers["Referrer-Policy"] = "no-referrer"
+        result.headers["X-Frame-Options"] = "DENY"
+        result.headers["Content-Security-Policy"] = (
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+        )
+        result.headers["X-Request-ID"] = request.state.requestId
+        if request.url.path.startswith("/api/"):
+            result.headers["Cache-Control"] = "no-store"
+        return result
+
     def error(code, message, status, request, **details):
-        return JSONResponse(
+        return secure_response(JSONResponse(
             {
                 "code": code,
                 "message": message,
@@ -173,7 +192,7 @@ def create_app(
                 **details,
             },
             status_code=status,
-        )
+        ), request)
 
     @app.middleware("http")
     async def boundary(request, call_next):
@@ -203,26 +222,27 @@ def create_app(
             if not (request.url.path == "/api/v1/session" and request.method == "POST"):
                 session_token = request.cookies.get("studio_session", "")
                 try:
-                    session = store.get(
+                    session = await run_in_threadpool(
+                        store.get,
                         "session", hashlib.sha256(session_token.encode()).hexdigest()
                     )
-                except Problem:
+                except (Problem, ValueError, TypeError, OverflowError):
                     return error(
                         "UNAUTHORIZED",
                         "Sign in using the native launcher bootstrap file.",
                         401,
                         request,
                     )
-                if session["expiresAt"] < time.time():
+                if not valid_session(session, time.time()):
                     return error(
                         "UNAUTHORIZED",
-                        "The local session expired. Restart the native launcher to obtain a new bootstrap.",
+                        "The local session expired or cannot be verified. Restart the native launcher to obtain a new bootstrap.",
                         401,
                         request,
                     )
                 request.state.principal = "local-operator"
                 request.state.session = session
-                if mutation and not hmac.compare_digest(
+                if mutation and not matches_secret(
                     request.headers.get("x-csrf-token", ""), session["csrfToken"]
                 ):
                     return error(
@@ -239,17 +259,7 @@ def create_app(
                     )
                 chunks.append(chunk)
             request._body = b"".join(chunks)
-        result = await call_next(request)
-        result.headers["X-Content-Type-Options"] = "nosniff"
-        result.headers["Referrer-Policy"] = "no-referrer"
-        result.headers["X-Frame-Options"] = "DENY"
-        result.headers["Content-Security-Policy"] = (
-            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
-        )
-        result.headers["X-Request-ID"] = request.state.requestId
-        if request.url.path.startswith("/api/"):
-            result.headers["Cache-Control"] = "no-store"
-        return result
+        return secure_response(await call_next(request), request)
 
     @app.exception_handler(Problem)
     async def problem_handler(request, e):
@@ -270,7 +280,7 @@ def create_app(
                 {
                     "code": "SCHEMA_INVALID",
                     "severity": "error",
-                    "location": {"pointer": "/".join(map(str, x["loc"]))},
+                    "location": diagnostic_location(x["loc"]),
                     "message": x["msg"],
                 }
                 for x in e.errors()[:20]
@@ -337,12 +347,12 @@ def create_app(
 
     @app.get("/api/v1/capabilities")
     def caps():
-        return {**capabilities(), 'labReservations': app.state.studio.lab_reservations.discovery(),
-                'labProbes': app.state.studio.lab_probes.discovery()}
+        return {**capabilities(), "providers": runs.provider_descriptors(), "capabilityDigest": runs.capability_digest(), 'labReservations': app.state.studio.lab_reservations.discovery(),
+                'labProbes': app.state.studio.lab_probes.discovery(), 'localBindings': app.state.studio.local_bindings.discovery()}
 
-    @app.get("/api/v1/providers")
+    @app.get("/api/v1/providers", response_model=ProviderPage, response_model_exclude_unset=True)
     def providers():
-        return {"items": descriptors(), "nextCursor": None}
+        return {"items": runs.provider_descriptors(), "nextCursor": None}
 
     @app.get("/api/v1/projects")
     def list_projects(cursor: str | None = None, limit: int = 200):
@@ -418,7 +428,7 @@ def create_app(
         documents = projects.sources(p)
         # Converters and causality are admitted only under the selected provider's contracts.
         provider = next(
-            (d for d in descriptors() if d["providerId"] == providerId), None
+            (d for d in runs.provider_descriptors() if d["providerId"] == providerId), None
         )
         if provider is None:
             raise Problem(
@@ -521,7 +531,7 @@ def create_app(
             for c in commands:
                 if c.get("documentId") in p["documents"]:
                     c["documentId"] = p["documents"][c["documentId"]]["path"]
-            updated = semantic_edits(projects.sources(p), commands)
+            updated = semantic_edits(projects.sources(p), commands, adapter=projects.adapter)
             return {
                 by_path.get(path, uid("doc-")): {
                     "path": path,
@@ -627,6 +637,12 @@ def create_app(
         runs.verify_snapshot(snapshot)
         return {"snapshot": snapshot, "integrity": "valid", "readOnly": True}
 
+    @app.get("/api/v1/runs/{runId}/platform")
+    def platform_view(runId: str, query: Annotated[PlatformQuery, Query()], request: Request):
+        if len(request.query_params.multi_items()) != len(request.query_params):
+            raise Problem("PLATFORM_QUERY_INVALID", "Each platform selector may occur only once.")
+        return runs.platform_view(runId, query)
+
     @app.get("/api/v1/runs/{runId}/timeline")
     def timeline(runId: str, query: Annotated[TimelineQuery, Query()], request: Request):
         if len(request.query_params.multi_items()) != len(request.query_params):
@@ -642,7 +658,12 @@ def create_app(
                 "SELECT body FROM records WHERE kind='evaluation' AND json_extract(body, '$.runId')=? "
                 "ORDER BY rowid DESC LIMIT ?", (runId, MAX_EVALUATIONS + 1))]
         return project_timeline(run, snapshot, records, integrity, observed[:MAX_EVALUATIONS], adapter, query,
-                                evaluations_complete=len(observed) <= MAX_EVALUATIONS)
+                                evaluations_complete=len(observed) <= MAX_EVALUATIONS,
+                                provider_clock=getattr(runs.installed_providers.get(run.get("providerId")), "timeline_context", None))
+
+    @app.post("/api/v1/runs/{runId}/input/{action}")
+    def runtime_input(runId: str, action: str, body: JsonObject, request: Request):
+        return runs.input_request(runId, action, body, hashlib.sha256(request.state.session["csrfToken"].encode()).hexdigest())
 
     @app.post("/api/v1/runs/{runId}/commands", status_code=202)
     def command(runId: str, body: Command, request: Request):
@@ -683,12 +704,12 @@ def create_app(
         return {
             "items": [
                 {
-                    "evidenceId": runId + ":reference-journal",
+                    "evidenceId": r.get("journalId", runId + ":reference-journal"),
                     "digest": r.get("journalDigest"),
                     "integrity": integrity,
                     "status": r["evidence"],
                     "recordCount": len(records),
-                    "reader": "studio.reference.hash-chain-v1",
+                    "reader": r.get("journalReader", "studio.reference.hash-chain-v1"),
                     "evidenceScope": r.get("evidenceScope", "unknown"),
                 }
             ],
@@ -730,14 +751,7 @@ def create_app(
             )
         r = runs.read(runId)
         records, integrity = read_journal(runs.directory(runId), r)
-        return project_evidence(
-            records,
-            integrity,
-            query,
-            runId,
-            "history",
-            evidence_scope=r.get("evidenceScope", "unknown"),
-        )
+        return history_cache.project(records, integrity, query, r, runId)
 
     @app.get("/api/v1/runs/{runId}/diagnostics")
     def run_diagnostics(runId: str):
@@ -769,7 +783,7 @@ def create_app(
         return explain_preflight(
             pf,
             current_revision=projects.read(projectId)["revision"],
-            capability_digest=capability_digest(),
+            capability_digest=runs.capability_digest(),
         )
 
     @app.get("/api/v1/runs/{runId}/resync")
@@ -831,6 +845,9 @@ def create_app(
     from xverse_studio.api.reruns import install_reruns
 
     install_reruns(app, store, projects, runs, adapter)
+    from xverse_studio.api.local_bindings import install_local_bindings
+
+    install_local_bindings(app, store, revision)
     from xverse_studio.api.exchange import install_exchange
 
     install_exchange(app, store, projects, runs)

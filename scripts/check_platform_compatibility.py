@@ -19,7 +19,7 @@ from ruamel.yaml import YAML
 from xverse_studio.providers.registry import descriptors
 from xverse_studio.xdl import MAX_DOCUMENT_BYTES, MAX_DOCUMENTS, PLATFORM_REVISION, XDLAdapter
 from xverse_studio.xdl.examples import (
-    CONNECTIONS_NAMESPACE, DOMAIN_PROFILES, EVALUATION_NAMESPACE, LIVE_NAMESPACE, PROFILE_NAMESPACE, reference_resources,
+    NATIVE_RUNTIME_NAMESPACE, CONNECTIONS_NAMESPACE, DOMAIN_PROFILES, EVALUATION_NAMESPACE, LIVE_NAMESPACE, PROFILE_NAMESPACE, reference_resources,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,7 +86,8 @@ def observed_baseline():
     profile_namespaces = [[{"namespace": name, "version": profile_versions[name]}]
                          for name in [PROFILE_NAMESPACE, EVALUATION_NAMESPACE, CONNECTIONS_NAMESPACE]] + [
                           [{"namespace": p["namespace"], "version": p["version"]} for p in DOMAIN_PROFILES],
-                          [{"namespace": LIVE_NAMESPACE, "version": profile_versions[LIVE_NAMESPACE]}]]
+                          [{"namespace": LIVE_NAMESPACE, "version": profile_versions[LIVE_NAMESPACE]}],
+                          [{"namespace": NATIVE_RUNTIME_NAMESPACE, "version": "1.0.0"}]]
     profiles = []
     for index, (path, namespaces) in enumerate(zip(adapter.profile_schema_paths, profile_namespaces, strict=True)):
         path = Path(path)
@@ -147,7 +148,7 @@ def observed_baseline():
             "repositoryEvidence": ["evidence/studio/M3-physical-contracts/environment.json", "evidence/studio/M1-shell-operability/verification.json",
                 "evidence/studio/M1-shell-operability/journeys/1024x768/login/native-browser-environment.json"]},
             "Windows": {"lastAttempt": windows["platform"], "installation": windows["installation"], "applicationAndBrowser": "NOT_RUN",
-                "currentStatus": "BLOCKED_USER_REQUEST", "installationDiagnostic": "UPSTREAM_NONPORTABLE_FILENAMES",
+                "currentStatus": "NOT_RUN", "installationDiagnostic": "UPSTREAM_NONPORTABLE_FILENAMES",
                 "knownOwnedGap": {"diagnostic": "PLATFORM_IO_UNAVAILABLE", "basis": "source inspection; native Windows execution NOT_RUN"},
                 "repositoryEvidence": ["evidence/studio/native-ci/windows-initial-install-failure.json", "docs/implementation/platform-support.md"]}},
         "unavailableIntegrations": [
@@ -163,7 +164,7 @@ def observed_baseline():
         "limitations": ["Source pins do not establish a coherent admitted live execution set.",
             "Provider supportedHostOS/available fields are descriptor declarations; native host evidence qualifies verification independently.",
             "Repository evidence references require the source checkout; they are not promises that evidence is embedded in the application bundle.",
-            "Native Windows is held; normative SADS and live runtime/provider gates remain open. T001 remains in progress."],
+            "Current supplied engineering rules require native Linux and Windows. Windows installation, safe file/process ownership and browser operation remain unverified; historical ADR-0036 and failed installation evidence are retained. Normative SADS and provider admission remain independent."],
     }
     # These references come from the checker literals above, never from the input manifest.
     def fixed_evidence(value):

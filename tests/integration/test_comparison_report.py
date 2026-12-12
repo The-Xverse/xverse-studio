@@ -1,7 +1,6 @@
 """Comparison provenance, exact time and source-quality contracts; fixtures labelled below."""
 from copy import deepcopy
 import hashlib
-import json
 
 import pytest
 
@@ -53,6 +52,39 @@ def test_report_preserves_frozen_provenance_and_distinct_result_dimensions():
     assert report['rerunRequiresFreshAdmission'] is True
     assert report['mode'] == 'recorded_observation_comparison'
     assert 'verdict' not in report and 'verdict' not in report['left']
+    assert (left, right) == before
+
+
+@pytest.mark.parametrize('field', ['model', 'deployment', 'parameters', 'artifactIdentities', 'capabilityDigest', 'clockDefinitions'])
+def test_each_required_configuration_difference_keeps_both_recorded_results(field):
+    """Inert decoded fixtures cover the six dimensions explicitly named by FR-059."""
+    left = fixture_run(); right = deepcopy(left)
+    if field == 'model':
+        right['snapshot']['plan']['provenance']['resources'][0]['semanticDigest']['value'] = '9' * 64
+    elif field == 'deployment':
+        right['snapshot']['selection']['deploymentRef'] = 'xdl://fixture/deployment/other'
+        right['snapshot']['plan']['provenance']['resources'][1]['uri'] = 'xdl://fixture/deployment/other'
+    elif field == 'parameters':
+        right['snapshot']['configuration']['gain'] = 2
+    elif field == 'artifactIdentities':
+        right['snapshot']['plan']['bindings'][0]['artifactRefs'][0]['digest'] = 'sha256:' + '9' * 64
+    elif field == 'capabilityDigest':
+        right['snapshot']['capabilityDigest'] = 'sha256:' + '9' * 64
+    else:
+        right['snapshot']['plan']['timeDomains'][0]['rate'] = '2'
+    before = deepcopy((left, right))
+    report = compare_runs(left, right)
+    row = next(row for row in report['configuration'] if row['field'] == field)
+    assert row['status'] == 'different' and row['leftAvailable'] and row['rightAvailable']
+    assert row['left'] != row['right']
+    assert any(difference['field'] == field for difference in report['differences'])
+    assert report['fields'][0]['left']['summary'] == left['observations'][0]['summary']
+    assert report['fields'][0]['right']['summary'] == right['observations'][0]['summary']
+    if field == 'clockDefinitions':
+        assert report['compatible'] is False
+        assert 'CLOCK_DEFINITION_INCOMPATIBLE' in report['diagnostics']
+    else:
+        assert report['compatible'] is True
     assert (left, right) == before
 
 
@@ -157,11 +189,21 @@ def test_samples_outside_declared_coverage_do_not_gain_a_like_for_like_claim():
     assert out['compatible'] is False and 'OBSERVATION_WINDOW_MISMATCH' in out['diagnostics']
 
 
+def reference_projection_context():
+    """Inert known-codec identity fixture; never launches a reference workload."""
+    snapshot = fixture_run()['snapshot']
+    snapshot['providerId'] = 'studio.reference'
+    snapshot['providerIdentity'].update(providerId='studio.reference', evidenceScope='owned_reference')
+    run = {'runId': 'fixture-run', 'snapshotId': snapshot['snapshotId'], 'projectId': snapshot['projectId'],
+           'providerId': snapshot['providerId'], 'evidenceScope': 'owned_reference',
+           'state': 'stopped', 'cleanup': 'complete', 'evidence': 'complete',
+           'effectivePlanDigest': snapshot['planDigest'], 'effectiveSemanticDigest': snapshot['semanticDigest']}
+    return run, snapshot
+
+
 def test_reference_projection_rejects_mixed_metadata_and_preserves_explicit_gaps():
     from xverse_studio.comparison import recorded_input
-    snapshot = fixture_run()['snapshot']
-    run = {'runId': 'fixture-run', 'providerId': snapshot['providerId'], 'state': 'stopped', 'cleanup': 'complete', 'evidence': 'complete',
-           'effectivePlanDigest': snapshot['planDigest'], 'effectiveSemanticDigest': snapshot['semanticDigest']}
+    run, snapshot = reference_projection_context()
     def observation(tick, unit='1', clock='simulation-time'):
         return {'type': 'observation.available', 'payload': {'observerRef': 'fixture-observer', 'values': {'state': 1.0}, 'units': {'state': unit}},
                 'sourceTime': {'tick': tick, 'clockDomain': clock, 'resolution': 'microsecond', 'uncertainty': 0}}
@@ -229,9 +271,7 @@ def test_configuration_beyond_the_declared_display_depth_is_unavailable():
 
 def test_agreeing_observation_metadata_cannot_override_the_frozen_observer_contract():
     from xverse_studio.comparison import recorded_input
-    snapshot = fixture_run()['snapshot']
-    run = {'runId': 'fixture-run', 'providerId': snapshot['providerId'], 'state': 'stopped', 'cleanup': 'complete', 'evidence': 'complete',
-           'effectivePlanDigest': snapshot['planDigest'], 'effectiveSemanticDigest': snapshot['semanticDigest']}
+    run, snapshot = reference_projection_context()
     records = [{'type': 'observation.available', 'payload': {'observerRef': 'undeclared-observer', 'values': {'state': 1.0}, 'units': {'state': '1'}},
                 'sourceTime': {'tick': '0', 'clockDomain': 'simulation-time', 'resolution': 'microsecond', 'uncertainty': 0}},
                {'type': 'evidence.updated', 'payload': {'coverage': {'clockDomain': 'simulation-time', 'startTick': '0', 'endTick': '10', 'complete': True}}}]

@@ -13,7 +13,9 @@ update affected traces. Never represent planned features as implemented.
 ## Industry neutrality and architecture
 
 Ship a browser-based application with a natively runnable backend on Linux and Windows. Verify
-installation, startup/shutdown, browser operation, persistence, paths, and process ownership on both.
+installation, startup/shutdown, browser operation, persistence, paths and process ownership on both.
+Current supplied engineering rules take precedence over historical ADR-0036 Linux-only scope;
+Windows implementation/verification remains open (ADR-0063). Preserve historical results.
 Do not make Bash, WSL, or containers an implicit application requirement. Provider support is a separate
 OS-specific capability: unsupported runtime/device integration must be explicit and actionable.
 
@@ -47,6 +49,14 @@ scoped work under that repository's rules.
 - Set `SPECIFY_FEATURE_DIRECTORY=specs/001-industry-agnostic-studio` for helpers from any branch.
 - Follow task dependencies; parallel writers need disjoint ownership.
 - Use meaningful tests for semantics, runtime, security, failures, and browser interaction.
+- For current implementation confirmation, use the Autoverse demo as the test target,
+  per the user's2026-10-30 instruction. Validation failures may use controlled changes
+  to its actual enrolled descriptors; positive live claims require the complete demo.
+  Preserve other acceptance obligations and historical results; an Autoverse simulation
+  does not establish physical-device or another industry's acceptance.
+  The user explicitly approved one exception on2026-10-30 for T011 verification of
+  the separate self-contained `studio.reference` executable provider. Keep that
+  exception within T011 fixture verification; other current targets stay Autoverse.
 - Enforce capabilities in the backend; button visibility is insufficient.
 - Never execute commands supplied by imported projects, profile metadata, descriptions, or logs.
 - Exclude credentials and machine-specific paths from committed examples and exports.

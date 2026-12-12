@@ -4,11 +4,9 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
-import os
 from pathlib import Path
 import sqlite3
 import threading
-import time
 import uuid
 
 
@@ -32,16 +30,12 @@ def digest(value):
 
 
 def atomic(path: Path, data: bytes):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_name(path.name + "." + uuid.uuid4().hex + ".tmp")
-    try:
-        with temp.open("xb") as f:
-            f.write(data)
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(temp, path)
-    finally:
-        temp.unlink(missing_ok=True)
+    from xverse_studio.security.managed_io import atomic_write
+
+    # The caller owns the managed destination. Acquire each native ancestor
+    # without following links rather than reopening a previously checked name.
+    destination = path.absolute()
+    atomic_write(Path(destination.anchor), destination, data)
 
 
 def contained(root: Path, path: Path):
@@ -65,11 +59,20 @@ class Store:
     def __init__(self, root: Path):
         self.root = root.resolve()
         self.root.mkdir(parents=True, exist_ok=True)
+        self.dbpath = self.root / "studio.sqlite"
+        if self.dbpath.exists():
+            # Inspect committed metadata before enabling WAL or writing schema.
+            # The native launcher/maintenance root lock excludes another owner.
+            with contextlib.closing(sqlite3.connect(self.dbpath.as_uri() + "?mode=ro", uri=True)) as db:
+                version = db.execute("PRAGMA user_version").fetchone()[0]
+                empty = not db.execute("SELECT 1 FROM sqlite_schema LIMIT 1").fetchone()
+                if version != 1 and not (version == 0 and empty):
+                    raise Problem("MIGRATION_REQUIRED",
+                        "Existing metadata needs an explicit supported copy migration; keep the original root and backup.", 503)
         try:
             self.root.chmod(0o700)
         except OSError:
             pass
-        self.dbpath = self.root / "studio.sqlite"
         self.lock = threading.RLock()
         self._rollback_hooks = {}
         with self.tx() as db:

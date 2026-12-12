@@ -53,6 +53,7 @@ import {
 } from "../features/retention/RetentionDialog";
 import { PreflightReview } from "../features/preflight/PreflightReview";
 import { ResultsView } from "../features/results/ResultsView";
+import { EvidenceInspection } from "../features/exchange/EvidenceInspection";
 import { PendingStartNotice } from "../features/runs/PendingStartNotice";
 import {
   RecoveryPanel,
@@ -137,6 +138,14 @@ export default function App() {
     ),
     [addTemplate, setAddTemplate] = useState(""),
     [executionProvider, setExecutionProvider] = useState("studio.reference");
+  const selectedProvider = providers.find(
+      (provider) => provider.providerId === executionProvider,
+    ),
+    selectedProviderScope =
+      typeof selectedProvider?.evidenceScope === "string" &&
+      selectedProvider.evidenceScope.trim()
+        ? selectedProvider.evidenceScope.replaceAll("_", " ")
+        : "Scope not declared";
   const [sourceContext, setSourceContext] = useState<
       SourceTarget | undefined
     >(),
@@ -171,6 +180,8 @@ export default function App() {
     }),
     [startSending, setStartSending] = useState(false);
   const startKey = useRef(mutationKey()),
+    actionSequence = useRef(0),
+    evidenceImportSequence = useRef(0),
     preflightRequestSequence = useRef(0),
     lastRun = useRef(localStorage.getItem("studio.lastRun") || ""),
     selectedProjectRef = useRef(""),
@@ -339,7 +350,7 @@ export default function App() {
       ),
     );
     if (changed) {
-      setExecutionProvider("studio.reference");
+      setExecutionProvider(catalog.find((c) => (c.id || c.entryId) === saved.manifest?.provenance?.blueprintRef)?.providerId || "studio.reference");
       setSelected("");
       setView("Model");
       try {
@@ -452,6 +463,7 @@ export default function App() {
     setSection(value);
   }
   const doAction: DoAction = useCallback(async (label, action) => {
+    const sequence = ++actionSequence.current;
     setBusy(label);
     setError(null);
     setNotice("");
@@ -461,7 +473,7 @@ export default function App() {
       setError(e instanceof Error ? e : new Error("The operation failed."));
       return undefined;
     } finally {
-      setBusy("");
+      if (sequence === actionSequence.current) setBusy("");
     }
   }, []);
   const runUpdated = useCallback(
@@ -472,7 +484,7 @@ export default function App() {
   async function refreshProjects() {
     setProjects(items<Project>(await api("/projects")));
   }
-  async function loadProject(projectId: string) {
+  async function loadProject(projectId: string, knownCatalog = catalog) {
     projectLoadSequence.current++;
     const context = projectIntent();
     let value: Project;
@@ -501,7 +513,7 @@ export default function App() {
     setSection("workspace");
     setPreflight(null);
     if (changed) {
-      setExecutionProvider("studio.reference");
+      setExecutionProvider(knownCatalog.find((c) => (c.id || c.entryId) === value.manifest?.provenance?.blueprintRef)?.providerId || "studio.reference");
       setSelected("");
       setView("Model");
       try {
@@ -571,7 +583,7 @@ export default function App() {
     if (!sameProjectIntent(context)) return;
     const saved = localStorage.getItem("studio.projectId");
     if (saved && items<Project>(p).some((p) => p.projectId === saved))
-      await loadProject(saved);
+      await loadProject(saved, items<CatalogEntry>(c));
   }
   useEffect(() => {
     let active = true;
@@ -1181,20 +1193,29 @@ export default function App() {
     );
   }
   async function importEvidence(file: File) {
-    if (file.size > 6 * 1024 * 1024)
-      throw new Error("Select an evidence archive smaller than 6 MiB.");
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    let binary = "";
-    for (let i = 0; i < bytes.length; i += 8192)
-      binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
-    setEvidenceImport(
-      await api("/evidence/imports", {
+    const context = projectIntent(),
+      sequence = ++evidenceImportSequence.current,
+      current = () =>
+        sequence === evidenceImportSequence.current && sameProjectIntent(context);
+    try {
+      if (file.size > 6 * 1024 * 1024)
+        throw new Error("Select an evidence archive smaller than 6 MiB.");
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let binary = "";
+      for (let i = 0; i < bytes.length; i += 8192)
+        binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+      if (!current()) return;
+      const imported = await api("/evidence/imports", {
         method: "POST",
         body: { archiveBase64: btoa(binary) },
         key: mutationKey(),
-      }),
-    );
-    setModal("evidence-import");
+      });
+      if (!current()) return;
+      setEvidenceImport(imported);
+      setModal("evidence-import");
+    } catch (error) {
+      if (current()) throw error;
+    }
   }
   // Domain terms for the shared workflows; the core terms apply until they load.
   const presentation = usePresentationData(
@@ -1254,7 +1275,6 @@ export default function App() {
             Local workspace
           </span>
           <span className="top-spacer" />
-          <Badge>REFERENCE PREVIEW</Badge>
           <button
             className="top-button"
             onClick={() => changeSection("settings")}
@@ -1691,9 +1711,20 @@ export default function App() {
                         />
                       </>
                     ) : (
-                      <>
-                        Execution scope <Badge>Owned reference</Badge>
-                      </>
+                      <span
+                        className="provider-scope"
+                        role="status"
+                        aria-label="Selected provider scope"
+                      >
+                        Provider <code>{executionProvider}</code>{" "}
+                        <Badge
+                          tone={selectedProvider?.available === true ? "info" : "warning"}
+                        >
+                          {selectedProvider?.available === true
+                            ? selectedProviderScope
+                            : "Provider unavailable"}
+                        </Badge>
+                      </span>
                     )}
                   </span>
                 </div>
@@ -1755,6 +1786,7 @@ export default function App() {
                     projection={projection}
                     projectId={project.projectId}
                     revision={project.revision}
+                    providerId={executionProvider}
                     onOpenView={(next) => setView(next as typeof view)}
                     runId={
                       run?.projectId === project.projectId
@@ -1783,6 +1815,8 @@ export default function App() {
                   />
                 ) : view === "Experiments" ? (
                   <ExperimentsView
+                    provider={providers.find(p => p.providerId === executionProvider)}
+                    providerId={executionProvider}
                     project={project}
                     projection={projection}
                     selection={executionSelection}
@@ -1808,6 +1842,7 @@ export default function App() {
                   />
                 ) : (
                   <ResultsView
+                    projectId={project.projectId}
                     run={run}
                     events={events}
                     omitted={omitted}
@@ -1821,7 +1856,18 @@ export default function App() {
                     onRunUpdated={runUpdated}
                     onRun={checkPreflight}
                     rerunEnabled={Boolean(
-                      capabilities.supportedOperations?.includes("rerun"),
+                      capabilities.supportedOperations?.includes("rerun") &&
+                        providers.some((provider) =>
+                          provider.providerId === run?.providerId &&
+                          provider.evidenceScope === run?.evidenceScope &&
+                          provider.available === true &&
+                          provider.hostCompatible === true &&
+                          Array.isArray(provider.operations) &&
+                          provider.operations.includes("start") &&
+                          (provider.providerId === "studio.reference" ||
+                            (provider.rerunContract?.contractVersion === "1.0" &&
+                              provider.rerunContract.physicalEffects === false)),
+                        ),
                     )}
                     onSelectRun={(created) => {
                       if (created.projectId)
@@ -1866,21 +1912,7 @@ export default function App() {
             wide
             onClose={() => setModal("")}
           >
-            <p>
-              This is recorded evidence inspection. Import creates no run and
-              grants no execution authority.
-            </p>
-            <KeyValues
-              values={{
-                Bundle: evidenceImport.bundleId,
-                Integrity: evidenceImport.inspection?.integrity,
-                "Source run": evidenceImport.inspection?.sourceRunId,
-                "Source snapshot": evidenceImport.inspection?.sourceSnapshotId,
-                Availability: evidenceImport.inspection?.availability,
-                "Execution allowed": "No",
-              }}
-            />
-            <Json value={evidenceImport} expanded />
+            <EvidenceInspection bundle={evidenceImport} />
           </Modal>
         )}
         {modal === "new" && (
@@ -2269,7 +2301,7 @@ function Home({
             <h2>Start with an example</h2>
             <p>A guided path from a model to a recorded result.</p>
           </div>
-          <Badge tone="info">OWNED REFERENCE PROVIDER</Badge>
+          <Badge tone="info">EXAMPLES AND INTEGRATIONS</Badge>
         </div>
         <div className="example-grid">
           {catalog
@@ -2557,8 +2589,8 @@ function Environment({
               capabilities.studio?.nativeTargets || "Not declared",
             "Verified native OS":
               capabilities.studio?.verifiedNativeOS || "Not declared",
-            "Windows checks":
-              capabilities.studio?.windowsAcceptance || "NOT_RUN",
+            "Windows scope":
+              capabilities.studio?.windowsAcceptance || "Not declared",
             "Execution owner": "Backend and admitted provider",
             Exposure: "Local authenticated session",
           }}

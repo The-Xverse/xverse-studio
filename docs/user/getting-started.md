@@ -1,8 +1,11 @@
 # Run the current reference implementation
 
 This candidate implements native local Studio workflows with its owned executable first-order model.
-It is not an accepted M0–M4 release. External Lite/CARLA, physical devices and native X-COM remain
-unavailable. A successful reference run proves only the explicitly labelled reference scope.
+It is not an accepted M0–M4 release. The default installation supplies the owned
+reference provider; external demo and physical providers require separate host
+admission. The verified Autoverse installation adds Maestro, native X-COM and
+Argus views through the [Autoverse guide](autoverse-demo.md). A successful reference
+run proves only the explicitly labelled reference scope.
 
 ## Provision Linux
 
@@ -28,16 +31,13 @@ On the implementation host all repository, data, build and temporary files resid
 selected loop10 filesystem. Set tool caches and temporary roots there too when provisioning on
 that host; do not redirect application data into another filesystem.
 
-## Native Windows — blocked
+## Supported host scope
 
-Windows installation and testing are blocked at the user's request. The initial native Server 2022
-installation attempt failed while checking out the pinned XDL dependency repository, which contains
-Windows-invalid filenames. Backend and browser workflows did not run. A prepared public XDL wheel
-workaround is held for later admission; the current dependency lock is unchanged.
-
-No verified Windows installation procedure is advertised for this candidate. Resume the Windows scope,
-complete native package admission and rerun installation/startup/browser/process/persistence/exchange
-checks before claiming Windows support. WSL or a browser pointed at Linux cannot satisfy that gate.
+The recorded native installation lane is Linux. Current engineering requirements
+include native Windows, whose installation, secure file/process ownership and browser
+operation remain unverified. No verified Windows installation procedure is advertised.
+Historical ADR-0036 scope and failed installation evidence remain unchanged; see
+[the support matrix](../implementation/platform-support.md) for current gaps.
 
 ## Guided prepared example
 

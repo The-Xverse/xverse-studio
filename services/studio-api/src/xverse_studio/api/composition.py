@@ -52,10 +52,40 @@ def _expected(request, base_revision):
 
 
 def install_composition(app, store, projects, runs, adapter):
-    catalog, profiles, deployments = Catalog(store), ProfileRegistry(adapter), Deployments(projects, adapter)
+    def configuration_for(provider_id, provider, documents, compiled):
+        # Static source mapping only. This authoring preview cannot contact
+        # readiness resources or acquire execution authority.
+        from xverse_studio.xdl import reference_configuration, XDLRejected
+
+        if provider.get("available") is not True or provider.get("hostCompatible") is not True:
+            raise XDLRejected("The selected provider is unavailable for configuration inspection.", "PROVIDER_UNAVAILABLE")
+        installed = runs.installed_providers.get(provider_id)
+        if installed is None:
+            return reference_configuration(documents, compiled)
+        mapping = getattr(installed, "configuration", None)
+        configuration = mapping(documents, compiled) if callable(mapping) else None
+        if not isinstance(configuration, dict):
+            raise XDLRejected("The selected provider does not admit these authored inputs.", "PROVIDER_SOURCE_UNSUPPORTED")
+        return configuration
+
+    catalog, profiles, deployments = Catalog(store), ProfileRegistry(adapter), Deployments(
+        projects, adapter, descriptor_source=runs.provider_descriptors, configuration_for=configuration_for)
     app.state.studio.catalog = catalog
     app.state.studio.profiles = profiles
     app.state.studio.deployments = deployments
+
+    from xverse_studio.experiments.admission import ScenarioAdmission
+    scenario_admission = ScenarioAdmission(projects, adapter, runs.provider_descriptors, configuration_for)
+
+    @app.get("/api/v1/projects/{projectId}/scenario-admission")
+    def inspect_scenario(projectId: str, request: Request,
+                         revision: int = Query(ge=1, le=9007199254740991),
+                         providerId: str = Query(min_length=1, max_length=128),
+                         scenarioRef: str | None = Query(None, min_length=1, max_length=512)):
+        allowed = {"revision", "providerId", "scenarioRef"}
+        if any(k not in allowed or len(request.query_params.getlist(k)) != 1 for k in request.query_params):
+            raise Problem("SCENARIO_QUERY_INVALID", "Use each supported scenario-inspection query field once.", 422)
+        return scenario_admission.inspect(projectId, revision, providerId, scenarioRef)
 
     @app.get("/api/v1/catalog")
     def catalog_entries(kind: str | None = None, role: str | None = None, profile: str | None = None,

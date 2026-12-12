@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from collections import OrderedDict
+from copy import deepcopy
 import threading
 import time
 
@@ -13,8 +14,10 @@ from xverse_studio.api.models import (Annotation, AnnotationUpdate, Body, Campai
 from xverse_studio.annotations import AnnotationError, create_annotation, revise_annotation
 from xverse_studio.assertions import EvaluationError, UNIT_DEFINITIONS, aggregate_verdict, evaluate, snapshot_definitions
 from xverse_studio.campaigns import CampaignError, CampaignPlanner, CampaignState
+from xverse_studio.campaigns.planner import _identity as campaign_identity
 from xverse_studio.assertions.dependencies import definition_order, metric_references
 from xverse_studio.assertions.evaluator import evaluator_identity
+from xverse_studio.assertions.evidence import evidence_support, require_evidence_support, UNSUPPORTED
 from xverse_studio.assertions.snapshot import definition_schema_digest
 from xverse_studio.comparison import ComparisonError, compare_runs, recorded_input
 from xverse_studio.evidence.reader import read_journal
@@ -59,6 +62,7 @@ def _failure(error):
 
 def _journal_projection(run, snapshot, records, integrity):
     """Project complete canonical reference samples, preserving explicit coverage."""
+    require_evidence_support(run, snapshot)
     coverage_records = [r["payload"].get("coverage") for r in records if r["type"] == "evidence.updated" and isinstance(r.get("payload", {}).get("coverage"), dict)]
     original = coverage_records[-1] if coverage_records else {}
     effective_matches = run.get("effectivePlanDigest") == snapshot.get("planDigest") and run.get("effectiveSemanticDigest") == snapshot.get("semanticDigest")
@@ -309,6 +313,13 @@ def install_advanced(app, store, projects, runs, adapter, *, lab_host=None, lab_
     def run_definitions(runId: str):
         return {"items": definitions(runId), "nextCursor": None}
 
+    @app.get("/api/v1/runs/{runId}/assessment-support")
+    def assessment_support(runId: str):
+        run = runs.read(runId)
+        snapshot = store.get("snapshot", run["snapshotId"])
+        runs.verify_snapshot(snapshot)
+        return evidence_support(run, snapshot, runs.installed_providers.get(run.get("providerId")))
+
     @app.post("/api/v1/runs/{runId}/evaluations", status_code=202)
     def new_evaluation(runId: str, body: Evaluation, request: Request):
         key = request.headers.get("idempotency-key")
@@ -326,18 +337,31 @@ def install_advanced(app, store, projects, runs, adapter, *, lab_host=None, lab_
         if body.snapshotId != run["snapshotId"]:
             raise Problem("SNAPSHOT_MISMATCH", "Evaluation must select the run's exact immutable snapshot.")
         snapshot = store.get("snapshot", run["snapshotId"])
+        runs.verify_snapshot(snapshot)
+        provider = runs.installed_providers.get(run.get("providerId"))
+        support = evidence_support(run, snapshot, provider)
+        if support["status"] != "supported":
+            raise Problem(UNSUPPORTED, "The installed evaluator has no admitted measurement, unit, clock and coverage mapping for this run's provider and evidence reader. Inspect the original evidence or use an admitted evaluator integration.")
         admitted = definitions(runId)
         selected = next((d for d in admitted if d["definitionRef"] == body.definitionRef), None)
         if selected is None:
             raise Problem("PROFILE_UNRESOLVED", "This frozen run has no admitted evaluation definition with that identity.")
         if selected["definitionDigest"] != body.definitionDigest:
             raise Problem("DEFINITION_DIGEST_MISMATCH", "The definition digest differs from the frozen run inputs.")
-        evidence_id = runId + ":reference-journal"
+        evidence_id = support["evidenceId"]
         if body.evidenceRefs != [evidence_id]:
             raise Problem("EVIDENCE_SELECTION_INVALID", "Select this run's exact canonical reference journal.")
         # Read only authoritative bytes, never browser-supplied chart points.
         records, integrity = read_journal(runs.directory(runId), run)
-        projected = _journal_projection(run, snapshot, records, integrity)
+        if support.get("mapping"):
+            try:
+                projected = provider.assessment_projection(deepcopy(run), deepcopy(snapshot), deepcopy(records), integrity)
+                if not isinstance(projected, list) or len(projected) > 32 or not all(isinstance(p, dict) and p.get("evidenceId") == evidence_id and p.get("snapshotId") == snapshot["snapshotId"] for p in projected):
+                    raise EvaluationError("EVALUATION_PROJECTION_UNSUPPORTED")
+            except Exception:
+                raise Problem("EVALUATION_PROJECTION_UNAVAILABLE", "The installed evidence projection is unavailable; no evaluation was accepted.") from None
+        else:
+            projected = _journal_projection(run, snapshot, records, integrity)
         try:
             definition_order(admitted, selected["definitionRef"])
         except EvaluationError as exc:
@@ -373,6 +397,7 @@ def install_advanced(app, store, projects, runs, adapter, *, lab_host=None, lab_
                 row["dependencyResults"] = dependency_results
                 row["inputEvidenceDigests"] = sorted({p["digest"] for p in projected if isinstance(p.get("digest"), str)})
                 row["evaluatorIdentity"] = evaluator_identity()
+                row["evidenceMapping"] = support
                 store.put("evaluation", evaluation_id, row)
                 operation = store.get("operation", operation_id)
                 operation["status"] = "delegated"
@@ -381,7 +406,7 @@ def install_advanced(app, store, projects, runs, adapter, *, lab_host=None, lab_
                 actual.pop("evaluationId", None)
                 if integrity != "valid" or run.get("effectivePlanDigest") != snapshot.get("planDigest") or run.get("effectiveSemanticDigest") != snapshot.get("semanticDigest"):
                     actual.update(status="complete", verdict="indeterminate" if entry["definition"]["kind"] == "assertion" else None, value=None, coverage="invalid", reasons=["EVIDENCE_INVALID" if integrity != "valid" else "EFFECTIVE_INPUT_MISMATCH"])
-                row.update(actual, completedAt=time.time(), evidenceReader="studio.reference.hash-chain-v1")
+                row.update(actual, completedAt=time.time(), evidenceReader=support["evidenceReader"])
                 store.put("evaluation", evaluation_id, row)
                 operation.update(status="completed" if actual["status"] == "complete" else "failed", result={"evaluationId": evaluation_id, "status": actual["status"], "verdict": actual["verdict"]})
                 store.put("operation", operation_id, operation)
@@ -403,6 +428,9 @@ def install_advanced(app, store, projects, runs, adapter, *, lab_host=None, lab_
         snapshot = store.get("snapshot", body.snapshotId, db)
         runs.require_campaign_snapshot(snapshot, db)
         try:
+            if snapshot["providerId"] in runs.installed_providers:
+                return runs.campaign_mapping(snapshot).preview(body.matrix, budget=body.budget,
+                    concurrency=body.concurrency, stop_policy=body.stopPolicy)
             maximum_duration = max([snapshot["configuration"]["duration"], *body.matrix.get("duration", [])])
             return planner.preview(snapshot, body.matrix, budget=body.budget, concurrency=body.concurrency, duration_seconds=maximum_duration, stop_policy=body.stopPolicy)
         except (CampaignError, TypeError, ValueError) as exc:
@@ -413,7 +441,9 @@ def install_advanced(app, store, projects, runs, adapter, *, lab_host=None, lab_
 
     def prepare_child(campaign, child):
         base = campaign["baseSnapshot"]
-        docs = semantic_edits(base["documents"], [{"kind": "set_parameter", "parameterId": key, "value": value} for key, value in child["parameters"].items()])
+        if base["providerId"] in runs.installed_providers:
+            return runs.prepare_campaign_child(campaign, child)
+        docs = semantic_edits(base["documents"], [{"kind": "set_parameter", "parameterId": key, "value": value} for key, value in child["parameters"].items()], adapter=adapter)
         compiled = adapter.compile(docs)
         configuration = reference_configuration(docs, compiled)
         snapshot_id, preflight_id = uid("snap-"), uid("pf-")
@@ -455,6 +485,9 @@ def install_advanced(app, store, projects, runs, adapter, *, lab_host=None, lab_
                 elif any(c["state"] != "pending" for c in children):
                     operation["status"] = "delegated"
                 store.put("operation", operation["operationId"], operation)
+                if (state.record["baseSnapshot"]["providerId"] in runs.installed_providers
+                        and not runs.campaign_slot_available()):
+                    continue
                 child = state.claim_next()
                 if child is None:
                     continue
@@ -479,12 +512,12 @@ def install_advanced(app, store, projects, runs, adapter, *, lab_host=None, lab_
         base = row.get("baseSnapshot")
         try:
             if (not isinstance(base, dict) or base.get("snapshotId") != row["baseSnapshotId"]
-                    or digest(base) != row["baseSnapshotDigest"]):
+                    or campaign_identity(base) != row["baseSnapshotDigest"]):
                 raise Problem("SNAPSHOT_INTEGRITY", "The campaign base cannot be verified.")
             runs.verify_snapshot(base)
             provenance = {"status": "verified", **{key: base[key] for key in
                 ["snapshotId", "snapshotDigest", "projectId", "revision", "selection", "providerId"]}}
-        except (Problem, KeyError, TypeError):
+        except (Problem, CampaignError, KeyError, TypeError):
             provenance = {"status": "unavailable", "reason": "SNAPSHOT_INTEGRITY"}
         return {**{k: v for k, v in row.items() if k not in {"baseSnapshot", "principal"}},
                 "campaignVersion": "1.0", "baseInput": provenance}
