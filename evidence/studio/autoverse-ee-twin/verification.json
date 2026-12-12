@@ -100,5 +100,40 @@
   "No lifecycle unit test of TwinDemo.run with fakes (SR-012 partly repaired); covered by the live checks only."
  ],
  "taskStatusChanges": [],
- "milestonesClosed": 0
+ "milestonesClosed": 0,
+ "afterMergeOfBase": {
+  "mergeCommit": "f36e75c5 (feat/autoverse-reproduction-guide into feat/autoverse-ee-twin), test fix 51cb05eb",
+  "preview": "autoverse-ee-twin-fe9429553e26 (payload adds services/studio-api/native/, force-included by the merged packaging)",
+  "liveChecks": {
+   "evidence": "live-checks-merged.json",
+   "consecutive": 2,
+   "speedKmh": 50,
+   "results": [
+    {
+     "check": 1,
+     "gapM": 5.1,
+     "cleanup": "complete"
+    },
+    {
+     "check": 2,
+     "gapM": 4.9,
+     "cleanup": "complete"
+    }
+   ],
+   "notCounted": "live-attempt-merged-1-note.md (never-started containers enrolled; Docker normalizes HostConfig.OomKillDisable at first start; consumer TF-006)"
+  },
+  "backendSuite": {
+   "log": "backend-checks-merged.txt",
+   "passed": 1777,
+   "failed": 11,
+   "skipped": 16,
+   "sameOnBase": "9 failures identical on an export of origin/feat/autoverse-reproduction-guide; test_autoverse_platform_mode::test_public_service_start_cancellation_releases_actual_owned_children also fails on that base (2 of 2 runs)",
+   "fixed": "test_project_import[autoverse-ee-twin]: the merged test's per-provider table lacked the twin (51cb05eb); 47 tests of the file and the twin contract pass after the fix"
+  },
+  "contracts": {
+   "twinContractTests": 24,
+   "autoverseContractTests": "111 passed, 1 failed (the platform-mode test failing on the base)"
+  },
+  "checks": "spec package, platform compatibility (2 digests recomputed on the merged tree) and architecture valid/passed"
+ }
 }
