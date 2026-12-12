@@ -321,8 +321,16 @@ it; or wait for expiry. A plain `xverse-studio` does not use the credential file
 DX adds the `xverse_studio_dx` package, two console scripts, the developer panel and its tests in Studio, and the HDK sources
 and tests in the platform repository. The paired successor also adopts an owning-feature Autoverse child identity repair.
 024 hashes the entire installed Studio package, so the repair changes the formal implementation and installation digests.
-On upgrade, stop Studio, restart with the intended formal enrollment, and generate a fresh preflight. Existing run history
-retains its original identity. Plain Studio and DX use the same formal identity on the repaired baseline.
+The public release pins platform SDK revision `e1d5e77e00614b332c0e488be00c1c697233c968`. The [public SDK transition](../../specs/002-hardware-verification-workbench/publication-sdk-transition.md)
+records why that Git revision changes the formal implementation and installation identity. For a formal upgrade:
+
+1. Stop Studio and install from the public Studio checkout with `uv sync --frozen`.
+2. Start Studio with the approved `--renode-root`, `--rtl-reference-bundle` and `--rtl-trust-record` inputs. Use an eligible
+   formal data root for the new enrollment. A restarted root with prior formal claims remains fenced as described in section 3.
+3. Generate a new preflight for the intended formal project. Confirm that it is ready and identifies the new formal
+   installation before using it to start a run.
+
+Existing run history retains its original identity. Plain Studio and DX use the same formal identity on the public baseline.
 
 - Before the branches are merged: do not merge them, or delete the local branches `feature/virtual-silicon-dx` in the Studio
   and platform repositories (the accepted heads are also named in the acceptance request).
