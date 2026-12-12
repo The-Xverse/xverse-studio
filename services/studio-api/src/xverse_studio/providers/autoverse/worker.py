@@ -453,6 +453,9 @@ class Demo:
                 self.emit("observation.available", {"observerId": "autoverse-telemetry", "scope": "external_interface_receipts", **self.state["inputTelemetry"]})
                 self.last_evidence = time.monotonic()
 
+    def retain_outputs(self):
+        """Hook after owned processes and containers are stopped, before the lock is released."""
+
     def cleanup_resources(self, *, processes=None, containers=None, deadline=None):
         process_roles = list(self.processes) if processes is None else list(processes)
         container_roles = list(self.containers) if containers is None else list(containers)
@@ -539,6 +542,7 @@ class Demo:
     def cleanup(self):
         self.stop_requested = True
         outcomes = self.cleanup_resources()
+        self.retain_outputs()
         self.state["cleanupResources"] = outcomes
         self.state["cleanup"] = "complete" if all(row["status"] == "released" for row in outcomes) else "unknown"
         if self.lock:

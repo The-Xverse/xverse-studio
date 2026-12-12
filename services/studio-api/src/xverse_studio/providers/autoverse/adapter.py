@@ -82,7 +82,8 @@ class AutoverseProvider:
         self.installation = deepcopy(installation)
 
     def descriptor(self):
-        implementation = digest(b"".join(p.read_bytes() for p in sorted(Path(__file__).parent.glob("*.py"))))
+        # The E/E twin provider (twin_*.py) has its own identity; its edits do not change this one (SR-010).
+        implementation = digest(b"".join(p.read_bytes() for p in sorted(Path(__file__).parent.glob("*.py")) if not p.name.startswith("twin_")))
         from .input_loss import DESCRIPTOR
         from .assessments import DESCRIPTOR as ASSESSMENTS
         from .campaigns import CONTRACT as CAMPAIGNS

@@ -1452,3 +1452,25 @@ VM/GPU or Windows activity, main merge, task closure or milestone acceptance.
 Teammate section5/6 remains pending; original work hold and Windows freeze stay.
 Counts72/18/10 unchanged. Evidence:
 `evidence/studio/autoverse-native-dependencies-20261111/`.
+
+Autoverse E/E digital twin amendment (ADR-0033 amendment). The user's separately scoped goal adds
+a second installed provider, `autoverse.ee-twin`. It enrolls the stopped twin read-only and
+pins the files and containers, including an allowlisted host configuration. It starts and
+stops the router, CARLA, the VCU, seven ECU containers and the vehicle, observes the Vehicle
+Control HPC, and leaves driving to an external driver (input surface `external-driver`).
+
+A separate review recorded 14 findings (2 MAJOR) before repair. They were repaired or dispositioned,
+and the 11 new regression cases fail without their repair. On the repaired preview, two
+consecutive live checks stopped 5.20 m and 5.16 m before the obstacle, with complete cleanup.
+
+Checks: 24 twin and 93 Autoverse contract tests pass; the architecture check passes; the backend
+suite passes 1420 tests. Of its 5 failures, 4 also fail on base `de49bc8e`, and 1 is the shared
+onboarding assertion that the twin example inherits from the classic one.
+
+Integrated with `feat/autoverse-reproduction-guide` by a merge commit (no rebase). The twin worker
+now uses the base's provider identity attributes, phase resources and phase-deadline container
+inspection. A failed twin enrollment makes the provider unavailable, as for the classic provider,
+instead of stopping the launcher. The checks were repeated on the integrated tree.
+
+T020/T021/T023/T024 gain scoped Linux evidence only. No statuses change and no milestones close.
+Evidence: `evidence/studio/autoverse-ee-twin/`.

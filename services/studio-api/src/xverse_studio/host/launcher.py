@@ -31,6 +31,7 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--static-dir", type=Path)
     parser.add_argument("--autoverse-root", type=Path, help="Enroll the explicitly selected existing Linux Autoverse demo installation; no downloads or builds.")
+    parser.add_argument("--autoverse-ee-twin-root", type=Path, help="Enroll the AEB E/E digital twin of the explicitly selected Linux Autoverse installation (pre-created, stopped twin containers); no downloads or builds.")
     parser.add_argument("--autoverse-native-bridge", type=Path,
         help="Explicit verified native bridge build directory; requires --autoverse-root and enables the separate platform simulation provider.")
     maintenance = parser.add_mutually_exclusive_group()
@@ -154,6 +155,20 @@ def _owned_main(args, root, parser):
             except Exception as error:
                 code = str(error) if isinstance(error, InstallationError) else "AUTOVERSE_PLATFORM_ENROLLMENT_FAILED"
                 installed["autoverse.platform"] = UnavailableProvider("autoverse.platform", code)
+    if args.autoverse_ee_twin_root is not None:
+        from xverse_studio.providers.autoverse.twin_adapter import AutoverseTwinProvider
+        from xverse_studio.providers.autoverse.twin_installation import enroll as enroll_twin
+        from xverse_studio.providers.autoverse.installation import InstallationError
+        from xverse_studio.providers.descriptors import UnavailableProvider
+        from xverse_studio.blueprints.autoverse_twin import PROVIDER_ID as TWIN_PROVIDER_ID
+        installed = {} if installed is None else installed
+        try:
+            installed[TWIN_PROVIDER_ID] = AutoverseTwinProvider(enroll_twin(args.autoverse_ee_twin_root))
+        except Exception as error:
+            # As for the classic provider: a failed read-only enrollment leaves the provider unavailable
+            # with its prerequisite code; it does not stop the launcher.
+            code = str(error) if isinstance(error, InstallationError) else "AUTOVERSE_TWIN_ENROLLMENT_FAILED"
+            installed[TWIN_PROVIDER_ID] = UnavailableProvider(TWIN_PROVIDER_ID, code)
     app = create_app(
         root,
         allowed_hosts=[f"127.0.0.1:{args.port}", f"localhost:{args.port}"],

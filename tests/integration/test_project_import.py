@@ -84,6 +84,7 @@ def test_prepared_examples_preserve_bytes_scope_and_provider_admission(client, m
         "studio.reference": ("owned_reference", "fixture"),
         "autoverse.demo": ("external_demo", "prototype"),
         "autoverse.platform": ("platform_simulation", "prototype"),
+        "autoverse.ee-twin": ("external_demo", "prototype"),
     }
     assert (entry["scope"], entry["maturity"]) == declared[entry["providerId"]]
     assert entry["limitations"] and entry["expectedObservations"]

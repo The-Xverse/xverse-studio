@@ -301,4 +301,6 @@ def examples() -> list[dict]:
     result.insert(len(result) - 1, autoverse_example())
     result.insert(len(result) - 1, platform_example())
     result.insert(len(result) - 1, assessment_example())
+    from xverse_studio.blueprints.autoverse_twin import example as autoverse_twin_example
+    result.insert(len(result) - 1, autoverse_twin_example())
     return result
