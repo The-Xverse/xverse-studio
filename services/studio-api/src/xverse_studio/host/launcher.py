@@ -30,6 +30,7 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--static-dir", type=Path)
     parser.add_argument("--autoverse-root", type=Path, help="Enroll the explicitly selected existing Linux Autoverse demo installation; no downloads or builds.")
+    parser.add_argument("--autoverse-ee-twin-root", type=Path, help="Enroll the AEB E/E digital twin of the explicitly selected Linux Autoverse installation (pre-created, stopped twin containers); no downloads or builds.")
     maintenance = parser.add_mutually_exclusive_group()
     maintenance.add_argument(
         "--backup",
@@ -116,6 +117,15 @@ def _owned_main(args, root, parser):
             installed = {PROVIDER_ID: AutoverseProvider(enroll(args.autoverse_root))}
         except (InstallationError, OSError) as error:
             parser.error(str(error) if isinstance(error, InstallationError) else "AUTOVERSE_ENROLLMENT_FAILED")
+    if args.autoverse_ee_twin_root is not None:
+        from xverse_studio.providers.autoverse.twin_adapter import AutoverseTwinProvider
+        from xverse_studio.providers.autoverse.twin_installation import enroll as enroll_twin
+        from xverse_studio.providers.autoverse.installation import InstallationError
+        from xverse_studio.blueprints.autoverse_twin import PROVIDER_ID as TWIN_PROVIDER_ID
+        try:
+            installed = {**(installed or {}), TWIN_PROVIDER_ID: AutoverseTwinProvider(enroll_twin(args.autoverse_ee_twin_root))}
+        except (InstallationError, OSError) as error:
+            parser.error(str(error) if isinstance(error, InstallationError) else "AUTOVERSE_TWIN_ENROLLMENT_FAILED")
     app = create_app(
         root,
         allowed_hosts=[f"127.0.0.1:{args.port}", f"localhost:{args.port}"],

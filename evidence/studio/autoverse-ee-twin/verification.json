@@ -1,0 +1,104 @@
+{
+ "date": "2026-12-12",
+ "scope": "native Linux prototype: installed provider autoverse.ee-twin enrolls, starts, observes and stops the Autoverse AEB E/E digital twin; external driver",
+ "preview": {
+  "name": "autoverse-ee-twin-42c75107b246",
+  "payloadFiles": 106,
+  "payloadsEqualSource": true,
+  "predecessor": "autoverse-ee-twin-975dd91b1689 (pre-review, kept unchanged)"
+ },
+ "liveChecks": {
+  "evidence": "live-checks.json",
+  "consecutive": 2,
+  "speedKmh": 50,
+  "results": [
+   {
+    "check": 1,
+    "outcome": "stopped-before-obstacle",
+    "gapM": 5.2,
+    "cleanup": "complete"
+   },
+   {
+    "check": 2,
+    "outcome": "stopped-before-obstacle",
+    "gapM": 5.16,
+    "cleanup": "complete"
+   }
+  ],
+  "enrollment": {
+   "hostFilesPinned": 69,
+   "containerFilesPinned": 5,
+   "pinsMatchFinalTwinArtefacts": true
+  },
+  "observedRepairs": {
+   "journalSource": "autoverse.ee-twin (57/57 events per run)",
+   "containerOutput": "this run only (since recorded start)",
+   "vcObservations": "16 per run, each with its own line time",
+   "keyMaterialInRetainedOutput": 0,
+   "adasHpcStopExit": 0
+  }
+ },
+ "attempts": [
+  {
+   "attempt": "final-182428",
+   "outcome": "not counted",
+   "reason": "checker read the wrong outcome field (consumer TF-004); vehicle stopped 4.92 m"
+  },
+  {
+   "attempt": "final-182607",
+   "outcome": "not run",
+   "reason": "one-use sign-in token already consumed"
+  },
+  {
+   "attempt": "final-182640",
+   "outcome": "superseded",
+   "reason": "2/2 stopped (4.90, 4.93 m), cleanup complete, but before the review repairs"
+  },
+  {
+   "attempt": "final-191825-repaired",
+   "outcome": "not counted",
+   "reason": "2/2 stopped (4.92, 5.04 m); check 1 cleanup unknown: someipd ignored SIGTERM (consumer TF-005, repaired in S-CORE entrypoint)"
+  },
+  {
+   "attempt": "final-192523-repaired",
+   "outcome": "passed"
+  }
+ ],
+ "review": {
+  "record": "review.md",
+  "findings": 14,
+  "major": 2,
+  "repairs": "review-repairs.md",
+  "regressionWithoutRepair": "review-regression-without-repair.txt (11 new cases fail without repair)"
+ },
+ "contracts": {
+  "twinContractTests": 24,
+  "autoverseProviderTests": 93,
+  "architecture": "passed"
+ },
+ "backendSuite": {
+  "log": "backend-checks-final.txt",
+  "passed": 1420,
+  "failed": 5,
+  "failedPreexistingOnBase": [
+   "test_communication_projections::test_resolution_uses_its_own_flow_list_and_evidence_refs_stay_unchanged",
+   "test_deployment_variants::test_http_profile_locks_and_catalog_are_revisioned_and_inert",
+   "test_project_import::test_prepared_examples_onboard_ready_with_exact_bytes[autoverse-classic]",
+   "test_project_inspection::test_explicit_dependency_import_verifies_declared_locks_and_sidecars"
+  ],
+  "baseComparison": "base-de49bc8e-preexisting-failures.txt (identical assertions on an export of de49bc8e)",
+  "failedInherited": {
+   "test": "test_project_import::test_prepared_examples_onboard_ready_with_exact_bytes[autoverse-ee-twin]",
+   "reason": "the shared test asserts scope owned_reference and maturity fixture for every prepared example; external_demo examples (classic and twin) fail it; shared test left unchanged; recommended repair: restrict it to owned_reference examples"
+  },
+  "timingDependent": "test_native_command_terminal_boundaries[after_final_poll-stop] failed once in backend-checks-2.txt and passed in every later run",
+  "planningAndCompatibility": "valid (platform-compatibility digests updated for the native-runtime schema and the reference provider's examples.py)"
+ },
+ "limitations": [
+  "Linux only; no Windows, physical vehicle, native X-COM admission or independent acceptance.",
+  "Engineering demonstration; not verification evidence; protocols functional without timing guarantee.",
+  "No lifecycle unit test of TwinDemo.run with fakes (SR-012 partly repaired); covered by the live checks only."
+ ],
+ "taskStatusChanges": [],
+ "milestonesClosed": 0
+}

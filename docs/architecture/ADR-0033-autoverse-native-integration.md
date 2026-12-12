@@ -142,3 +142,46 @@ restores the original subscription method after those five sensors, so later cam
 changes acquire no extra ticks. Companion files and control algorithms stay intact.
 The original startup failures and unsuccessful experiments remain retained. This is
 scoped Linux evidence and does not establish upstream cause or broad acceptance.
+
+
+AEB E/E digital twin provider (2026-12-12): the user's separately scoped goal adds
+an engineering digital twin of a zonal AEB E/E architecture to the Autoverse demo
+(Zephyr native_sim zonal ECUs, a Vehicle Control HPC and the S-CORE ADAS/AD HPC on
+CAN FD and Ethernet, with the vehicle protocols realized by the X-COM vehicle-protocol
+capability of the platform repository). It is a second installed provider,
+`autoverse.ee-twin`, beside the unchanged `autoverse.demo`, with its own blueprint
+(`autoverse-ee-twin`), contract and worker; shared editor and runtime code gain no
+industry dispatch.
+
+- Enrollment (`--autoverse-ee-twin-root`) is read-only and pins the twin's seven
+  pre-created, stopped ECU containers by identity and configuration digest. They must
+  carry the twin label, must not be restarting, and their host configuration must stay
+  within what the twin's installer creates: not privileged, no network, only the
+  `NET_ADMIN` capability, the hub's PID namespace, `/dev/net/tun`, read-only binds of
+  the twin and S-CORE trees, a writable bind of the plant socket directory only, and
+  `seccomp=unconfined` only for the ADAS/AD HPC (S-CORE middleware). The label alone is
+  not trusted. Enrollment also pins the files the twin's entrypoints execute or read
+  (twin binaries, generated tables, housing and model scripts, the S-CORE host files),
+  the S-CORE binaries inside the ADAS/AD HPC container and the native component files.
+  It does not pin every file of the mounted trees or of the build-cache volume. The
+  twin's own installer creates the containers; Studio only starts and stops them.
+- The worker reuses the classic ownership, cleanup and finish logic and journals under
+  its own source identity (`autoverse.ee-twin`). It adds the Zenoh plant socket: an
+  owned socket inode that refuses connections is removed and reported; anything else
+  blocks the run. It starts the containers in dependency order and waits for service
+  discovery by parsing the owned Vehicle Control HPC's status line, read only since that
+  container's recorded start (data only; no command is taken from container output).
+  Each new status line is journaled as an observation with the line's own timestamp.
+  After every component and container is stopped, each container's output since its
+  recorded start is retained with the run, with key material hidden.
+- Input surface `external-driver`: Studio publishes no driver input; the driver bridge
+  observes only. An external driver (for example the scripted AEB driver) drives
+  through the run's Zenoh router. The classic and twin providers take the same
+  installation lock, because they share CARLA, the router ports and the VCU.
+- In the twin's XDL the ECUs are devices and the S-CORE application and the driver
+  are software components: the twin has real feedback loops (Vehicle Control HPC and
+  ADAS/AD HPC, Vehicle Control HPC and chassis zone) that the compiler correctly
+  rejects as component dependency cycles.
+
+Engineering demonstration only: no verification evidence, timing guarantee or
+acceptance is claimed; task states and milestones do not change.

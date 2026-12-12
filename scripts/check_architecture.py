@@ -24,7 +24,7 @@ FEATURES = {"profiles", "connections", "deployments", "projects", "runs", "api",
 SEMANTIC_HELPERS = {"assertions", "experiments"}
 API_IMPORTERS = {"api", "host"}
 # Modules whose job is declarative domain data (owned blueprints and their presentation).
-DATA_MODULES = {"xdl/examples.py", "blueprints/autoverse.py"}
+DATA_MODULES = {"xdl/examples.py", "blueprints/autoverse.py", "blueprints/autoverse_twin.py"}
 WEB_FORBIDDEN = (
     (re.compile(r"dangerouslySetInnerHTML|\b(?:inner|outer)HTML\b|insertAdjacentHTML|document\.write|\bsrcdoc\b"),
      "executable HTML hook"),

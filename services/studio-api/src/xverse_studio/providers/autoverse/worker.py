@@ -22,6 +22,9 @@ class Cancelled(Exception):
 
 
 class Demo:
+    # Journal source identity; a subclass for another installed provider overrides it (SR-003).
+    SOURCE = {"providerId": "autoverse.demo", "version": "0.1.0"}
+
     def __init__(self, root):
         self.root = root
         self.request = json.loads((root / "request.json").read_text())
@@ -53,7 +56,7 @@ class Demo:
         body = {"schemaVersion": "1.0", "eventId": f'{self.request["runId"]}:{self.count}',
                 "runId": self.request["runId"], "snapshotId": self.snapshot["snapshotId"], "sequence": str(self.count),
                 "type": kind, "recordedAt": time.time(), "sourceTime": None,
-                "source": {"providerId": "autoverse.demo", "version": "0.1.0"}, "elementRefs": [],
+                "source": dict(self.SOURCE), "elementRefs": [],
                 "evidenceClass": "observed", "payload": payload, "evidenceRefs": [self.request["runId"] + ":provider-journal"], "previousDigest": self.previous}
         self.previous = hashlib.sha256(canonical(body).encode()).hexdigest()
         line = (canonical({**body, "digest": self.previous}) + "\n").encode()
@@ -316,6 +319,9 @@ class Demo:
                 self.emit("observation.available", {"observerId": "autoverse-telemetry", "scope": "external_interface_receipts", **self.state["inputTelemetry"]})
                 self.last_evidence = time.monotonic()
 
+    def retain_outputs(self):
+        """Hook after owned processes and containers are stopped, before the lock is released."""
+
     def cleanup(self):
         self.stop_requested = True
         outcomes = []
@@ -380,6 +386,7 @@ class Demo:
                 self.state["runtimeStatus"]["scratch"] = "retained_verified_middleware_working_files"
             except (ValueError, OSError):
                 outcomes.append({"resourceId": "middleware-scratch", "kind": "working-state", "status": "unknown"})
+        self.retain_outputs()
         self.state["cleanupResources"] = outcomes
         self.state["cleanup"] = "complete" if all(row["status"] == "released" for row in outcomes) else "unknown"
         if self.lock:

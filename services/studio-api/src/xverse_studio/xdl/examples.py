@@ -298,5 +298,7 @@ def examples() -> list[dict]:
                        # Owned presentation-only domain terminology (T062); it never changes semantics.
                        + ([{"namespace": domain_profile, "version": "1.0.0"}] if domain_profile else [])})
     from xverse_studio.blueprints.autoverse import example as autoverse_example
+    from xverse_studio.blueprints.autoverse_twin import example as autoverse_twin_example
     result.insert(len(result) - 1, autoverse_example())
+    result.insert(len(result) - 1, autoverse_twin_example())
     return result

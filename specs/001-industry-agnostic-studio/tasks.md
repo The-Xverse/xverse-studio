@@ -726,3 +726,20 @@ in the owned vehicle process; the original method is restored for later camera c
 check pass on the final source. Unsuccessful asynchronous and bounded-thread experiments
 were reverted and retained privately. T020/T021/T023/T024 gain scoped Linux evidence
 only; no statuses or milestones close. Evidence: evidence/studio/autoverse-sensor-startup/.
+
+Autoverse E/E digital twin amendment (ADR-0033 amendment). The user's separately scoped goal adds
+a second installed provider, `autoverse.ee-twin`. It enrolls the stopped twin read-only and
+pins the files and containers, including an allowlisted host configuration. It starts and
+stops the router, CARLA, the VCU, seven ECU containers and the vehicle, observes the Vehicle
+Control HPC, and leaves driving to an external driver (input surface `external-driver`).
+
+A separate review recorded 14 findings (2 MAJOR) before repair. They were repaired or dispositioned,
+and the 11 new regression cases fail without their repair. On the repaired preview, two
+consecutive live checks stopped 5.20 m and 5.16 m before the obstacle, with complete cleanup.
+
+Checks: 24 twin and 93 Autoverse contract tests pass; the architecture check passes; the backend
+suite passes 1420 tests. Of its 5 failures, 4 also fail on base `de49bc8e`, and 1 is the shared
+onboarding assertion that the twin example inherits from the classic one.
+
+T020/T021/T023/T024 gain scoped Linux evidence only. No statuses change and no milestones close.
+Evidence: `evidence/studio/autoverse-ee-twin/`.

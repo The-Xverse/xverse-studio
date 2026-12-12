@@ -258,6 +258,12 @@ export function RunControls({
           {run.inputSurface.companionUrl === "https://localhost:8443" && <a href="https://localhost:8443" target="_blank" rel="noreferrer">Android digital cluster</a>}
         </div>
       )}
+      {run.inputSurface?.kind === "external-driver" && (
+        <div className="native-window-controls" role="status">
+          <h3>External driver</h3>
+          <p>{String(run.inputSurface.instructions || "Studio publishes no driver input; drive with an external driver.")}</p>
+        </div>
+      )}
       {capabilities.includes("pause") && (
         <p className="hint">
           Simulation pause preserves the current model step; it does not pause

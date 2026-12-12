@@ -1,0 +1,34 @@
+{
+  "contractVersion": "1.0",
+  "contractId": "urn:xverse:studio:autoverse:ee-twin:1.0",
+  "providerId": "autoverse.ee-twin",
+  "mode": "zonal-aeb-ee-twin",
+  "inputSurface": "external-driver",
+  "components": [
+    "carla",
+    "vcu",
+    "front-zone",
+    "chassis-zone",
+    "vc-hpc",
+    "adas-hpc",
+    "radar",
+    "brake-esc",
+    "backbone",
+    "driver"
+  ],
+  "supportServices": [
+    "zenoh-router-with-plant-socket"
+  ],
+  "runtimeOwnership": "native-adapter-processes-and-registered-container-identities",
+  "feedback": "externally-managed-asynchronous-communication",
+  "physicalEffects": false,
+  "defaultDurationSeconds": 600,
+  "maxDurationSeconds": 1800,
+  "driverLeaseSeconds": null,
+  "simulationClockMapping": "unavailable",
+  "sourceTimePolicy": "preserve-unknown-source-time-and-separate-host-receipt",
+  "liveAcceptance": "requires-actual-complete-stack-and-vehicle-control-evidence",
+  "telemetryMode": "observe-only-no-driver-publication",
+  "plantBoundary": "carla-physics-only-through-radar-and-brake-esc-models",
+  "ecuNetworking": "one-container-network-namespace-per-ecu-with-x-com-vehicle-protocols"
+}

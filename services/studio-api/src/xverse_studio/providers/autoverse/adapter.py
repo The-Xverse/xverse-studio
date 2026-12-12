@@ -52,7 +52,8 @@ class AutoverseProvider:
         self.installation = deepcopy(installation)
 
     def descriptor(self):
-        implementation = digest(b"".join(p.read_bytes() for p in sorted(Path(__file__).parent.glob("*.py"))))
+        # The E/E twin provider (twin_*.py) has its own identity; its edits do not change this one (SR-010).
+        implementation = digest(b"".join(p.read_bytes() for p in sorted(Path(__file__).parent.glob("*.py")) if not p.name.startswith("twin_")))
         return {"providerId": PROVIDER_ID, "providerVersion": "0.1.0", "contractVersion": "1.0",
                 "name": "Autoverse complete demo", "maturity": "prototype", "available": True,
                 "hostCompatible": platform.system() == "Linux", "supportedHostOS": ["Linux"], "architectures": ["x86_64"],

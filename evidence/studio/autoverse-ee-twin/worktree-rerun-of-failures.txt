@@ -1,0 +1,274 @@
+FF...FF.F..........                                                      [100%]
+=================================== FAILURES ===================================
+___ test_resolution_uses_its_own_flow_list_and_evidence_refs_stay_unchanged ____
+
+    def test_resolution_uses_its_own_flow_list_and_evidence_refs_stay_unchanged():
+        from xverse_studio.xdl import XDLAdapter, reference_configuration
+    
+        for entry in examples():
+            documents = {"xdl/" + name: content for name, content in entry["documents"].items()}
+>           config = reference_configuration(documents, XDLAdapter().compile(documents))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_communication_projections.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+documents = {'xdl/android.xdl.yaml': 'apiVersion: xverse.io/xdl/v1alpha1\nkind: Component\nmetadata:\n  namespace: org.xverse.stud...lpha1\n  documentationRef: https://xverse.io/profiles/experiment-lite/v0.1/README.md\n  conflictPolicy: reject\n', ...}
+compiled = {'compiler': {'apiVersions': ['xverse.io/xdl/v1alpha1'], 'compilerPlanVersion': '1', 'package': 'xverse-xdl', 'revisio..., 'rank': 5}, ...], ...}, 'planDigest': 'sha256:4af81c35199e05c7ea04dbe36a460d0b385a119ac583b9e8d9dd8b07316ce485', ...}
+
+    def reference_configuration(documents: dict[str, str], compiled: dict | None = None) -> dict:
+        """Admit exactly the owned reference model; unsupported executable edits reject before launch."""
+        adapter = XDLAdapter()
+        actual_compile = adapter.compile(documents)
+        if not actual_compile["valid"]:
+            raise XDLRejected("The authoritative compiler rejected the requested inputs.", "MODEL_INVALID")
+        if compiled is not None and (compiled.get("planDigest") != actual_compile["planDigest"] or compiled.get("semanticDigest") != actual_compile["semanticDigest"]):
+            raise XDLRejected("Requested and effective compiled identities disagree.", "PREFLIGHT_STALE")
+        plan = actual_compile["plan"]
+        if not plan_matches_digest(plan):
+            raise XDLRejected("The compiled plan's digest cannot be verified.", "PLAN_INTEGRITY")
+        yaml = YAML(typ="safe")
+        authored = [yaml.load(source) for source in documents.values()]
+        systems = [r for r in authored if r.get("kind") == "System"]
+        if len(systems) != 1:
+            raise XDLRejected("The reference provider needs exactly one System.")
+        namespace = systems[0]["metadata"]["namespace"]
+        # The feedback template (ADR-0016) is admitted only as a whole: its declared loop and converter
+        # are what the worker executes.
+        feedback = any(isinstance(f, dict) and f.get("id") == "feedback-flow" for f in systems[0].get("spec", {}).get("flows", []) or [])
+        live_profiles = [r for r in authored if r.get("kind") == "Profile" and r.get("spec", {}).get("extensionNamespace") == LIVE_NAMESPACE]
+        live_scenarios = [r for r in authored if LIVE_NAMESPACE in r.get("extensions", {})]
+        live_controls = bool(live_scenarios)
+        expected_profile = {"extensionNamespace": LIVE_NAMESPACE, "compatibleApiVersions": [API_VERSION],
+                            "schemaRef": LIVE_SCHEMA_ID, "documentationRef": "urn:xverse:studio:reference-controls:1.0", "conflictPolicy": "reject"}
+        if live_profiles and (len(live_profiles) != 1 or live_profiles[0].get("metadata", {}).get("version") != "1.0.0"
+                              or live_profiles[0].get("spec") != expected_profile):
+            raise XDLRejected("The owned live input profile identity is incompatible.", "PROFILE_UNRESOLVED")
+        if live_controls:
+            if (len(live_profiles) != 1 or len(live_scenarios) != 1 or live_scenarios[0].get("kind") != "Scenario"
+                or live_scenarios[0]["extensions"][LIVE_NAMESPACE] != {"version": "1.0", "inputs": [LIVE_INPUT]}):
+                raise XDLRejected("The owned live input needs its exact versioned profile and declaration.", "PROFILE_UNRESOLVED")
+            initial = next((p for p in live_scenarios[0].get("extensions", {}).get(PROFILE_NAMESPACE, {}).get("parameters", []) if p.get("id") == "target"), None)
+            if initial is None or initial.get("mutability") == "constant":
+                raise XDLRejected("A constant or missing parameter cannot initialize a mutable model input.", "PARAMETER_IMMUTABLE")
+        else:
+            # An installed schema alone declares no executable input. Keep its bytes
+            # in authoritative identities; omit only the admitted inert declaration
+            # from this provider's executable-template comparison.
+            authored = [r for r in authored if r not in live_profiles]
+        expected = reference_resources(namespace, feedback, live_controls)
+        converter = None
+        if feedback:
+            flows = {f.get("id"): f for f in systems[0]["spec"].get("flows", []) if isinstance(f, dict)}
+            converter = deepcopy(((flows.get("state-flow") or {}).get("extensions") or {}).get(CONNECTIONS_NAMESPACE, {}).get("converter"))
+            if not isinstance(converter, dict):
+                raise XDLRejected("The feedback reference observes its state only through its declared linear converter.", "CONVERSION_INVALID")
+            for field in ("scale", "offset"):
+                value = converter.get(field)
+                if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or (field == "scale" and value == 0):
+                    raise XDLRejected("The linear converter needs a finite non-zero scale and a finite offset.", "CONVERSION_INVALID")
+                if abs(value) > CONVERTER_BOUND:
+                    raise XDLRejected(f"Converter coefficients are bounded by ±{CONVERTER_BOUND:g} so converted samples stay finite.", "LIMIT_EXCEEDED")
+            for resource in authored:
+                if resource.get("kind") == "Profile" and resource.get("spec", {}).get("extensionNamespace") == CONNECTIONS_NAMESPACE \
+                        and resource.get("metadata", {}).get("version") != "1.0.0":
+                    raise XDLRejected("The connections profile identity is incompatible.", "PROFILE_UNRESOLVED")
+        system_ref = f"xdl://{namespace}/system/reference-loop"
+        deployments = [r for r in authored if r.get("kind") == "Deployment"]
+        scenarios = [r for r in authored if r.get("kind") == "Scenario"]
+        if len(deployments) != 1 or len(scenarios) != 1:
+            raise XDLRejected("Select exactly one authored Deployment and Scenario for the reference provider.")
+        scenario_ref = f"xdl://{scenarios[0]['metadata']['namespace']}/scenario/{scenarios[0]['metadata']['name']}"
+        # Variant identity is independent of model behaviour. Only adjust expected
+        # typed identity references for admission comparison; authored sources and
+        # actual platform semantic/plan digests above remain completely unchanged.
+        identity_names = {"Deployment": deployments[0]["metadata"], "Scenario": scenarios[0]["metadata"]}
+        def expected_variant_identities(value):
+            if isinstance(value, dict):
+                if value.get("apiVersion") == API_VERSION and value.get("kind") in identity_names and "name" in value and "namespace" in value:
+                    chosen = identity_names[value["kind"]]
+                    value["name"], value["namespace"] = chosen["name"], chosen["namespace"]
+                for child in value.values():
+                    expected_variant_identities(child)
+            elif isinstance(value, list):
+                for child in value:
+                    expected_variant_identities(child)
+        for resource in expected.values():
+            expected_variant_identities(resource)
+        def assessment_profile(resource: dict) -> bool:
+            if resource.get("kind") != "Profile" or resource.get("spec", {}).get("extensionNamespace") != EVALUATION_NAMESPACE:
+                return False
+            expected_spec = {"extensionNamespace": EVALUATION_NAMESPACE, "compatibleApiVersions": [API_VERSION],
+                             "schemaRef": EVALUATION_SCHEMA_ID, "documentationRef": "urn:xverse:studio:experiments:1.0", "conflictPolicy": "reject"}
+            if resource["metadata"]["version"] != "1.0.0" or resource["spec"] != expected_spec:
+                raise XDLRejected("The assessment profile identity is incompatible.", "PROFILE_UNRESOLVED")
+            return True
+    
+        def presentation_profile(resource: dict) -> bool:
+            # Owned presentation-only domain profiles (T062) are inert terminology, pinned to their identity.
+            from .examples import DOMAIN_PROFILES, DOMAIN_SCHEMA_ID
+    
+            domains = {item["namespace"]: item for item in DOMAIN_PROFILES}
+            namespace = resource.get("spec", {}).get("extensionNamespace") if resource.get("kind") == "Profile" else None
+            if namespace not in domains:
+                return False
+            expected_spec = {"extensionNamespace": namespace, "compatibleApiVersions": [API_VERSION], "schemaRef": DOMAIN_SCHEMA_ID,
+                             "documentationRef": domains[namespace]["presentation"]["documentation"], "conflictPolicy": "reject"}
+            if resource.get("metadata", {}).get("version") != "1.0.0" or resource.get("spec") != expected_spec:
+                raise XDLRejected("The domain presentation profile identity is incompatible.", "PROFILE_UNRESOLVED")
+            return True
+    
+        def inert_native_profile(resource):
+            if resource.get("kind") != "Profile" or resource.get("spec", {}).get("extensionNamespace") != NATIVE_RUNTIME_NAMESPACE:
+                return False
+            expected_spec = {"extensionNamespace": NATIVE_RUNTIME_NAMESPACE, "compatibleApiVersions": [API_VERSION],
+                             "schemaRef": NATIVE_RUNTIME_SCHEMA_ID, "documentationRef": "urn:xverse:studio:native-runtime:1.0", "conflictPolicy": "reject"}
+            if resource.get("metadata", {}).get("version") != "1.0.0" or resource.get("spec") != expected_spec or resource.get("extensions"):
+                raise XDLRejected("The native runtime Profile identity is incompatible.", "PROFILE_UNRESOLVED")
+            return True
+        authored = [r for r in authored if not presentation_profile(r) and not inert_native_profile(r)]
+        assessment_profiles = [r for r in authored if assessment_profile(r)]
+        for resource in authored:
+            payload = resource.get("extensions", {}).get(EVALUATION_NAMESPACE)
+            if payload is None:
+                continue
+            if resource.get("kind") != "Scenario" or len(assessment_profiles) != 1:
+                raise XDLRejected("Assessment definitions require one admitted Scenario profile.", "PROFILE_UNRESOLVED")
+            identifiers = set()
+            for definition in payload["definitions"]:
+                if definition["systemRef"] != system_ref or definition["scenarioRef"] != scenario_ref or definition["evaluationId"] in identifiers:
+                    raise XDLRejected("Assessment definition references do not identify this snapshot.", "PROFILE_UNRESOLVED")
+                identifiers.add(definition["evaluationId"])
+                def check_signals(node):
+                    if isinstance(node, dict):
+                        if node.get("kind") == "signal" and node.get("observerRef") != "state-observer":
+                            raise XDLRejected("Assessment observer is not declared by this reference model.", "PROFILE_UNRESOLVED")
+                        for child in node.values():
+                            check_signals(child)
+                    elif isinstance(node, list):
+                        for child in node:
+                            check_signals(child)
+                check_signals(definition["expression"])
+        # Compare semantic source bodies, independent of document names, comments, display metadata and ordering.
+        def body(resource: dict) -> dict:
+            resource = deepcopy(resource)
+            resource.pop("metadata", None)
+            if resource.get("kind") == "System" and feedback:
+                # Converter scale/offset are run inputs; every other part of the template must match.
+                for flow in resource.get("spec", {}).get("flows", []) or []:
+                    payload = (flow.get("extensions") or {}).get(CONNECTIONS_NAMESPACE, {}) if isinstance(flow, dict) else {}
+                    if isinstance(payload.get("converter"), dict):
+                        payload["converter"].update(scale=CONVERTER_TEMPLATE["scale"], offset=CONVERTER_TEMPLATE["offset"])
+            if resource.get("kind") == "Scenario":
+                # Assessment definitions are admitted inert consumers, preserved in full platform identities.
+                resource.get("extensions", {}).pop(EVALUATION_NAMESPACE, None)
+                payload = resource["extensions"][PROFILE_NAMESPACE]
+                payload["seed"]["value"] = 7
+                for p in payload["parameters"]:
+                    p["value"] = next((s["default"] for s in PARAMETERS if s["id"] == p.get("id")), None)
+                payload["parameters"].sort(key=lambda p: p["id"])
+            return resource
+        expected_bodies = sorted((body(v) for v in expected.values() if not assessment_profile(v)), key=lambda v: json.dumps(v, sort_keys=True))
+        try:
+            actual_bodies = sorted((body(v) for v in authored if not assessment_profile(v)), key=lambda v: json.dumps(v, sort_keys=True))
+        except (KeyError, TypeError, AttributeError):
+            raise XDLRejected("The selected source set is not the admitted reference blueprint.") from None
+        if actual_bodies != expected_bodies:
+>           raise XDLRejected("The owned reference provider cannot execute this topology, deployment, schedule or extension. Select its admitted template or another compatible provider.")
+E           xverse_studio.xdl.XDLRejected: The owned reference provider cannot execute this topology, deployment, schedule or extension. Select its admitted template or another compatible provider.
+
+services/studio-api/src/xverse_studio/xdl/__init__.py:420: XDLRejected
+_________ test_http_profile_locks_and_catalog_are_revisioned_and_inert _________
+
+client = <starlette.testclient.TestClient object at 0x7eccbae28ec0>
+
+    def test_http_profile_locks_and_catalog_are_revisioned_and_inert(client):
+        project = client.post("/api/v1/projects", json={"name": "HTTP profile locks"}).json()
+        profiles = client.get("/api/v1/profiles").json()["items"]
+        locks = [{key: profile[key] for key in ("profileId", "version", "schemaDigest", "presentationDigest")} for profile in profiles]
+        missing = client.post(f"/api/v1/projects/{project['projectId']}/profile-bindings", json={"baseRevision": 1, "profiles": locks})
+        assert missing.status_code == 428
+        response = client.post(f"/api/v1/projects/{project['projectId']}/profile-bindings", headers={"If-Match": "1"}, json={"baseRevision": 1, "profiles": locks})
+        assert response.status_code == 200, response.text
+        assert response.headers["ETag"] == '"2"'
+>       assert len(response.json()["manifest"]["profiles"]) == len(profiles) == 6
+E       AssertionError: assert 7 == 6
+E        +  where 7 = len([{'compatibleApiVersions': ['xverse.io/xdl/v1alpha1'], 'conflictPolicy': 'reject', 'documentationRef': 'https://xverse...y': 'reject', 'documentationRef': 'urn:xverse:studio:domain:process-control:1.0', 'executionAllowed': False, ...}, ...])
+
+tests/integration/test_deployment_variants.py:116: AssertionError
+___ test_prepared_examples_onboard_ready_with_exact_bytes[autoverse-classic] ___
+
+client = <starlette.testclient.TestClient object at 0x7eccb88b49d0>
+example = 'autoverse-classic'
+
+    @pytest.mark.parametrize("example", [e["id"] for e in examples()])
+    def test_prepared_examples_onboard_ready_with_exact_bytes(client, example):
+        entry = next(e for e in examples() if e["id"] == example)
+        project = client.post("/api/v1/projects", json={"name": entry["name"], "blueprintRef": example})
+        assert project.status_code == 201, project.text
+        project = project.json()
+        contents = {d["path"].rsplit("/", 1)[-1]: d["content"] for d in project["documents"].values()}
+        assert contents == entry["documents"]
+        # The guided entry states what it demonstrates and what stays unavailable.
+>       assert entry["scope"] == "owned_reference" and entry["maturity"] == "fixture"
+E       AssertionError: assert ('external_demo' == 'owned_reference'
+E         
+E         - owned_reference
+E         + external_demo)
+
+tests/integration/test_project_import.py:83: AssertionError
+___ test_prepared_examples_onboard_ready_with_exact_bytes[autoverse-ee-twin] ___
+
+client = <starlette.testclient.TestClient object at 0x7eccb872ad50>
+example = 'autoverse-ee-twin'
+
+    @pytest.mark.parametrize("example", [e["id"] for e in examples()])
+    def test_prepared_examples_onboard_ready_with_exact_bytes(client, example):
+        entry = next(e for e in examples() if e["id"] == example)
+        project = client.post("/api/v1/projects", json={"name": entry["name"], "blueprintRef": example})
+        assert project.status_code == 201, project.text
+        project = project.json()
+        contents = {d["path"].rsplit("/", 1)[-1]: d["content"] for d in project["documents"].values()}
+        assert contents == entry["documents"]
+        # The guided entry states what it demonstrates and what stays unavailable.
+>       assert entry["scope"] == "owned_reference" and entry["maturity"] == "fixture"
+E       AssertionError: assert ('external_demo' == 'owned_reference'
+E         
+E         - owned_reference
+E         + external_demo)
+
+tests/integration/test_project_import.py:83: AssertionError
+_____ test_explicit_dependency_import_verifies_declared_locks_and_sidecars _____
+
+client = <starlette.testclient.TestClient object at 0x7eccb8732580>
+
+    def test_explicit_dependency_import_verifies_declared_locks_and_sidecars(client):
+        archive = _bound_export(client)
+        project = _import(client, _rezip(archive, lambda files: None)).json()
+        report = client.get(f"/api/v1/projects/{project['projectId']}/inspection").json()
+        locks = report["dependencies"]["profileLocks"]
+>       assert {lock["namespace"]: lock["status"] for lock in locks} == {
+            "io.xverse.experiment": "admitted", "io.xverse.studio.experiments": "admitted", "io.xverse.studio.connections": "admitted",
+            "io.xverse.studio.reference-controls": "admitted",
+            "io.xverse.studio.domain.process-control": "admitted", "io.xverse.studio.domain.automotive": "admitted"}
+E       AssertionError: assert {'io.xverse.e...dmitted', ...} == {'io.xverse.e...dmitted', ...}
+E         
+E         Omitting 6 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'io.xverse.studio.native-runtime': 'admitted'}
+E         Use -v to get more diff
+
+tests/integration/test_project_inspection.py:117: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <worktree>/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_communication_projections.py::test_resolution_uses_its_own_flow_list_and_evidence_refs_stay_unchanged
+FAILED tests/integration/test_deployment_variants.py::test_http_profile_locks_and_catalog_are_revisioned_and_inert
+FAILED tests/integration/test_project_import.py::test_prepared_examples_onboard_ready_with_exact_bytes[autoverse-classic]
+FAILED tests/integration/test_project_import.py::test_prepared_examples_onboard_ready_with_exact_bytes[autoverse-ee-twin]
+FAILED tests/integration/test_project_inspection.py::test_explicit_dependency_import_verifies_declared_locks_and_sidecars
+5 failed, 14 passed, 1 warning in 77.68s (0:01:17)
