@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 180
     env:
-      PLATFORM_RELEASE_REVISION: 4dc9430e148da7779892f23cdae9640bbe88549e
+      PLATFORM_RELEASE_REVISION: 229988d625c699c92bb3cf41bfcb6146c3c9015a
       PYTHONDONTWRITEBYTECODE: '1'
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
     steps:
@@ -71,7 +71,7 @@ jobs:
           set +a
           tool_path=$(paste -sd: "$RUNNER_TEMP/xvdx-tools/tool-paths")
           PATH="$RUNNER_TEMP/xvdx-qualification/bin:$tool_path:$PATH" \
-            bash "$platform/scripts/prepare_virtual_silicon_dx_ci.sh" "$platform" "$platform" "$RENODE_ROOT" "$RVI_ROOT" "$RUNNER_TEMP/xvdx-fixtures"
+            bash "$platform/scripts/prepare_virtual_silicon_dx_ci.sh" "$platform" "$platform" "$RENODE_ROOT" "$RVI_ROOT" "$RUNNER_TEMP/xvdx-fixtures" --studio-fixtures
           cat "$RUNNER_TEMP/xvdx-fixtures/test-environment" >> "$GITHUB_ENV"
       - name: Run the E-38 Linux Studio selection
         run: |
@@ -80,7 +80,10 @@ jobs:
           git rev-parse HEAD 'HEAD^{tree}' > "$evidence/studio-candidate.txt"
           git -C "$PLATFORM_WT" rev-parse HEAD 'HEAD^{tree}' > "$evidence/platform-candidate.txt"
           { uname -srm; git --version; .venv/bin/python --version; uv --version; node --version; npm --version; } > "$evidence/tools.txt"
-          sha256sum uv.lock "$RTL_BUNDLE/bundle-manifest.json" "$DX_HDK/hdk-manifest.json" > "$evidence/inputs.sha256"
+          bundles="$PLATFORM_WT/build/rtl-verification/bundles"
+          sha256sum uv.lock "$RTL_BUNDLE/bundle-manifest.json" "$DX_HDK/hdk-manifest.json" \
+            "$bundles"/{m0-final,m2r1-none,m2r1-vcd}/bundle-manifest.json \
+            "$bundles"/{m0-final,m2r1-none,m2r1-vcd}.trust-candidate.json > "$evidence/inputs.sha256"
           .venv/bin/python -I scripts/verify_virtual_silicon_dx_ci.py "$PLATFORM_WT" "$evidence/studio"
       - name: Repeat the eight native pause cases three times
         run: |
@@ -129,4 +132,5 @@ jobs:
             ${{ runner.temp }}/xvdx-fixtures/*.log
             ${{ runner.temp }}/xvdx-fixtures/*.trust-candidate.json
             ${{ runner.temp }}/xvdx-fixtures/*/*manifest.json
+            ${{ runner.temp }}/xvdx-fixtures/m0-evidence/*.json
           if-no-files-found: warn
