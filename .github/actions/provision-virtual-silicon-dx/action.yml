@@ -38,3 +38,15 @@ runs:
         PATH="$RUNNER_TEMP/xvdx-qualification/bin:$tool_path:$PATH" \
           bash "$platform/scripts/prepare_virtual_silicon_dx_ci.sh" "$platform" "$platform" "$RENODE_ROOT" "$RVI_ROOT" "$RUNNER_TEMP/xvdx-fixtures" --studio-fixtures
         cat "$RUNNER_TEMP/xvdx-fixtures/test-environment" >> "$GITHUB_ENV"
+
+        # Playwright's developer-session fixture uses os.tmpdir() for data
+        # that must remain visible after the DX sandbox mounts /tmp.
+        scratch=$(mktemp -d "$RUNNER_TEMP/xvdx-tmp.XXXXXXXX")
+        scratch=$(realpath -e -- "$scratch")
+        case "$scratch" in
+          /tmp|/tmp/*)
+            printf 'DX browser staging must resolve outside /tmp\n' >&2
+            exit 1
+            ;;
+        esac
+        printf 'TMPDIR=%s\n' "$scratch" >> "$GITHUB_ENV"
