@@ -7,7 +7,12 @@ import sys
 import uuid
 
 root = Path(__file__).resolve().parents[1]
-temp = root / ".studio-local" / "test-tmp" / uuid.uuid4().hex
+# CI supplies scratch space outside the checkout for tests of provenance
+# without a Git source. Contributor runs keep their existing local directory.
+scratch = Path(
+    os.environ.get("STUDIO_CHECKS_TMPDIR") or root / ".studio-local" / "test-tmp"
+).resolve()
+temp = scratch / uuid.uuid4().hex
 temp.mkdir(parents=True)
 env = dict(
     os.environ,
