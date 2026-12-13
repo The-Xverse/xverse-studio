@@ -1,0 +1,132 @@
+name: Virtual Silicon DX Studio verification
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/virtual-silicon-dx.yml'
+      - 'scripts/verify_virtual_silicon_dx_ci.py'
+      - 'services/studio-api/src/xverse_studio_dx/**'
+      - 'tests/**/test_dx_*.py'
+  push:
+    branches: [main, 'release/virtual-silicon-dx-e38*']
+    paths:
+      - '.github/workflows/virtual-silicon-dx.yml'
+      - 'scripts/verify_virtual_silicon_dx_ci.py'
+      - 'services/studio-api/src/xverse_studio_dx/**'
+      - 'tests/**/test_dx_*.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    env:
+      PLATFORM_RELEASE_REVISION: 9a396a6172669f574260d6a9dd147b625a5e2e2b
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13.13'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.1'
+      - name: Install Linux verification prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends autoconf bison bubblewrap flex libncursesw5 ninja-build
+          python3 -m pip install uv==0.12.17
+          uv sync --frozen
+          uv venv --python 3.13.13 "$RUNNER_TEMP/xvdx-qualification"
+          uv pip install --python "$RUNNER_TEMP/xvdx-qualification/bin/python" robotframework==6.1 robotframework-retryfailed==0.2.0 psutil==5.9.4 PyYAML==6.0.4 telnetlib3==2.0.8 pyelftools==0.30 construct==2.10.68
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Check out the exact public platform candidate
+        run: |
+          platform="$RUNNER_TEMP/xvdx-platform"
+          git init "$platform"
+          git -C "$platform" remote add origin https://github.com/The-Xverse/xverse-platform.git
+          git -C "$platform" config remote.origin.promisor true
+          git -C "$platform" config remote.origin.partialCloneFilter blob:none
+          git -C "$platform" sparse-checkout init --cone
+          git -C "$platform" sparse-checkout set examples/rtl-cosim scripts specs/024-rtl-verification-studio/contracts specs/024-rtl-verification-studio/egm/amendments/A-002 specs/025-virtual-silicon-dx/contracts
+          git -C "$platform" fetch --filter=blob:none --no-tags origin "$PLATFORM_RELEASE_REVISION"
+          git -C "$platform" checkout --detach FETCH_HEAD
+          test "$(git -C "$platform" rev-parse HEAD)" = "$PLATFORM_RELEASE_REVISION"
+      - name: Provision and qualify the Linux fixtures
+        run: |
+          platform="$RUNNER_TEMP/xvdx-platform"
+          bash "$platform/scripts/provision_virtual_silicon_dx_tools.sh" "$RUNNER_TEMP/xvdx-tools"
+          cat "$RUNNER_TEMP/xvdx-tools/tool-paths" >> "$GITHUB_PATH"
+          set -a
+          source "$RUNNER_TEMP/xvdx-tools/test-environment"
+          set +a
+          tool_path=$(paste -sd: "$RUNNER_TEMP/xvdx-tools/tool-paths")
+          PATH="$RUNNER_TEMP/xvdx-qualification/bin:$tool_path:$PATH" \
+            bash "$platform/scripts/prepare_virtual_silicon_dx_ci.sh" "$platform" "$platform" "$RENODE_ROOT" "$RVI_ROOT" "$RUNNER_TEMP/xvdx-fixtures"
+          cat "$RUNNER_TEMP/xvdx-fixtures/test-environment" >> "$GITHUB_ENV"
+      - name: Run the E-38 Linux Studio selection
+        run: |
+          evidence="$RUNNER_TEMP/xvdx-evidence"
+          mkdir "$evidence"
+          git rev-parse HEAD 'HEAD^{tree}' > "$evidence/studio-candidate.txt"
+          git -C "$PLATFORM_WT" rev-parse HEAD 'HEAD^{tree}' > "$evidence/platform-candidate.txt"
+          { uname -srm; git --version; .venv/bin/python --version; uv --version; node --version; npm --version; } > "$evidence/tools.txt"
+          sha256sum uv.lock "$RTL_BUNDLE/bundle-manifest.json" "$DX_HDK/hdk-manifest.json" > "$evidence/inputs.sha256"
+          .venv/bin/python -I scripts/verify_virtual_silicon_dx_ci.py "$PLATFORM_WT" "$evidence/studio"
+      - name: Repeat the eight native pause cases three times
+        run: |
+          evidence="$RUNNER_TEMP/xvdx-evidence"
+          for attempt in 1 2 3; do
+            .venv/bin/python -m pytest -p no:cacheprovider -rA -v --basetemp="$RUNNER_TEMP/xvdx-pa-$attempt" \
+              --junitxml="$evidence/pause-$attempt.xml" tests/integration/test_dx_pause_native.py \
+              2>&1 | tee "$evidence/pause-$attempt.log"
+            .venv/bin/python -I - "$evidence/pause-$attempt.xml" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse(sys.argv[1]).iter('testcase'))
+          if len(cases) != 8 or any(child.tag in {'failure', 'error', 'skipped'} for case in cases for child in case):
+              raise SystemExit(f'Expected eight passing pause cases, saw {len(cases)} cases')
+          PY
+          done
+      - name: Verify the E-38 browser selection
+        run: |
+          export STUDIO_BROWSER_REPORT="$RUNNER_TEMP/xvdx-evidence/browser-report.json"
+          export STUDIO_BROWSER_OUTPUT="$RUNNER_TEMP/xvdx-browser-output"
+          export DX_SCREENSHOT_DIR="$RUNNER_TEMP/xvdx-evidence/screenshots"
+          npm run test:e2e -- tests/e2e/hardware-verification.spec.ts tests/e2e/developer-session.spec.ts \
+            tests/e2e/hardware-artifacts.spec.ts tests/e2e/hardware-comparison.spec.ts \
+            2>&1 | tee "$RUNNER_TEMP/xvdx-evidence/browser.log"
+          .venv/bin/python -I - "$STUDIO_BROWSER_REPORT" <<'PY'
+          import json, sys
+          report = json.load(open(sys.argv[1], encoding='utf-8'))
+          stats = report['stats']
+          if stats['expected'] != 30 or any(stats[key] for key in ('unexpected', 'flaky', 'skipped')):
+              raise SystemExit(f'Expected 30 passing browser cases, got {stats}')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: virtual-silicon-dx-studio-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/xvdx-evidence/*.txt
+            ${{ runner.temp }}/xvdx-evidence/*.sha256
+            ${{ runner.temp }}/xvdx-evidence/*.xml
+            ${{ runner.temp }}/xvdx-evidence/*.log
+            ${{ runner.temp }}/xvdx-evidence/*.json
+            ${{ runner.temp }}/xvdx-evidence/studio/*.json
+            ${{ runner.temp }}/xvdx-evidence/studio/*.xml
+            ${{ runner.temp }}/xvdx-evidence/studio/*.log
+            ${{ runner.temp }}/xvdx-evidence/studio/*.exit
+            ${{ runner.temp }}/xvdx-fixtures/*.log
+            ${{ runner.temp }}/xvdx-fixtures/*.trust-candidate.json
+            ${{ runner.temp }}/xvdx-fixtures/*/*manifest.json
+          if-no-files-found: warn
