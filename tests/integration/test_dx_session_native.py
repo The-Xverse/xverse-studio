@@ -31,7 +31,7 @@ import pytest
 import dx_native as N
 from dx_native import dx_isolated_runtime, dx_no_leftover_key_dirs  # noqa: F401  (E-35 (5): isolated XDG_RUNTIME_DIR)
 
-PR_SET_CHILD_SUBREAPER = 36
+PR_SET_CHILD_SUBREAPER, PR_GET_CHILD_SUBREAPER = 36, 37
 BUILD_TOOLS = {"cmake", "make", "gmake", "ninja", "verilator", "verilator_bin", "cc1", "cc", "gcc", "g++",
                "arm-none-eabi-gcc", "arm-none-eabi-g++", "ld", "arm-none-eabi-ld", "as"}
 SEEN_PROCESSES: set[str] = set()
@@ -40,8 +40,24 @@ SEEN_PROCESSES: set[str] = set()
 @pytest.fixture(scope="module", autouse=True)
 def subreaper():
     libc = ctypes.CDLL(None, use_errno=True)
+    previous = ctypes.c_int()
+    assert libc.prctl(PR_GET_CHILD_SUBREAPER, ctypes.byref(previous), 0, 0, 0) == 0
+    process = psutil.Process()
+    prior_children = set(process.children())
     assert libc.prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) == 0
-    yield
+    try:
+        yield
+    finally:
+        try:
+            # The crash cases can leave exited descendants adopted by this fixture.
+            for child in set(process.children()) - prior_children:
+                try:
+                    if child.status() == psutil.STATUS_ZOMBIE:
+                        os.waitpid(child.pid, os.WNOHANG)
+                except (ChildProcessError, psutil.NoSuchProcess):
+                    continue
+        finally:
+            assert libc.prctl(PR_SET_CHILD_SUBREAPER, previous.value, 0, 0, 0) == 0
 
 
 @pytest.fixture(scope="module")
