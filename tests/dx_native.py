@@ -21,6 +21,7 @@ import secrets
 import shutil
 import signal
 import socket
+import struct
 import subprocess
 import sys
 import time
@@ -154,6 +155,33 @@ def env_path(name):
 
 def H(data: bytes) -> str:
     return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def qualified_reference_firmware() -> bytes:
+    """Check the qualified full ELF and the executable load shared with the historical fixture."""
+    bundle = env_path("RTL_BUNDLE")
+    manifest_bytes = (bundle / "bundle-manifest.json").read_bytes()
+    manifest = json.loads(manifest_bytes)
+    trust = json.loads(env_path("RTL_TRUST_CANDIDATE").read_bytes())
+    manifest_digest = H(manifest_bytes)
+    build, = (build for build in trust["builds"] if build["bundleManifestDigest"] == manifest_digest)
+    member, = (file for file in manifest["files"] if file["path"] == "firmware.elf")
+    elf = (bundle / "firmware.elf").read_bytes()
+    assert build["sourceRevision"] == manifest["sourceRevision"]
+    assert member["role"] == "firmware" and member["sizeBytes"] == len(elf)
+    assert H(elf) == member["sha256"] == build["firmwareDigest"]
+
+    assert elf[:7] == b"\x7fELF\x01\x01\x01"
+    entry, header_offset = struct.unpack_from("<II", elf, 24)
+    header_size, header_count = struct.unpack_from("<HH", elf, 42)
+    assert entry == 0x5D and header_size == 32
+    headers = elf[header_offset:header_offset + header_size * header_count]
+    assert len(headers) == header_size * header_count
+    load, = (header for header in struct.iter_unpack("<8I", headers) if header[0] == 1)
+    _, offset, virtual, physical, file_size, memory_size, flags, alignment = load
+    assert (virtual, physical, file_size, memory_size, flags, alignment) == (0, 0, 632, 632, 5, 4096)
+    assert H(elf[offset:offset + file_size]) == "sha256:820e0b1f0924d23892425c69f77162fa227d71704035259b76a32e21a1cafc2f"
+    return elf
 
 
 def free_port():

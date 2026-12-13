@@ -273,15 +273,12 @@ def _mi_cli(gdb, command):
 
 
 def test_it06_generated_attach_commands_against_a_real_session(launcher, initialized):
-    """The session runs the reference ELF of the admitted M0 bundle (`$RTL_BUNDLE/firmware.elf`, reset vector
-    0x5d, elf-admission.md E-01), the ELF IT-06 names; the sample firmware's reset vector is 0x65."""
+    """The session runs the qualified E-01 reference ELF, whose reset vector is 0x5d."""
     workspace, result = initialized
     assert result.code == 0
     (workspace / "build").mkdir(exist_ok=True)
     reference = workspace / "build" / "reference-firmware.elf"
-    shutil.copyfile(N.env_path("RTL_BUNDLE") / "firmware.elf", reference)
-    # elf-admission.md E-01 names this ELF (review X7-11): a different bundle fails here, not as a PC mismatch.
-    assert H(reference.read_bytes()) == "sha256:0945be9ea768b0b12e466097697bea590062af332de65270e45b0758a72f43ef"
+    reference.write_bytes(N.qualified_reference_firmware())
     debug = xdx(launcher, workspace, "debug", "--elf", "build/reference-firmware.elf")
     assert debug.code == 0, (debug.value, debug.stderr)
     gdb = None

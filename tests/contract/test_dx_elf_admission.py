@@ -1,6 +1,6 @@
 """DX-T004 E-01..E-24: inbox staging and backend ELF admission (contracts/elf-admission.md section 4).
 
-Fixtures are derived at test time from the M0 reference ELF (`$RTL_BUNDLE/firmware.elf`) and the DX-T003
+Fixtures are derived at test time from the qualified reference ELF (`$RTL_BUNDLE/firmware.elf`) and the DX-T003
 sample workspace built with CMake into a temporary directory (never inside the repository)."""
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ from xverse_studio.api.app import create_app
 from xverse_studio_dx.api import DxContext, install_dx
 from xverse_studio_dx.provider import PROVIDER_ID, firmware, install_from_launcher
 from xverse_studio_dx.provider.adapter import RenodeVerilatorDevProvider
+from dx_native import qualified_reference_firmware
 from dx_native import dx_isolated_runtime, dx_no_leftover_key_dirs  # noqa: F401  (E-35 (5): isolated XDG_RUNTIME_DIR)
 
 PORT = 8765
@@ -159,8 +160,7 @@ def unsafe(response, reason):
 
 
 def test_e01_reference_firmware_is_admitted(dev):
-    data = reference()
-    assert H(data).endswith("43ef") and H(data).startswith("sha256:0945be9e")
+    data = qualified_reference_firmware()
     dev.stage(data)
     response = dev.admit(data)
     assert response.status_code == 201, response.text
