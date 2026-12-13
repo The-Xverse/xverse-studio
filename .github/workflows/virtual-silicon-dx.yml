@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 180
     env:
-      PLATFORM_RELEASE_REVISION: 9a396a6172669f574260d6a9dd147b625a5e2e2b
+      PLATFORM_RELEASE_REVISION: 8cebd966adbdf7bdd3b6c85eca8e9d19df85820d
       PYTHONDONTWRITEBYTECODE: '1'
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
     steps:
@@ -41,7 +41,7 @@ jobs:
       - name: Install Linux verification prerequisites
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends autoconf bison bubblewrap flex libncursesw5 ninja-build
+          sudo apt-get install -y --no-install-recommends autoconf bison bubblewrap flex libfl-dev libncursesw5 ninja-build
           python3 -m pip install uv==0.12.17
           uv sync --frozen
           uv venv --python 3.13.13 "$RUNNER_TEMP/xvdx-qualification"
