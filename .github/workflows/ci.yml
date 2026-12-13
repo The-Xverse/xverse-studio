@@ -1,7 +1,7 @@
 name: native-studio
 on:
   push:
-    branches: [main, 'implement/**']
+    branches: [main, 'implement/**', release/virtual-silicon-dx-e38-verification]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -11,12 +11,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # User-approved ADR-0036 makes native Linux the required delivery host.
-        os: [ubuntu-24.04]
+        # Match the Linux package environment qualified for the pinned DX fixtures.
+        os: [ubuntu-22.04]
     runs-on: ${{ matrix.os }}
-    # The full serial browser cohort reached its final summary at the old
-    # 75-minute job boundary; leave bounded time for cleanup and package smoke.
-    timeout-minutes: 120
+    # Allow for reference qualification, the full native suite and serial browser checks.
+    timeout-minutes: 240
     env:
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
       UV_CACHE_DIR: ${{ github.workspace }}/.studio-local/uv
@@ -36,14 +35,27 @@ jobs:
       - run: python -m pip install uv==0.12.17
       - run: uv sync --frozen
       - run: npm ci
-      - run: npm run build
+      - id: studio_build
+        run: npm run build
+      - id: dx_fixtures
+        uses: ./.github/actions/provision-virtual-silicon-dx
       - run: uv run python scripts/record_environment.py --output evidence/studio/native-ci/environment.json
       - run: uv run ruff check --select F821 services/studio-api/src scripts tests
-      - run: uv run python scripts/run_checks.py
-      - run: npx playwright install chromium
-      - run: uv run python scripts/test_browser.py
-      - run: uv run python scripts/package_studio.py
-      - run: uv run python scripts/smoke_package.py --output evidence/studio/native-ci/package.json
+      - name: Run the full native Studio suite
+        env:
+          PYTEST_ADDOPTS: --junitxml=${{ runner.temp }}/native-studio-junit.xml
+        run: uv run python scripts/run_checks.py
+      - id: browser_setup
+        if: ${{ !cancelled() && steps.studio_build.outcome == 'success' && steps.dx_fixtures.outcome == 'success' }}
+        run: npx playwright install --with-deps chromium
+      - id: browser_checks
+        if: ${{ !cancelled() && steps.browser_setup.outcome == 'success' }}
+        run: uv run python scripts/test_browser.py
+      - id: package
+        if: ${{ !cancelled() && steps.browser_checks.outcome == 'success' }}
+        run: uv run python scripts/package_studio.py
+      - if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        run: uv run python scripts/smoke_package.py --output evidence/studio/native-ci/package.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -53,4 +65,5 @@ jobs:
             playwright-report/
             dist/
             evidence/studio/
+            ${{ runner.temp }}/native-studio-junit.xml
           if-no-files-found: warn

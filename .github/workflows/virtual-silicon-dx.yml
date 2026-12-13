@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/virtual-silicon-dx.yml'
+      - '.github/actions/provision-virtual-silicon-dx/**'
       - 'scripts/verify_virtual_silicon_dx_ci.py'
       - 'services/studio-api/src/xverse_studio_dx/**'
       - 'tests/**/test_dx_*.py'
@@ -10,6 +11,7 @@ on:
     branches: [main, 'release/virtual-silicon-dx-e38*']
     paths:
       - '.github/workflows/virtual-silicon-dx.yml'
+      - '.github/actions/provision-virtual-silicon-dx/**'
       - 'scripts/verify_virtual_silicon_dx_ci.py'
       - 'services/studio-api/src/xverse_studio_dx/**'
       - 'tests/**/test_dx_*.py'
@@ -24,7 +26,6 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 180
     env:
-      PLATFORM_RELEASE_REVISION: 229988d625c699c92bb3cf41bfcb6146c3c9015a
       PYTHONDONTWRITEBYTECODE: '1'
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
     steps:
@@ -38,41 +39,14 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.22.1'
-      - name: Install Linux verification prerequisites
+      - name: Install Studio verification dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends autoconf bison bubblewrap flex help2man libfl-dev libncursesw5 ninja-build
           python3 -m pip install uv==0.12.17
           uv sync --frozen
-          uv venv --python 3.13.13 "$RUNNER_TEMP/xvdx-qualification"
-          uv pip install --python "$RUNNER_TEMP/xvdx-qualification/bin/python" robotframework==6.1 robotframework-retryfailed==0.2.0 psutil==5.9.4 PyYAML==6.0.4 telnetlib3==2.0.8 pyelftools==0.30 construct==2.10.68
           npm ci
           npm run build
-          npx playwright install --with-deps chromium
-      - name: Check out the exact public platform candidate
-        run: |
-          platform="$RUNNER_TEMP/xvdx-platform"
-          git init "$platform"
-          git -C "$platform" remote add origin https://github.com/The-Xverse/xverse-platform.git
-          git -C "$platform" config remote.origin.promisor true
-          git -C "$platform" config remote.origin.partialCloneFilter blob:none
-          git -C "$platform" sparse-checkout init --cone
-          git -C "$platform" sparse-checkout set examples/rtl-cosim scripts specs/024-rtl-verification-studio/contracts specs/024-rtl-verification-studio/egm/amendments/A-002 specs/025-virtual-silicon-dx/contracts
-          git -C "$platform" fetch --filter=blob:none --no-tags origin "$PLATFORM_RELEASE_REVISION"
-          git -C "$platform" checkout --detach FETCH_HEAD
-          test "$(git -C "$platform" rev-parse HEAD)" = "$PLATFORM_RELEASE_REVISION"
-      - name: Provision and qualify the Linux fixtures
-        run: |
-          platform="$RUNNER_TEMP/xvdx-platform"
-          bash "$platform/scripts/provision_virtual_silicon_dx_tools.sh" "$RUNNER_TEMP/xvdx-tools"
-          cat "$RUNNER_TEMP/xvdx-tools/tool-paths" >> "$GITHUB_PATH"
-          set -a
-          source "$RUNNER_TEMP/xvdx-tools/test-environment"
-          set +a
-          tool_path=$(paste -sd: "$RUNNER_TEMP/xvdx-tools/tool-paths")
-          PATH="$RUNNER_TEMP/xvdx-qualification/bin:$tool_path:$PATH" \
-            bash "$platform/scripts/prepare_virtual_silicon_dx_ci.sh" "$platform" "$platform" "$RENODE_ROOT" "$RVI_ROOT" "$RUNNER_TEMP/xvdx-fixtures" --studio-fixtures
-          cat "$RUNNER_TEMP/xvdx-fixtures/test-environment" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/provision-virtual-silicon-dx
+      - run: npx playwright install --with-deps chromium
       - name: Run the E-38 Linux Studio selection
         run: |
           evidence="$RUNNER_TEMP/xvdx-evidence"

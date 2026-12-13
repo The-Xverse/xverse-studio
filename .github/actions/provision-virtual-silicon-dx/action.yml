@@ -1,0 +1,40 @@
+name: Provision the public Virtual Silicon DX Linux fixtures
+description: Qualify the exact platform candidate, Studio bundles, and HDK using the pinned tools.
+runs:
+  using: composite
+  steps:
+    - name: Install Linux verification prerequisites
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends autoconf bison bubblewrap flex help2man libfl-dev libncursesw5 ninja-build
+        uv venv --python 3.13.13 "$RUNNER_TEMP/xvdx-qualification"
+        uv pip install --python "$RUNNER_TEMP/xvdx-qualification/bin/python" robotframework==6.1 robotframework-retryfailed==0.2.0 psutil==5.9.4 PyYAML==6.0.4 telnetlib3==0.2.8 pyelftools==0.30 construct==2.10.68
+    - name: Check out the exact public platform candidate
+      shell: bash
+      env:
+        PLATFORM_RELEASE_REVISION: 229988d625c699c92bb3cf41bfcb6146c3c9015a
+      run: |
+        platform="$RUNNER_TEMP/xvdx-platform"
+        git init "$platform"
+        git -C "$platform" remote add origin https://github.com/The-Xverse/xverse-platform.git
+        git -C "$platform" config remote.origin.promisor true
+        git -C "$platform" config remote.origin.partialCloneFilter blob:none
+        git -C "$platform" sparse-checkout init --cone
+        git -C "$platform" sparse-checkout set examples/rtl-cosim scripts specs/024-rtl-verification-studio/contracts specs/024-rtl-verification-studio/egm/amendments/A-002 specs/025-virtual-silicon-dx/contracts
+        git -C "$platform" fetch --filter=blob:none --no-tags origin "$PLATFORM_RELEASE_REVISION"
+        git -C "$platform" checkout --detach FETCH_HEAD
+        test "$(git -C "$platform" rev-parse HEAD)" = "$PLATFORM_RELEASE_REVISION"
+    - name: Provision and qualify the Linux fixtures
+      shell: bash
+      run: |
+        platform="$RUNNER_TEMP/xvdx-platform"
+        bash "$platform/scripts/provision_virtual_silicon_dx_tools.sh" "$RUNNER_TEMP/xvdx-tools"
+        cat "$RUNNER_TEMP/xvdx-tools/tool-paths" >> "$GITHUB_PATH"
+        set -a
+        source "$RUNNER_TEMP/xvdx-tools/test-environment"
+        set +a
+        tool_path=$(paste -sd: "$RUNNER_TEMP/xvdx-tools/tool-paths")
+        PATH="$RUNNER_TEMP/xvdx-qualification/bin:$tool_path:$PATH" \
+          bash "$platform/scripts/prepare_virtual_silicon_dx_ci.sh" "$platform" "$platform" "$RENODE_ROOT" "$RVI_ROOT" "$RUNNER_TEMP/xvdx-fixtures" --studio-fixtures
+        cat "$RUNNER_TEMP/xvdx-fixtures/test-environment" >> "$GITHUB_ENV"
